@@ -18,14 +18,16 @@ export const booking = {
   enfants: "Enfants",
   dates: "Dates souhaitées — optionnel",
   datesPlaceholder: "ex. un week-end de mars, 5 jours en avril…",
+  nom: "Nom et prénom",
+  nomPlaceholder: "ex. Youssef El Amrani",
+  tel: "Numéro de téléphone",
+  telPlaceholder: "ex. +212 6 12 34 56 78",
+  emailLabel: "Email",
+  emailPlaceholder: "ex. vous@email.com",
+  ville: "Ville de résidence",
+  villePlaceholder: "ex. Casablanca",
   submit: "Réserver ce ticket",
-  hint: "Rien n'est envoyé automatiquement : votre demande se prépare ici, prête à envoyer par email ou par téléphone.",
-  ready: "Votre demande est prête :",
-  mailLabel: "Envoyer par email",
-  after: "Nous répondons sous 48 h, en général avec une date et une liste de bagages. Du lundi au samedi, 9h–19h.",
   email: "hello@offmaps.travel",
-  phone: "+212 5 24 00 00 00",
-  phoneHref: "tel:+212524000000",
 };
 
 export const universes = [
