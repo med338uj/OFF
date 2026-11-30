@@ -173,6 +173,7 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
 @layer sections {
   #navigation { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; gap: 24px; height: 72px; padding: 0 var(--space-1); background: var(--color-1); border-bottom: 2px solid var(--color-2); }
   #navigation .nav__brand { font-family: var(--font-1); font-size: 30px; font-weight: 700; font-stretch: 75%; line-height: 1; letter-spacing: .01em; text-decoration: none; margin-right: auto; display: inline-flex; align-items: center; gap: 10px; }
+  #navigation .nav__logo { display: block; height: clamp(40px, 4.6vw, 50px); width: auto; }
   #navigation .nav__mark { display: inline-grid; grid-template-columns: 5px 8px 5px; gap: 3px; height: 26px; align-items: end; }
   #navigation .nav__mark span { background: var(--color-2); height: 100%; }
   #navigation .nav__mark span:nth-child(2) { background: var(--color-4); height: 62%; }
@@ -754,7 +755,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 <body class="m-text">
 <!-- navigation: top bar: wordmark, four section links, Réserver votre ticket button; phone menu overlay -->
 <header id="navigation" data-8b-section="navigation">
-  <a class="nav__brand" href="#opening"><span class="nav__mark" aria-hidden="true"><span></span><span></span><span></span></span>OFFmaps</a>
+  <a class="nav__brand" href="#opening" aria-label="OFFmaps, retour au début de la page"><img class="nav__logo" src="images/offmaps/logo.webp" alt="OFFmaps" width="492" height="256"></a>
   <nav aria-label="Navigation principale">
     <ul class="nav__links" data-8b-items=":scope > li">
       <li><a class="m-link" href="#buildings">Univers</a></li>
