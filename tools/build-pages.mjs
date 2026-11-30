@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { universes, mysteryNote, placesTitle, cta, notFound } from '../content/universes.mjs';
+import { universes, mysteryNote, placesTitle, cta, booking, notFound } from '../content/universes.mjs';
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..');
 const home = readFileSync(join(site, 'index.html'), 'utf8');
@@ -35,6 +35,7 @@ const rebase = (html, root) => html
   .replaceAll('href="#opening"', `href="${root}"`)
   .replace(/href="#/g, `href="${root}#`)
   .replace(/href="(atlas|la-mer|sahara)\/"/g, `href="${root}$1/"`)
+  .replace(/src="images\//g, `src="${root}images/`)
   .replace(/url\(fonts\//g, `url(${root}fonts/`);
 
 // ---- French typography ---------------------------------------------------------------------
@@ -84,6 +85,34 @@ const pageStyles = `<style data-8b-part="section:universe">
   #mystery .my__note p { max-width: 46ch; }
   #mystery .my__cta { grid-column: 6 / span 7; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; background: var(--color-5); }
 
+  /* booking: the hotel-style reservation card of the universe page */
+  #booking { background: var(--color-12); padding: var(--space-2) var(--space-1); overflow-x: clip; }
+  #booking .bk__inner { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; row-gap: 36px; align-items: start; }
+  #booking .bk__head { grid-column: 1 / span 5; display: grid; gap: 22px; justify-items: start; align-content: start; }
+  #booking .bk__stripes { display: grid; gap: 4px; width: 100%; }
+  #booking .bk__stripes span { display: block; transform-origin: 50% 0; }
+  #booking .bk__stripes span:nth-child(1) { height: 12px; background: var(--color-5); }
+  #booking .bk__stripes span:nth-child(2) { height: 7px; background: var(--color-4); }
+  #booking .bk__stripes span:nth-child(3) { height: 4px; background: var(--color-6); }
+  #booking .bk__card { grid-column: 6 / span 7; background: var(--color-9); border-top: 6px solid var(--color-4); padding: clamp(24px, 3vw, 44px); display: grid; align-content: start; }
+  #booking .bk__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 18px 0; border-bottom: 2px dashed var(--color-12); }
+  #booking .bk__row--dates { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  #booking .bk__label { font-weight: 700; }
+  #booking .bk__stepper { display: inline-flex; align-items: center; gap: 16px; }
+  #booking .bk__stepper button { width: 46px; height: 46px; display: grid; place-items: center; border: 2px solid var(--color-2); background: transparent; color: var(--color-2); font: inherit; font-size: 24px; line-height: 1; cursor: pointer; transition: background-color .25s, color .25s, opacity .25s; }
+  #booking .bk__stepper button:hover:not(:disabled) { background: var(--color-2); color: var(--color-9); }
+  #booking .bk__stepper button:disabled { opacity: .3; cursor: not-allowed; }
+  #booking .bk__stepper output { min-width: 3ch; text-align: center; font-family: var(--font-1); font-weight: 700; font-size: 26px; }
+  #booking .bk__input { width: 100%; margin-top: 10px; padding: 13px 16px; border: 2px solid var(--color-10); background: transparent; color: var(--color-2); font: inherit; }
+  #booking .bk__input:focus-visible { outline: 2px solid var(--color-4); outline-offset: 2px; }
+  #booking .bk__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding-top: 26px; }
+  #booking .bk__hint { color: var(--color-10); max-width: 46ch; }
+  #booking .bk__recap { margin-top: 24px; padding: 20px 22px; background: var(--color-1); border-left: 6px solid var(--color-4); display: grid; gap: 10px; justify-items: start; }
+  #booking .bk__recap[hidden] { display: none; }
+  #booking .bk__recap-text { font-weight: 700; }
+  #booking .bk__recap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+  #booking .bk__home { padding-top: 20px; }
+
   /* 404 */
   #lost { min-height: 100svh; display: grid; align-content: center; background: linear-gradient(to bottom, var(--color-11), var(--color-1) 62%); padding: calc(72px + var(--space-2)) var(--space-1) var(--space-2); overflow-x: clip; }
   #lost .lo__copy { width: min(100%, 660px); margin: 0 auto; display: grid; justify-items: start; }
@@ -105,15 +134,66 @@ const pageStyles = `<style data-8b-part="section:universe">
     #places .pl__item h3, #places .pl__item p:last-child { grid-column: 1; }
     #mystery .my__inner { grid-template-columns: minmax(0, 1fr); }
     #mystery .my__note { grid-column: 1; grid-template-columns: minmax(0, 1fr); margin-right: 6%; }
-    #mystery .my__cta { grid-column: 1; margin-left: 10%; }
+    #booking .bk__inner { grid-template-columns: minmax(0, 1fr); }
+    #booking .bk__head { grid-column: 1; }
+    #booking .bk__card { grid-column: 1; margin-left: 7%; }
     #lost .lo__block--b { width: 92%; }
     #lost .lo__block--c { width: 100%; }
   }
 }
 </style>`;
 
+// ---- booking script (universe pages only) ------------------------------------------------------
+const bookingScript = `<script data-8b-part="section-script:booking">
+(() => {
+  var card = document.querySelector('#booking .bk__card');
+  if (!card) return;
+  var univers = card.getAttribute('data-univers') || 'OFFmaps';
+  var email = card.getAttribute('data-email') || 'hello@offmaps.travel';
+  var state = { adultes: 2, enfants: 0 };
+  var limits = { adultes: [1, 12], enfants: [0, 8] };
+  var out = { adultes: document.getElementById('bk-adultes'), enfants: document.getElementById('bk-enfants') };
+  var buttons = card.querySelectorAll('button[data-step]');
+  var sync = function () {
+    out.adultes.textContent = String(state.adultes);
+    out.enfants.textContent = String(state.enfants);
+    buttons.forEach(function (btn) {
+      var range = limits[btn.getAttribute('data-step')];
+      var next = state[btn.getAttribute('data-step')] + Number(btn.getAttribute('data-delta'));
+      btn.disabled = next < range[0] || next > range[1];
+    });
+  };
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-step');
+      var range = limits[key];
+      state[key] = Math.min(range[1], Math.max(range[0], state[key] + Number(btn.getAttribute('data-delta'))));
+      sync();
+    });
+  });
+  sync();
+  var recap = document.getElementById('bk-recap');
+  var recapText = document.getElementById('bk-recap-text');
+  var mail = document.getElementById('bk-mail');
+  var datesInput = document.getElementById('bk-dates');
+  var NL = String.fromCharCode(10);
+  var plural = function (n, word) { return n <= 1 ? n + ' ' + word : n + ' ' + word + 's'; };
+  var buildRecap = function () {
+    var dates = datesInput ? datesInput.value.trim() : '';
+    var enfantsTxt = state.enfants === 0 ? 'aucun enfant' : plural(state.enfants, 'enfant');
+    recapText.textContent = 'Ticket ' + univers + ' — ' + plural(state.adultes, 'adulte') + ', ' + enfantsTxt + (dates ? ', dates souhaitées : ' + dates : '') + '.';
+    var lines = ['Bonjour OFFmaps,', '', 'Je souhaite réserver un ticket mystère.', '', 'Univers : ' + univers, 'Adultes : ' + state.adultes, 'Enfants : ' + state.enfants];
+    if (dates) lines.push('Dates souhaitées : ' + dates);
+    lines.push('', 'Merci de me confirmer le prochain départ et le point de rendez-vous.', '');
+    mail.href = 'mailto:' + email + '?subject=' + encodeURIComponent('Demande de réservation — univers ' + univers) + '&body=' + encodeURIComponent(lines.join(NL));
+    recap.hidden = false;
+  };
+  card.addEventListener('submit', function (event) { event.preventDefault(); buildRecap(); });
+})();
+</script>`;
+
 // ---- page shell ------------------------------------------------------------------------------
-const shell = ({ root, title, description, image, robots, main }) => `<!doctype html>
+const shell = ({ root, title, description, image, robots, main, extraScripts = '' }) => `<!doctype html>
 <!--
   OFFmaps — voyage mystère au Maroc. Built on the free website template by 8B: https://8b.com/templates/midblock/
   MIT License (code) https://8b.com/ · Photos: Unsplash License, see CREDITS.md · Fonts: Google Fonts (OFL)
@@ -144,6 +224,7 @@ ${main}
 </main>
 ${rebase(footer, root)}
 ${scripts}
+${extraScripts}
 </body>
 </html>
 `;
@@ -186,9 +267,35 @@ ${u.places.map((place, index) => `      <li class="pl__item"><p class="m-text-4 
       <div class="my__seal" aria-hidden="true"></div>
       <p class="m-text-6">${esc(mysteryNote)}</p>
     </aside>
-    <div class="m-block my__cta"><a class="m-btn" href="${root}#contact"><span class="m-btn__label">${esc(cta.book)}</span></a><a class="m-link" href="${root}">${esc(cta.home)}</a></div>
+  </div>
+</section>
+
+<!-- booking: the hotel-style reservation card — adults and children counters, optional dates, then the request -->
+<section id="booking" data-8b-section="booking" aria-labelledby="bk-title">
+  <div class="bk__inner">
+    <div class="bk__head" data-8b-motion="step">
+      <div class="bk__stripes" aria-hidden="true"><span data-8b-motion="band"></span><span data-8b-motion="band"></span><span data-8b-motion="band"></span></div>
+      <h2 class="m-text-3" id="bk-title">${esc(booking.title)}</h2>
+      <p class="m-text-5">${esc(booking.lead)}</p>
+      <p class="m-text-6">${esc(booking.note)}</p>
+    </div>
+    <form class="m-block bk__card" data-8b-motion="step" data-univers="${esc(u.name)}" data-email="${esc(booking.email)}">
+      <div class="bk__row"><span class="m-text-6 bk__label" id="bk-univers-label">${esc(booking.ticketLabel)}</span><span class="m-text-6">${esc(u.name)}</span></div>
+      <div class="bk__row"><span class="m-text-6 bk__label" id="bk-adultes-label">${esc(booking.adultes)}</span><div class="bk__stepper" role="group" aria-labelledby="bk-adultes-label"><button type="button" data-step="adultes" data-delta="-1" aria-label="Retirer un adulte">&minus;</button><output id="bk-adultes" aria-live="polite">2</output><button type="button" data-step="adultes" data-delta="1" aria-label="Ajouter un adulte">+</button></div></div>
+      <div class="bk__row"><span class="m-text-6 bk__label" id="bk-enfants-label">${esc(booking.enfants)}</span><div class="bk__stepper" role="group" aria-labelledby="bk-enfants-label"><button type="button" data-step="enfants" data-delta="-1" aria-label="Retirer un enfant">&minus;</button><output id="bk-enfants" aria-live="polite">0</output><button type="button" data-step="enfants" data-delta="1" aria-label="Ajouter un enfant">+</button></div></div>
+      <div class="bk__row bk__row--dates"><label class="m-text-6 bk__label" for="bk-dates">${esc(booking.dates)}</label><input class="bk__input" id="bk-dates" name="dates" type="text" autocomplete="off" placeholder="${esc(booking.datesPlaceholder)}"></div>
+      <div class="bk__actions"><button class="m-btn" id="bk-submit" type="submit"><span class="m-btn__label">${esc(booking.submit)}</span></button><p class="m-text-6 bk__hint">${esc(booking.hint)}</p></div>
+      <div class="bk__recap" id="bk-recap" hidden>
+        <p class="m-text-6">${esc(booking.ready)}</p>
+        <p class="bk__recap-text" id="bk-recap-text"></p>
+        <p class="bk__recap-actions"><a class="m-link" id="bk-mail" href="mailto:${esc(booking.email)}">${esc(booking.mailLabel)}</a><span aria-hidden="true">·</span><a class="m-link" href="tel:${esc(booking.phoneHref)}">${esc(booking.phone)}</a></p>
+        <p class="m-text-6">${esc(booking.after)}</p>
+      </div>
+      <p class="bk__home"><a class="m-link" href="${root}">${esc(cta.home)}</a></p>
+    </form>
   </div>
 </section>`,
+  extraScripts: bookingScript,
 });
 
 for (const u of universes) {
