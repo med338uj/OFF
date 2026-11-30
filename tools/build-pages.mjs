@@ -108,6 +108,9 @@ const pageStyles = `<style data-8b-part="section:universe">
   #booking .bk__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding-top: 26px; }
   #booking .bk__row--fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; }
   #booking .bk__field { display: grid; justify-items: start; align-content: start; }
+  #booking .bk__confirm { margin-top: 26px; padding: clamp(20px, 2.4vw, 30px); background: var(--color-5); border: 2px solid var(--color-2); display: grid; gap: 14px; justify-items: start; }
+  #booking .bk__confirm[hidden] { display: none; }
+  #booking .bk__confirm-id { font-family: var(--font-1); font-weight: 700; font-stretch: 75%; font-size: clamp(30px, 4vw, 46px); line-height: 1; letter-spacing: .02em; }
   #booking .bk__home { padding-top: 20px; }
 
   /* 404 */
@@ -171,17 +174,52 @@ const bookingScript = `<script data-8b-part="section-script:booking">
   });
   sync();
   var datesInput = document.getElementById('bk-dates');
-  var NL = String.fromCharCode(10);
   var plural = function (n, word) { return n <= 1 ? n + ' ' + word : n + ' ' + word + 's'; };
   var field = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  var confirmBox = document.getElementById('bk-confirm');
+  var confirmId = document.getElementById('bk-confirm-id');
+  // Demande ID: the letter M followed by 4 unambiguous characters (no I, L, O, 0, 1) — ex. M7KQD.
+  var makeId = function () {
+    var chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    var id = 'M';
+    for (var i = 0; i < 4; i++) id += chars.charAt(Math.floor(Math.random() * chars.length));
+    return id;
+  };
+  // Emails the request to the agency address through formsubmit.co (works on a static site).
+  var sendRequest = function (data) {
+    try {
+      fetch('https://formsubmit.co/ajax/' + email, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(data)
+      }).catch(function (error) { console.warn('Envoi de la demande impossible', error); });
+    } catch (error) { console.warn('Envoi de la demande impossible', error); }
+  };
   var openReservation = function () {
     if (!card.checkValidity()) { card.reportValidity(); return; }
+    var id = makeId();
     var dates = datesInput ? datesInput.value.trim() : '';
-    var enfantsTxt = state.enfants === 0 ? 'aucun enfant' : plural(state.enfants, 'enfant');
-    var lines = ['Bonjour OFFmaps,', '', 'Je souhaite réserver un ticket mystère.', '', 'Univers : ' + univers, 'Adultes : ' + state.adultes, 'Enfants : ' + state.enfants, 'Nom et prénom : ' + field('bk-nom'), 'Téléphone : ' + field('bk-tel'), 'Email : ' + field('bk-email'), 'Ville de résidence : ' + field('bk-ville')];
-    if (dates) lines.push('Dates souhaitées : ' + dates);
-    lines.push('', 'Merci de me confirmer le prochain départ et le point de rendez-vous.');
-    window.location.href = 'mailto:' + email + '?subject=' + encodeURIComponent('Demande de réservation — univers ' + univers) + '&body=' + encodeURIComponent(lines.join(NL));
+    // the request is confirmed on the page itself: no redirect, no mail application
+    confirmId.textContent = id;
+    confirmBox.hidden = false;
+    confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // the same request is emailed to the agency: demande ID, travellers and contact details
+    var mail = field('bk-email');
+    sendRequest({
+      _subject: 'Demande ' + id + ' — Ticket ' + univers + ' — ' + state.adultes + ' adultes, ' + plural(state.enfants, 'enfant'),
+      _template: 'table',
+      _captcha: 'false',
+      _replyto: mail,
+      'Demande ID': id,
+      'Univers': univers,
+      'Adultes': String(state.adultes),
+      'Enfants': String(state.enfants),
+      'Nom et prénom': field('bk-nom'),
+      'Téléphone': field('bk-tel'),
+      'Email': mail,
+      'Ville de résidence': field('bk-ville'),
+      'Dates souhaitées': dates || 'non précisées'
+    });
   };
   card.addEventListener('submit', function (event) { event.preventDefault(); openReservation(); });
 })();
@@ -286,6 +324,11 @@ ${u.places.map((place, index) => `      <li class="pl__item"><p class="m-text-4 
       </div>
       <div class="bk__row bk__row--dates"><label class="m-text-6 bk__label" for="bk-dates">${esc(booking.dates)}</label><input class="bk__input" id="bk-dates" name="dates" type="text" autocomplete="off" placeholder="${esc(booking.datesPlaceholder)}"></div>
       <div class="bk__actions"><button class="m-btn" id="bk-submit" type="submit"><span class="m-btn__label">${esc(booking.submit)}</span></button></div>
+      <div class="bk__confirm" id="bk-confirm" hidden>
+        <p class="m-text-5">${esc(booking.confirm)}</p>
+        <p class="bk__confirm-id">${esc(booking.confirmId)}${NB}<span id="bk-confirm-id">—</span></p>
+        <p class="m-text-6">${esc(booking.confirmNext)}</p>
+      </div>
       <p class="bk__home"><a class="m-link" href="${root}">${esc(cta.home)}</a></p>
     </form>
   </div>
