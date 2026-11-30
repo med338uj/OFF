@@ -106,11 +106,8 @@ const pageStyles = `<style data-8b-part="section:universe">
   #booking .bk__input { width: 100%; margin-top: 10px; padding: 13px 16px; border: 2px solid var(--color-10); background: transparent; color: var(--color-2); font: inherit; }
   #booking .bk__input:focus-visible { outline: 2px solid var(--color-4); outline-offset: 2px; }
   #booking .bk__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding-top: 26px; }
-  #booking .bk__hint { color: var(--color-10); max-width: 46ch; }
-  #booking .bk__recap { margin-top: 24px; padding: 20px 22px; background: var(--color-1); border-left: 6px solid var(--color-4); display: grid; gap: 10px; justify-items: start; }
-  #booking .bk__recap[hidden] { display: none; }
-  #booking .bk__recap-text { font-weight: 700; }
-  #booking .bk__recap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+  #booking .bk__row--fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; }
+  #booking .bk__field { display: grid; justify-items: start; align-content: start; }
   #booking .bk__home { padding-top: 20px; }
 
   /* 404 */
@@ -137,6 +134,7 @@ const pageStyles = `<style data-8b-part="section:universe">
     #booking .bk__inner { grid-template-columns: minmax(0, 1fr); }
     #booking .bk__head { grid-column: 1; }
     #booking .bk__card { grid-column: 1; margin-left: 7%; }
+    #booking .bk__row--fields { grid-template-columns: minmax(0, 1fr); }
     #lost .lo__block--b { width: 92%; }
     #lost .lo__block--c { width: 100%; }
   }
@@ -172,23 +170,20 @@ const bookingScript = `<script data-8b-part="section-script:booking">
     });
   });
   sync();
-  var recap = document.getElementById('bk-recap');
-  var recapText = document.getElementById('bk-recap-text');
-  var mail = document.getElementById('bk-mail');
   var datesInput = document.getElementById('bk-dates');
   var NL = String.fromCharCode(10);
   var plural = function (n, word) { return n <= 1 ? n + ' ' + word : n + ' ' + word + 's'; };
-  var buildRecap = function () {
+  var field = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  var openReservation = function () {
+    if (!card.checkValidity()) { card.reportValidity(); return; }
     var dates = datesInput ? datesInput.value.trim() : '';
     var enfantsTxt = state.enfants === 0 ? 'aucun enfant' : plural(state.enfants, 'enfant');
-    recapText.textContent = 'Ticket ' + univers + ' — ' + plural(state.adultes, 'adulte') + ', ' + enfantsTxt + (dates ? ', dates souhaitées : ' + dates : '') + '.';
-    var lines = ['Bonjour OFFmaps,', '', 'Je souhaite réserver un ticket mystère.', '', 'Univers : ' + univers, 'Adultes : ' + state.adultes, 'Enfants : ' + state.enfants];
+    var lines = ['Bonjour OFFmaps,', '', 'Je souhaite réserver un ticket mystère.', '', 'Univers : ' + univers, 'Adultes : ' + state.adultes, 'Enfants : ' + state.enfants, 'Nom et prénom : ' + field('bk-nom'), 'Téléphone : ' + field('bk-tel'), 'Email : ' + field('bk-email'), 'Ville de résidence : ' + field('bk-ville')];
     if (dates) lines.push('Dates souhaitées : ' + dates);
-    lines.push('', 'Merci de me confirmer le prochain départ et le point de rendez-vous.', '');
-    mail.href = 'mailto:' + email + '?subject=' + encodeURIComponent('Demande de réservation — univers ' + univers) + '&body=' + encodeURIComponent(lines.join(NL));
-    recap.hidden = false;
+    lines.push('', 'Merci de me confirmer le prochain départ et le point de rendez-vous.');
+    window.location.href = 'mailto:' + email + '?subject=' + encodeURIComponent('Demande de réservation — univers ' + univers) + '&body=' + encodeURIComponent(lines.join(NL));
   };
-  card.addEventListener('submit', function (event) { event.preventDefault(); buildRecap(); });
+  card.addEventListener('submit', function (event) { event.preventDefault(); openReservation(); });
 })();
 </script>`;
 
@@ -283,14 +278,14 @@ ${u.places.map((place, index) => `      <li class="pl__item"><p class="m-text-4 
       <div class="bk__row"><span class="m-text-6 bk__label" id="bk-univers-label">${esc(booking.ticketLabel)}</span><span class="m-text-6">${esc(u.name)}</span></div>
       <div class="bk__row"><span class="m-text-6 bk__label" id="bk-adultes-label">${esc(booking.adultes)}</span><div class="bk__stepper" role="group" aria-labelledby="bk-adultes-label"><button type="button" data-step="adultes" data-delta="-1" aria-label="Retirer un adulte">&minus;</button><output id="bk-adultes" aria-live="polite">2</output><button type="button" data-step="adultes" data-delta="1" aria-label="Ajouter un adulte">+</button></div></div>
       <div class="bk__row"><span class="m-text-6 bk__label" id="bk-enfants-label">${esc(booking.enfants)}</span><div class="bk__stepper" role="group" aria-labelledby="bk-enfants-label"><button type="button" data-step="enfants" data-delta="-1" aria-label="Retirer un enfant">&minus;</button><output id="bk-enfants" aria-live="polite">0</output><button type="button" data-step="enfants" data-delta="1" aria-label="Ajouter un enfant">+</button></div></div>
-      <div class="bk__row bk__row--dates"><label class="m-text-6 bk__label" for="bk-dates">${esc(booking.dates)}</label><input class="bk__input" id="bk-dates" name="dates" type="text" autocomplete="off" placeholder="${esc(booking.datesPlaceholder)}"></div>
-      <div class="bk__actions"><button class="m-btn" id="bk-submit" type="submit"><span class="m-btn__label">${esc(booking.submit)}</span></button><p class="m-text-6 bk__hint">${esc(booking.hint)}</p></div>
-      <div class="bk__recap" id="bk-recap" hidden>
-        <p class="m-text-6">${esc(booking.ready)}</p>
-        <p class="bk__recap-text" id="bk-recap-text"></p>
-        <p class="bk__recap-actions"><a class="m-link" id="bk-mail" href="mailto:${esc(booking.email)}">${esc(booking.mailLabel)}</a><span aria-hidden="true">·</span><a class="m-link" href="tel:${esc(booking.phoneHref)}">${esc(booking.phone)}</a></p>
-        <p class="m-text-6">${esc(booking.after)}</p>
+      <div class="bk__row bk__row--fields">
+        <div class="bk__field"><label class="m-text-6 bk__label" for="bk-nom">${esc(booking.nom)}</label><input class="bk__input" id="bk-nom" name="nom" type="text" required autocomplete="name" placeholder="${esc(booking.nomPlaceholder)}"></div>
+        <div class="bk__field"><label class="m-text-6 bk__label" for="bk-tel">${esc(booking.tel)}</label><input class="bk__input" id="bk-tel" name="telephone" type="tel" required autocomplete="tel" placeholder="${esc(booking.telPlaceholder)}"></div>
+        <div class="bk__field"><label class="m-text-6 bk__label" for="bk-email">${esc(booking.emailLabel)}</label><input class="bk__input" id="bk-email" name="email" type="email" required autocomplete="email" placeholder="${esc(booking.emailPlaceholder)}"></div>
+        <div class="bk__field"><label class="m-text-6 bk__label" for="bk-ville">${esc(booking.ville)}</label><input class="bk__input" id="bk-ville" name="ville" type="text" required autocomplete="address-level2" placeholder="${esc(booking.villePlaceholder)}"></div>
       </div>
+      <div class="bk__row bk__row--dates"><label class="m-text-6 bk__label" for="bk-dates">${esc(booking.dates)}</label><input class="bk__input" id="bk-dates" name="dates" type="text" autocomplete="off" placeholder="${esc(booking.datesPlaceholder)}"></div>
+      <div class="bk__actions"><button class="m-btn" id="bk-submit" type="submit"><span class="m-btn__label">${esc(booking.submit)}</span></button></div>
       <p class="bk__home"><a class="m-link" href="${root}">${esc(cta.home)}</a></p>
     </form>
   </div>
