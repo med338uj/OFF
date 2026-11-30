@@ -8,6 +8,26 @@ export const mysteryNote =
 export const placesTitle = "Les villes et lieux que nous éclairons";
 export const cta = { book: "Réserver votre ticket", home: "Retour à l'accueil" };
 
+// Hotel-style reservation module shown on every universe page.
+export const booking = {
+  title: "Réservez votre départ",
+  lead: "Comme pour une chambre d'hôtel : choisissez vos voyageurs et demandez votre ticket. La date exacte, le lieu et le séjour restent notre travail — nous les scellons dans l'enveloppe.",
+  note: "Aucun paiement maintenant : nous répondons sous 48 h, en général avec une date et une liste de bagages.",
+  ticketLabel: "Ticket",
+  adultes: "Adultes",
+  enfants: "Enfants",
+  dates: "Dates souhaitées — optionnel",
+  datesPlaceholder: "ex. un week-end de mars, 5 jours en avril…",
+  submit: "Réserver ce ticket",
+  hint: "Rien n'est envoyé automatiquement : votre demande se prépare ici, prête à envoyer par email ou par téléphone.",
+  ready: "Votre demande est prête :",
+  mailLabel: "Envoyer par email",
+  after: "Nous répondons sous 48 h, en général avec une date et une liste de bagages. Du lundi au samedi, 9h–19h.",
+  email: "hello@offmaps.travel",
+  phone: "+212 5 24 00 00 00",
+  phoneHref: "tel:+212524000000",
+};
+
 export const universes = [
   {
     slug: "atlas",
