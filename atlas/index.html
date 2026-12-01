@@ -18,6 +18,11 @@
 <meta property="og:image" content="/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32x32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon-16x16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#d9e4f0">
 <link rel="preload" as="image" href="../images/offmaps/univers-atlas.webp" type="image/webp" fetchpriority="high">
 <style data-8b-part="fonts">
 /* Mozilla Headline + Mozilla Text (Google Fonts, OFL), self-hosted. latin covers French: é è à ç œ « » ’ î û */
@@ -170,6 +175,7 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
 @layer sections {
   #navigation { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; gap: 24px; height: 72px; padding: 0 var(--space-1); background: var(--color-1); border-bottom: 2px solid var(--color-2); }
   #navigation .nav__brand { font-family: var(--font-1); font-size: 30px; font-weight: 700; font-stretch: 75%; line-height: 1; letter-spacing: .01em; text-decoration: none; margin-right: auto; display: inline-flex; align-items: center; gap: 10px; }
+  #navigation .nav__logo { display: block; height: clamp(40px, 4.6vw, 50px); width: auto; }
   #navigation .nav__mark { display: inline-grid; grid-template-columns: 5px 8px 5px; gap: 3px; height: 26px; align-items: end; }
   #navigation .nav__mark span { background: var(--color-2); height: 100%; }
   #navigation .nav__mark span:nth-child(2) { background: var(--color-4); height: 62%; }
@@ -211,6 +217,48 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   @media (max-width: 900px) {
     #footer .ft__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     #footer .ft__grid > :first-child { grid-column: 1 / -1; }
+  }
+}
+</style>
+<style data-8b-part="section:auth">
+@layer sections {
+  /* user space (ONmaps): header button and sign-in modal, carried to every page */
+  #navigation .nav__auth { min-height: 44px; }
+  .au__wrap { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: var(--space-1); }
+  .au__wrap[hidden] { display: none; }
+  .au__backdrop { position: absolute; inset: 0; background: rgba(26, 36, 48, .62); }
+  .au__panel { position: relative; z-index: 1; width: min(100%, 470px); max-height: min(100%, 94svh); overflow: auto; background: var(--color-1); color: var(--color-2); border: 2px solid var(--color-2); border-top: 6px solid var(--color-4); padding: clamp(22px, 3vw, 36px); display: grid; gap: 24px; }
+  .au__panel .m-text-3 { max-width: 14ch; }
+  .au__close { position: absolute; top: 12px; right: 12px; }
+  .au__head { display: grid; gap: 8px; padding-right: 44px; }
+  .au__intro { font-size: 15px; line-height: 1.45; color: var(--color-10); max-width: 46ch; }
+  .au__tabs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 2px solid var(--color-2); }
+  .au__tab { min-height: 46px; padding: 10px 12px; border: 0; background: transparent; color: var(--color-2); font: inherit; font-weight: 600; cursor: pointer; transition: background-color .25s, color .25s; }
+  .au__tab[aria-selected="true"] { background: var(--color-2); color: var(--color-9); }
+  .au__tab:focus-visible { outline-offset: -5px; outline-color: var(--color-4); }
+  .au__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .au__google { display: grid; gap: 12px; }
+  .au__google [data-google-slot] { display: none; min-height: 44px; }
+  #auth-modal.au--google-live .au__google [data-google-slot] { display: flex; justify-content: center; }
+  .au__google-fallback { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 46px; padding: 10px 18px; border: 2px solid var(--color-10); background: var(--color-9); color: var(--color-10); font: inherit; font-weight: 600; cursor: pointer; transition: border-color .25s, color .25s; }
+  .au__google-fallback:hover { border-color: var(--color-2); color: var(--color-2); }
+  #auth-modal.au--google-live .au__google [data-google-slot] { display: block; }
+  #auth-modal.au--google-live .au__google-fallback { display: none; }
+  .au__g { width: 20px; height: 20px; flex: none; }
+  .au__form { display: grid; gap: 14px; }
+  .au__form[hidden], .au__note[hidden] { display: none; }
+  .au__form button[aria-busy="true"] { opacity: .6; cursor: progress; }
+  .au__divider { display: flex; align-items: center; gap: 12px; color: var(--color-10); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; }
+  .au__divider::before, .au__divider::after { content: ""; flex: 1; height: 2px; background: var(--color-2); opacity: .2; }
+  .au__error { padding: 12px 16px; background: var(--color-8); color: var(--color-9); font-weight: 600; }
+  .au__error[hidden] { display: none; }
+  .au__note { font-size: 13px; color: var(--color-10); max-width: 46ch; }
+  @media (max-width: 640px) {
+    .au__panel { padding: 18px; gap: 18px; }
+    .au__row { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .au__wrap, .au__panel { transition: none; }
   }
 }
 </style>
@@ -266,10 +314,16 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   #places .pl__stripes span:nth-child(2) { height: 7px; background: var(--color-4); }
   #places .pl__stripes span:nth-child(3) { height: 4px; background: var(--color-6); }
   #places .pl__list { border-top: 3px solid var(--color-2); }
-  #places .pl__item { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px 24px; padding: 26px 0 30px; border-bottom: 1px solid var(--color-10); }
-  #places .pl__num { grid-row: 1 / span 2; padding-top: 9px; color: var(--color-10); }
-  #places .pl__item h3, #places .pl__item p:last-child { grid-column: 2; }
-  #places .pl__item p:last-child { max-width: 60ch; }
+  /* each town: its photo on the left, then the number, the name and the text */
+  #places .pl__item { display: grid; grid-template-columns: clamp(168px, 19vw, 248px) 52px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 10px 24px; padding: 26px 0 30px; border-bottom: 1px solid var(--color-10); }
+  #places .pl__item--plain { grid-template-columns: 0 52px minmax(0, 1fr); column-gap: 12px; }
+  #places .pl__photo { grid-column: 1; grid-row: 1 / span 2; align-self: start; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: var(--color-12); }
+  #places .pl__photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .6s cubic-bezier(.2, .7, .2, 1); }
+  #places .pl__num { grid-column: 2; grid-row: 1 / span 2; padding-top: 9px; color: var(--color-10); }
+  #places .pl__item h3, #places .pl__text { grid-column: 3; }
+  #places .pl__text { max-width: 60ch; }
+  #places .pl__credits { grid-column: 2; margin: 0; font-size: 14px; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { #places .pl__item:hover .pl__photo img { scale: 1.05; } }
 
   /* the mystery note, then the booking call */
   #mystery { background: var(--color-1); padding: var(--space-2) var(--space-1); overflow-x: clip; }
@@ -279,6 +333,34 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   #mystery .my__seal::after { content: ""; position: absolute; inset: 34%; background: var(--color-8); }
   #mystery .my__note p { max-width: 46ch; }
   #mystery .my__cta { grid-column: 6 / span 7; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; background: var(--color-5); }
+
+  /* booking: the hotel-style reservation card of the universe page */
+  #booking { background: var(--color-12); padding: var(--space-2) var(--space-1); overflow-x: clip; }
+  #booking .bk__inner { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; row-gap: 36px; align-items: start; }
+  #booking .bk__head { grid-column: 1 / span 5; display: grid; gap: 22px; justify-items: start; align-content: start; }
+  #booking .bk__stripes { display: grid; gap: 4px; width: 100%; }
+  #booking .bk__stripes span { display: block; transform-origin: 50% 0; }
+  #booking .bk__stripes span:nth-child(1) { height: 12px; background: var(--color-5); }
+  #booking .bk__stripes span:nth-child(2) { height: 7px; background: var(--color-4); }
+  #booking .bk__stripes span:nth-child(3) { height: 4px; background: var(--color-6); }
+  #booking .bk__card { grid-column: 6 / span 7; background: var(--color-9); border-top: 6px solid var(--color-4); padding: clamp(24px, 3vw, 44px); display: grid; align-content: start; }
+  #booking .bk__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 18px 0; border-bottom: 2px dashed var(--color-12); }
+  #booking .bk__row--dates { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  #booking .bk__label { font-weight: 700; }
+  #booking .bk__stepper { display: inline-flex; align-items: center; gap: 16px; }
+  #booking .bk__stepper button { width: 46px; height: 46px; display: grid; place-items: center; border: 2px solid var(--color-2); background: transparent; color: var(--color-2); font: inherit; font-size: 24px; line-height: 1; cursor: pointer; transition: background-color .25s, color .25s, opacity .25s; }
+  #booking .bk__stepper button:hover:not(:disabled) { background: var(--color-2); color: var(--color-9); }
+  #booking .bk__stepper button:disabled { opacity: .3; cursor: not-allowed; }
+  #booking .bk__stepper output { min-width: 3ch; text-align: center; font-family: var(--font-1); font-weight: 700; font-size: 26px; }
+  #booking .bk__input { width: 100%; margin-top: 10px; padding: 13px 16px; border: 2px solid var(--color-10); background: transparent; color: var(--color-2); font: inherit; }
+  #booking .bk__input:focus-visible { outline: 2px solid var(--color-4); outline-offset: 2px; }
+  #booking .bk__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding-top: 26px; }
+  #booking .bk__row--fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; }
+  #booking .bk__field { display: grid; justify-items: start; align-content: start; }
+  #booking .bk__confirm { margin-top: 26px; padding: clamp(20px, 2.4vw, 30px); background: var(--color-5); border: 2px solid var(--color-2); display: grid; gap: 14px; justify-items: start; }
+  #booking .bk__confirm[hidden] { display: none; }
+  #booking .bk__confirm-id { font-family: var(--font-1); font-weight: 700; font-stretch: 75%; font-size: clamp(30px, 4vw, 46px); line-height: 1; letter-spacing: .02em; }
+  #booking .bk__home { padding-top: 20px; }
 
   /* 404 */
   #lost { min-height: 100svh; display: grid; align-content: center; background: linear-gradient(to bottom, var(--color-11), var(--color-1) 62%); padding: calc(72px + var(--space-2)) var(--space-1) var(--space-2); overflow-x: clip; }
@@ -296,24 +378,33 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
     #universe .un__block--b { width: 92%; }
     #universe .un__photo { width: 84%; justify-self: end; height: 52svh; min-height: 300px; }
     #places .pl__inner { grid-template-columns: minmax(0, 1fr); }
-    #places .pl__item { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    #places .pl__num { grid-row: auto; padding-top: 0; }
-    #places .pl__item h3, #places .pl__item p:last-child { grid-column: 1; }
+    /* phones: a smaller photo stays on the left of the number and the name; the text runs full width below */
+    #places .pl__item { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 4px 16px; padding: 22px 0 26px; }
+    #places .pl__item--plain { grid-template-columns: 0 minmax(0, 1fr); column-gap: 0; }
+    #places .pl__photo { grid-row: 1 / span 2; border-radius: 12px; }
+    #places .pl__num { grid-column: 2; grid-row: 1; align-self: end; padding-top: 0; }
+    #places .pl__item h3 { grid-column: 2; grid-row: 2; align-self: start; overflow-wrap: anywhere; }
+    #places .pl__text { grid-column: 1 / -1; grid-row: 3; padding-top: 12px; }
+    #places .pl__credits { grid-column: 1; }
     #mystery .my__inner { grid-template-columns: minmax(0, 1fr); }
     #mystery .my__note { grid-column: 1; grid-template-columns: minmax(0, 1fr); margin-right: 6%; }
-    #mystery .my__cta { grid-column: 1; margin-left: 10%; }
+    #booking .bk__inner { grid-template-columns: minmax(0, 1fr); }
+    #booking .bk__head { grid-column: 1; }
+    #booking .bk__card { grid-column: 1; margin-left: 7%; }
+    #booking .bk__row--fields { grid-template-columns: minmax(0, 1fr); }
     #lost .lo__block--b { width: 92%; }
     #lost .lo__block--c { width: 100%; }
   }
 }
 </style>
+
 <script data-8b-part="motion-gate">
 if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.supports('animation-timeline: view()')) document.documentElement.setAttribute('data-8b-live', '');
 </script>
 </head>
 <body class="m-text">
 <header id="navigation" data-8b-section="navigation">
-  <a class="nav__brand" href="../"><span class="nav__mark" aria-hidden="true"><span></span><span></span><span></span></span>OFFmaps</a>
+  <a class="nav__brand" href="../" aria-label="OFFmaps, retour au début de la page"><img class="nav__logo" src="../images/offmaps/logo.webp" alt="OFFmaps" width="492" height="256"></a>
   <nav aria-label="Navigation principale">
     <ul class="nav__links" data-8b-items=":scope > li">
       <li><a class="m-link" href="../#buildings">Univers</a></li>
@@ -323,6 +414,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     </ul>
   </nav>
   <a class="m-btn nav__cta" href="../#contact"><span class="m-btn__label">Réserver votre ticket</span></a>
+  <button class="m-btn nav__auth" type="button" data-auth-open aria-haspopup="dialog"><span class="m-btn__label" data-auth-label>Espace</span></button>
   <button class="m-icon-btn nav__toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-menu"><span class="m-icon-btn__bar"></span><span class="m-icon-btn__bar"></span></button>
   <div class="nav__menu" id="nav-menu" hidden>
     <button class="m-icon-btn nav__close" type="button" aria-label="Fermer le menu"><span class="m-icon-btn__bar"></span><span class="m-icon-btn__bar"></span></button>
@@ -334,6 +426,37 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <li><a href="../#studio">L’équipe</a></li>
       <li><a href="../#contact">Réserver votre ticket</a></li>
     </ul>
+  </div>
+  <!-- auth: user space (ONmaps) — one Google button, then email + password (sign in / create an account); the header button opens it -->
+  <div class="au__wrap" id="auth-modal" hidden>
+    <div class="au__backdrop" data-auth-close></div>
+    <div class="au__panel" role="dialog" aria-modal="true" aria-labelledby="au-title">
+      <button class="m-icon-btn au__close" type="button" data-auth-close aria-label="Fermer l’espace utilisateur"><span class="m-icon-btn__bar"></span><span class="m-icon-btn__bar"></span></button>
+      <div class="au__head"><p class="m-text-4">Espace utilisateur</p><h2 class="m-text-3" id="au-title">Bienvenue sur ONmaps</h2><p class="au__intro">Créez votre compte ou connectez-vous : ONmaps garde votre univers, vos demandes de tickets et vos départs au même endroit, et s’ouvre dès votre premier ticket.</p></div>
+      <div class="au__google"><div data-google-slot></div><button class="au__google-fallback" type="button" data-google-fallback><svg class="au__g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuer avec Google</button><p class="au__error" role="alert" data-google-error hidden></p></div>
+      <div class="au__divider" aria-hidden="true"><span>ou avec votre email</span></div>
+      <div class="au__tabs" role="tablist" aria-label="Email et mot de passe">
+        <button class="au__tab" type="button" role="tab" id="au-tab-login" aria-controls="au-form-login" aria-selected="true" data-auth-tab="login">Se connecter</button>
+        <button class="au__tab" type="button" role="tab" id="au-tab-signup" aria-controls="au-form-signup" aria-selected="false" tabindex="-1" data-auth-tab="signup">Créer un compte</button>
+      </div>
+      <form id="au-form-login" class="au__form" role="tabpanel" aria-labelledby="au-tab-login" novalidate>
+        <label class="m-field"><span class="m-field__label">Email</span><input class="m-field__input" name="email" type="email" autocomplete="email" required></label>
+        <label class="m-field"><span class="m-field__label">Mot de passe</span><input class="m-field__input" name="password" type="password" autocomplete="current-password" required></label>
+        <p class="au__error" role="alert" hidden></p>
+        <p><button class="m-btn" type="submit"><span class="m-btn__label">Se connecter</span></button></p>
+      </form>
+      <form id="au-form-signup" class="au__form" role="tabpanel" aria-labelledby="au-tab-signup" novalidate hidden>
+        <div class="au__row">
+          <label class="m-field"><span class="m-field__label">Nom</span><input class="m-field__input" name="nom" type="text" autocomplete="family-name" required maxlength="80"></label>
+          <label class="m-field"><span class="m-field__label">Prénom</span><input class="m-field__input" name="prenom" type="text" autocomplete="given-name" required maxlength="80"></label>
+        </div>
+        <label class="m-field"><span class="m-field__label">Email</span><input class="m-field__input" name="email" type="email" autocomplete="email" required></label>
+        <label class="m-field"><span class="m-field__label">Mot de passe — 8 caractères au minimum</span><input class="m-field__input" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+        <p class="au__error" role="alert" hidden></p>
+        <p><button class="m-btn" type="submit"><span class="m-btn__label">Créer mon compte</span></button></p>
+      </form>
+      <p class="au__note" data-auth-note hidden></p>
+    </div>
   </div>
 </header>
 <main>
@@ -357,12 +480,12 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <h2 class="m-text-3" id="pl-title">Les villes et lieux que nous éclairons</h2>
     </div>
     <ol class="pl__list" data-8b-items=":scope > li">
-      <li class="pl__item"><p class="m-text-4 pl__num" aria-hidden="true">01</p><h3 class="m-text-6">Imouzzer Kandar</h3><p>Village de sources et de vergers au pied du Moyen Atlas, tout près d’Ifrane : air pur, neige en hiver, pique-nique au bord de l’eau et premières pistes dans les cèdres.</p></li>
-      <li class="pl__item"><p class="m-text-4 pl__num" aria-hidden="true">02</p><h3 class="m-text-6">Ifrane</h3><p>La « petite Suisse » du Maroc : toits de tuiles rouges, sapinières et cèdres, neige l’hiver. Base idéale des sentiers du parc national, entre macaques de Barbarie et lacs de montagne.</p></li>
-      <li class="pl__item"><p class="m-text-4 pl__num" aria-hidden="true">03</p><h3 class="m-text-6">Toubkal</h3><p>Le toit de l’Afrique du Nord (4 167 m) : vallées du Haut Atlas, villages de torchis, refuges de montagne et, pour les départs qui le veulent, un sommet qui se mérite.</p></li>
-      <li class="pl__item"><p class="m-text-4 pl__num" aria-hidden="true">04</p><h3 class="m-text-6">Khénifra</h3><p>Capitale du tapis amazighe du Moyen Atlas, entre rivière et lacs d’altitude : vallées tranquilles, gorges discrètes et villages où chaque tapis raconte la vallée qui l’a vu naître.</p></li>
-      <li class="pl__item"><p class="m-text-4 pl__num" aria-hidden="true">05</p><h3 class="m-text-6">Azrou</h3><p>Son nom amazigh signifie « le rocher ». Forêts de cèdres centenaires, troupes de macaques, coopératives de tapis et l’un des marchés berbères les plus vivants du Moyen Atlas.</p></li>
-    </ol>
+      <li class="pl__item"><div class="pl__photo"><img src="../images/offmaps/villes/imouzzer-kandar.webp" srcset="../images/offmaps/villes/imouzzer-kandar-480.webp 480w, ../images/offmaps/villes/imouzzer-kandar.webp 960w" sizes="(max-width: 900px) 112px, 248px" alt="Bassin et jet d’eau d’un jardin public d’Imouzzer Kandar, au pied d’une colline boisée du Moyen Atlas." width="960" height="720" loading="lazy" decoding="async"></div><p class="m-text-4 pl__num" aria-hidden="true">01</p><h3 class="m-text-6">Imouzzer Kandar</h3><p class="pl__text">Village de sources et de vergers au pied du Moyen Atlas, tout près d’Ifrane : air pur, neige en hiver, pique-nique au bord de l’eau et premières pistes dans les cèdres.</p></li>
+      <li class="pl__item"><div class="pl__photo"><img src="../images/offmaps/villes/ifrane.webp" srcset="../images/offmaps/villes/ifrane-480.webp 480w, ../images/offmaps/villes/ifrane.webp 960w" sizes="(max-width: 900px) 112px, 248px" alt="Maisons à pignons et toits de tuiles rouges bordant une rue d’Ifrane, derrière un grand arbre nu." width="960" height="720" loading="lazy" decoding="async"></div><p class="m-text-4 pl__num" aria-hidden="true">02</p><h3 class="m-text-6">Ifrane</h3><p class="pl__text">La « petite Suisse » du Maroc : toits de tuiles rouges, sapinières et cèdres, neige l’hiver. Base idéale des sentiers du parc national, entre macaques de Barbarie et lacs de montagne.</p></li>
+      <li class="pl__item"><div class="pl__photo"><img src="../images/offmaps/villes/toubkal.webp" srcset="../images/offmaps/villes/toubkal-480.webp 480w, ../images/offmaps/villes/toubkal.webp 960w" sizes="(max-width: 900px) 112px, 248px" alt="Randonneurs sur une crête face au sommet enneigé du djebel Toubkal, dans le Haut Atlas." width="960" height="720" loading="lazy" decoding="async"></div><p class="m-text-4 pl__num" aria-hidden="true">03</p><h3 class="m-text-6">Toubkal</h3><p class="pl__text">Le toit de l’Afrique du Nord (4 167 m) : vallées du Haut Atlas, villages de torchis, refuges de montagne et, pour les départs qui le veulent, un sommet qui se mérite.</p></li>
+      <li class="pl__item"><div class="pl__photo"><img src="../images/offmaps/villes/khenifra.webp" srcset="../images/offmaps/villes/khenifra-480.webp 480w, ../images/offmaps/villes/khenifra.webp 960w" sizes="(max-width: 900px) 112px, 248px" alt="Le lac Aguelmame Azigza, aux eaux turquoise bordées de cèdres et de falaises, dans la province de Khénifra." width="960" height="720" loading="lazy" decoding="async"></div><p class="m-text-4 pl__num" aria-hidden="true">04</p><h3 class="m-text-6">Khénifra</h3><p class="pl__text">Capitale du tapis amazighe du Moyen Atlas, entre rivière et lacs d’altitude : vallées tranquilles, gorges discrètes et villages où chaque tapis raconte la vallée qui l’a vu naître.</p></li>
+      <li class="pl__item"><div class="pl__photo"><img src="../images/offmaps/villes/azrou.webp" srcset="../images/offmaps/villes/azrou-480.webp 480w, ../images/offmaps/villes/azrou.webp 960w" sizes="(max-width: 900px) 112px, 248px" alt="Macaques de Barbarie dans la forêt de cèdres d’Azrou, l’un au premier plan, l’autre assis en retrait." width="960" height="720" loading="lazy" decoding="async"></div><p class="m-text-4 pl__num" aria-hidden="true">05</p><h3 class="m-text-6">Azrou</h3><p class="pl__text">Son nom amazigh signifie « le rocher ». Forêts de cèdres centenaires, troupes de macaques, coopératives de tapis et l’un des marchés berbères les plus vivants du Moyen Atlas.</p></li>
+    </ol><p class="pl__credits"><a class="m-link" href="../CREDITS.md">Crédits des photos</a></p>
   </div>
 </section>
 
@@ -373,7 +496,37 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <div class="my__seal" aria-hidden="true"></div>
       <p class="m-text-6">Ces villes sont nos territoires — les routes que notre crew éclaire toute l’année. Votre ticket n’en révélera qu’une, ou aucune : si l’endroit parfait pour vos dates est ailleurs, nous y allons. Le mystère reste entier.</p>
     </aside>
-    <div class="m-block my__cta"><a class="m-btn" href="../#contact"><span class="m-btn__label">Réserver votre ticket</span></a><a class="m-link" href="../">Retour à l’accueil</a></div>
+  </div>
+</section>
+
+<!-- booking: the hotel-style reservation card — adults and children counters, optional dates, then the request -->
+<section id="booking" data-8b-section="booking" aria-labelledby="bk-title">
+  <div class="bk__inner">
+    <div class="bk__head" data-8b-motion="step">
+      <div class="bk__stripes" aria-hidden="true"><span data-8b-motion="band"></span><span data-8b-motion="band"></span><span data-8b-motion="band"></span></div>
+      <h2 class="m-text-3" id="bk-title">Réservez votre départ</h2>
+      <p class="m-text-5">Comme pour une chambre d’hôtel : choisissez vos voyageurs et demandez votre ticket. La date exacte, le lieu et le séjour restent notre travail — nous les scellons dans l’enveloppe.</p>
+      <p class="m-text-6">Aucun paiement maintenant : nous répondons sous 48 h, en général avec une date et une liste de bagages.</p>
+    </div>
+    <form class="m-block bk__card" data-8b-motion="step" data-univers="Atlas" data-email="mohamed.bakkouri26@gmail.com">
+      <div class="bk__row"><span class="m-text-6 bk__label" id="bk-univers-label">Ticket</span><span class="m-text-6">Atlas</span></div>
+      <div class="bk__row"><span class="m-text-6 bk__label" id="bk-adultes-label">Adultes</span><div class="bk__stepper" role="group" aria-labelledby="bk-adultes-label"><button type="button" data-step="adultes" data-delta="-1" aria-label="Retirer un adulte">&minus;</button><output id="bk-adultes" aria-live="polite">2</output><button type="button" data-step="adultes" data-delta="1" aria-label="Ajouter un adulte">+</button></div></div>
+      <div class="bk__row"><span class="m-text-6 bk__label" id="bk-enfants-label">Enfants</span><div class="bk__stepper" role="group" aria-labelledby="bk-enfants-label"><button type="button" data-step="enfants" data-delta="-1" aria-label="Retirer un enfant">&minus;</button><output id="bk-enfants" aria-live="polite">0</output><button type="button" data-step="enfants" data-delta="1" aria-label="Ajouter un enfant">+</button></div></div>
+      <div class="bk__row bk__row--fields">
+        <div class="bk__field"><label class="m-text-6 bk__label" for="bk-nom">Nom et prénom</label><input class="bk__input" id="bk-nom" name="nom" type="text" required autocomplete="name" placeholder="ex. Youssef El Amrani"></div>
+        <div class="bk__field"><label class="m-text-6 bk__label" for="bk-tel">Numéro de téléphone</label><input class="bk__input" id="bk-tel" name="telephone" type="tel" required autocomplete="tel" placeholder="ex. +212 6 12 34 56 78"></div>
+        <div class="bk__field"><label class="m-text-6 bk__label" for="bk-email">Email</label><input class="bk__input" id="bk-email" name="email" type="email" required autocomplete="email" placeholder="ex. vous@email.com"></div>
+        <div class="bk__field"><label class="m-text-6 bk__label" for="bk-ville">Ville de résidence</label><input class="bk__input" id="bk-ville" name="ville" type="text" required autocomplete="address-level2" placeholder="ex. Casablanca"></div>
+      </div>
+      <div class="bk__row bk__row--dates"><label class="m-text-6 bk__label" for="bk-dates">Dates souhaitées — optionnel</label><input class="bk__input" id="bk-dates" name="dates" type="text" autocomplete="off" placeholder="ex. un week-end de mars, 5 jours en avril…"></div>
+      <div class="bk__actions"><button class="m-btn" id="bk-submit" type="submit"><span class="m-btn__label">Réserver ce ticket</span></button></div>
+      <div class="bk__confirm" id="bk-confirm" hidden>
+        <p class="m-text-5">Nous avons bien reçu votre demande.</p>
+        <p class="bk__confirm-id">Demande ID : <span id="bk-confirm-id">—</span></p>
+        <p class="m-text-6">Notre équipe vous contactera d’ici 24 heures pour la confirmation et plus de détails.</p>
+      </div>
+      <p class="bk__home"><a class="m-link" href="../">Retour à l’accueil</a></p>
+    </form>
   </div>
 </section>
 </main>
@@ -436,6 +589,314 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   };
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   header.addEventListener('focusin', () => header.removeAttribute('data-hidden'));
+})();
+</script>
+<script data-8b-part="section-script:auth">
+// OFFmaps user space (ONmaps): header button, sign-in panel, accounts and session.
+// Online mode: accounts live in the site's database through /api/auth/* (bcrypt-hashed passwords, HttpOnly
+// session cookie, Google ID token verified on the server). It switches on by itself once the host has a
+// database (DATABASE_URL) — see README.md. Until then, or when the page is opened without a server, the
+// panel falls back to device-local accounts (localStorage, salted SHA-256), as before.
+(() => {
+  var GOOGLE_CLIENT_ID = ''; // optional fallback. Normally the ID comes from the host's GOOGLE_CLIENT_ID variable through /api/auth/config.
+  var USERS_KEY = 'offmaps.users';
+  var SESSION_KEY = 'offmaps.session';
+  var modal = document.getElementById('auth-modal');
+  if (!modal) return;
+  var label = document.querySelector('[data-auth-label]');
+  var root = (location.pathname.indexOf('/atlas/') === 0 || location.pathname.indexOf('/la-mer/') === 0 || location.pathname.indexOf('/sahara/') === 0 || location.pathname.indexOf('/onmaps/') === 0) ? '../' : '/';
+  var canHash = !!(window.crypto && window.crypto.subtle);
+  var NETWORK = 'Connexion impossible : vérifiez votre réseau et réessayez.';
+
+  // ---- storage ---------------------------------------------------------------------------------
+  var readJSON = function (key, fallback) {
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+  };
+  var writeJSON = function (key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode: the session lasts for this page only */ } };
+  var readUsers = function () { var users = readJSON(USERS_KEY, []); return Array.isArray(users) ? users : []; };
+  var memorySession = null;
+  var getSession = function () { return readJSON(SESSION_KEY, null) || memorySession; };
+  var setSession = function (session) {
+    memorySession = session;
+    if (session) { writeJSON(SESSION_KEY, session); } else { try { localStorage.removeItem(SESSION_KEY); } catch { /* nothing stored */ } }
+    syncHeader();
+  };
+  var syncHeader = function () {
+    var session = getSession();
+    if (label) label.textContent = session ? (session.prenom || 'Mon espace') : 'Espace';
+  };
+
+  // ---- server ----------------------------------------------------------------------------------
+  var api = function (path, body) {
+    var options = { credentials: 'same-origin', headers: { 'Accept': 'application/json' } };
+    if (body !== undefined) { options.method = 'POST'; options.headers['Content-Type'] = 'application/json'; options.body = JSON.stringify(body); }
+    return fetch('/api/' + path, options).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) { return { ok: response.ok, status: response.status, data: data }; });
+    });
+  };
+  // Asked once, and only when needed (a remembered session, the panel, or the ONmaps page): visitors who never open the panel cost nothing.
+  var settings = null;
+  var loadSettings = function () {
+    if (!settings) {
+      settings = (location.protocol === 'file:' ? Promise.reject() : api('auth/config'))
+        .then(function (answer) { return { online: !!(answer.ok && answer.data.accounts), googleClientId: (answer.ok && answer.data.googleClientId) || GOOGLE_CLIENT_ID }; })
+        .catch(function () { return { online: false, googleClientId: GOOGLE_CLIENT_ID }; });
+    }
+    return settings;
+  };
+  var toSession = function (user, online) {
+    return { email: user.email, nom: user.nom || '', prenom: user.prenom || '', provider: user.provider || 'email', since: user.since || new Date().toISOString(), online: !!online };
+  };
+
+  // ---- panel -----------------------------------------------------------------------------------
+  var lastFocus = null;
+  var note = modal.querySelector('[data-auth-note]');
+  var googleError = modal.querySelector('[data-google-error]');
+  var tabs = Array.prototype.slice.call(modal.querySelectorAll('[data-auth-tab]'));
+  var formLogin = document.getElementById('au-form-login');
+  var formSignup = document.getElementById('au-form-signup');
+  var showTab = function (name, focus) {
+    tabs.forEach(function (tab) {
+      var on = tab.getAttribute('data-auth-tab') === name;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+      if (on && focus) tab.focus();
+    });
+    formLogin.hidden = name !== 'login';
+    formSignup.hidden = name !== 'signup';
+  };
+  var openModal = function () {
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    modal.querySelector('.au__close').focus();
+    loadSettings().then(function (state) {
+      if (note) {
+        note.hidden = false;
+        note.textContent = state.online
+          ? 'Votre mot de passe est chiffré avant d’être enregistré : personne, pas même notre crew, ne peut le lire.'
+          : 'Les comptes en ligne ne sont pas encore activés ici : votre compte reste sur cet appareil pour l’instant.';
+      }
+      initGoogle(state);
+    });
+  };
+  var closeModal = function () {
+    modal.hidden = true;
+    document.documentElement.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  };
+  var showError = function (scope, message) {
+    var box = scope === 'google' ? googleError : scope.querySelector('.au__error');
+    if (box) { box.textContent = message; box.hidden = false; }
+  };
+  var clearError = function (scope) {
+    var box = scope === 'google' ? googleError : scope.querySelector('.au__error');
+    if (box) { box.hidden = true; box.textContent = ''; }
+  };
+  var busy = function (form, on) {
+    var button = form.querySelector('button[type="submit"]');
+    if (button) { button.disabled = on; button.setAttribute('aria-busy', on ? 'true' : 'false'); }
+  };
+  var goOnmaps = function () { location.href = root + 'onmaps/'; };
+  var signIn = function (session) { setSession(session); goOnmaps(); };
+
+  document.addEventListener('click', function (event) {
+    var opener = event.target.closest('[data-auth-open]');
+    if (opener) {
+      event.preventDefault();
+      if (getSession()) { goOnmaps(); } else { openModal(); }
+      return;
+    }
+    if (event.target.closest('[data-auth-close]')) { closeModal(); return; }
+    var tab = event.target.closest('[data-auth-tab]');
+    if (tab) { showTab(tab.getAttribute('data-auth-tab')); return; }
+    if (event.target.closest('[data-google-fallback]')) {
+      showError('google', 'La connexion Google n’est pas encore activée sur ce site : utilisez votre email et votre mot de passe.');
+      return;
+    }
+    var signout = event.target.closest('[data-auth-signout]');
+    if (signout) {
+      var session = getSession();
+      var leave = function () { setSession(null); location.href = root; };
+      if (session && session.online) { api('auth/logout', {}).then(leave, leave); } else { leave(); }
+    }
+  });
+  document.addEventListener('keydown', function (event) {
+    if (modal.hidden) return;
+    if (event.key === 'Escape') { closeModal(); return; }
+    var tab = event.target.closest && event.target.closest('[data-auth-tab]');
+    if (tab && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+      event.preventDefault();
+      showTab(tab.getAttribute('data-auth-tab') === 'login' ? 'signup' : 'login', true);
+    }
+  });
+
+  // ---- email + password ------------------------------------------------------------------------
+  var sha256 = function (text) {
+    return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buffer) {
+      return Array.from(new Uint8Array(buffer)).map(function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
+    });
+  };
+  var makeSalt = function () {
+    return Array.from(window.crypto.getRandomValues(new Uint8Array(12))).map(function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
+  };
+  var online = function (form, path, body) {
+    busy(form, true);
+    api(path, body).then(function (answer) {
+      busy(form, false);
+      if (answer.ok && answer.data.user) { signIn(toSession(answer.data.user, true)); return; }
+      showError(form, answer.data.message || 'Le service de comptes ne répond pas pour le moment : réessayez dans un instant.');
+    }, function () { busy(form, false); showError(form, NETWORK); });
+  };
+  formLogin.addEventListener('submit', function (event) {
+    event.preventDefault();
+    clearError(formLogin);
+    var data = new FormData(formLogin);
+    var email = String(data.get('email') || '').trim().toLowerCase();
+    var password = String(data.get('password') || '');
+    if (!email || !password) { showError(formLogin, 'Entrez votre email et votre mot de passe.'); return; }
+    loadSettings().then(function (state) {
+      if (state.online) { online(formLogin, 'auth/login', { email: email, password: password }); return; }
+      if (!canHash) { showError(formLogin, 'Chiffrement indisponible ici : ouvrez le site en https ou via le serveur local.'); return; }
+      var user = readUsers().find(function (item) { return item.email === email; });
+      if (!user) { showError(formLogin, 'Email ou mot de passe incorrect.'); return; }
+      if (user.provider === 'google') { showError(formLogin, 'Ce compte utilise Google : connectez-vous avec le bouton Google.'); return; }
+      sha256(user.salt + password).then(function (hash) {
+        if (hash !== user.hash) { showError(formLogin, 'Email ou mot de passe incorrect.'); return; }
+        signIn(toSession(user, false));
+      }).catch(function () { showError(formLogin, 'Connexion impossible sur cet appareil : réessayez.'); });
+    });
+  });
+  formSignup.addEventListener('submit', function (event) {
+    event.preventDefault();
+    clearError(formSignup);
+    var data = new FormData(formSignup);
+    var nom = String(data.get('nom') || '').trim();
+    var prenom = String(data.get('prenom') || '').trim();
+    var email = String(data.get('email') || '').trim().toLowerCase();
+    var password = String(data.get('password') || '');
+    if (!nom || !prenom) { showError(formSignup, 'Votre nom et votre prénom sont nécessaires.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError(formSignup, 'Cet email ne ressemble pas à un email valide.'); return; }
+    if (password.length < 8) { showError(formSignup, 'Le mot de passe doit contenir au moins 8 caractères.'); return; }
+    loadSettings().then(function (state) {
+      if (state.online) { online(formSignup, 'auth/signup', { nom: nom, prenom: prenom, email: email, password: password }); return; }
+      if (!canHash) { showError(formSignup, 'Chiffrement indisponible ici : ouvrez le site en https ou via le serveur local.'); return; }
+      var users = readUsers();
+      if (users.some(function (item) { return item.email === email; })) { showError(formSignup, 'Un compte existe déjà avec cet email : connectez-vous.'); return; }
+      var salt = makeSalt();
+      sha256(salt + password).then(function (hash) {
+        var user = { email: email, nom: nom, prenom: prenom, salt: salt, hash: hash, provider: 'email', since: new Date().toISOString() };
+        users.push(user);
+        writeJSON(USERS_KEY, users);
+        signIn(toSession(user, false));
+      }).catch(function () { showError(formSignup, 'Création impossible sur cet appareil : réessayez.'); });
+    });
+  });
+
+  // ---- Google (Google Identity Services): the button opens Google's account chooser -----------------
+  var decodeJwtPayload = function (credential) {
+    var part = credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    var binary = window.atob(part + '==='.slice(0, (4 - part.length % 4) % 4));
+    var bytes = Uint8Array.from(binary, function (char) { return char.charCodeAt(0); });
+    return JSON.parse(new TextDecoder().decode(bytes));
+  };
+  var localGoogleSignIn = function (payload) {
+    var email = String(payload.email || '').toLowerCase();
+    if (!email) return;
+    var users = readUsers();
+    var user = users.find(function (item) { return item.email === email; });
+    if (!user) {
+      user = { email: email, nom: String(payload.family_name || ''), prenom: String(payload.given_name || email.split('@')[0]), provider: 'google', since: new Date().toISOString() };
+      users.push(user);
+    } else {
+      user.provider = 'google';
+    }
+    writeJSON(USERS_KEY, users);
+    signIn(toSession(user, false));
+  };
+  var onGoogleCredential = function (state, response) {
+    clearError('google');
+    if (!response || !response.credential) { showError('google', 'Google n’a pas confirmé ce compte : réessayez.'); return; }
+    if (!state.online) {
+      try { localGoogleSignIn(decodeJwtPayload(response.credential)); } catch { showError('google', 'Google n’a pas confirmé ce compte : réessayez.'); }
+      return;
+    }
+    api('auth/google', { credential: response.credential }).then(function (answer) {
+      if (answer.ok && answer.data.user) { signIn(toSession(answer.data.user, true)); return; }
+      showError('google', answer.data.message || 'Google n’a pas confirmé ce compte : réessayez.');
+    }, function () { showError('google', NETWORK); });
+  };
+  var googleStarted = false;
+  var initGoogle = function (state) {
+    if (googleStarted || !state.googleClientId) return;
+    googleStarted = true;
+    var script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onerror = function () { googleStarted = false; };
+    script.onload = function () {
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) { googleStarted = false; return; }
+      window.google.accounts.id.initialize({
+        client_id: state.googleClientId,
+        ux_mode: 'popup',
+        auto_select: false,
+        callback: function (response) { onGoogleCredential(state, response); }
+      });
+      modal.classList.add('au--google-live');
+      var slot = modal.querySelector('[data-google-slot]');
+      var width = Math.max(200, Math.min(400, Math.round(slot.getBoundingClientRect().width) || 320));
+      window.google.accounts.id.renderButton(slot, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', width: String(width), locale: 'fr' });
+    };
+    document.head.appendChild(script);
+  };
+
+  // ---- ONmaps page: the profile once signed in, the sign-in call otherwise --------------------------
+  var page = document.getElementById('onmaps');
+  var announce = function (session, isOnline) {
+    window.offmapsSession = { session: session, online: !!isOnline };
+    document.dispatchEvent(new CustomEvent('offmaps:session', { detail: window.offmapsSession }));
+  };
+  var showProfile = function (session) {
+    if (!page) return;
+    var profile = page.querySelector('[data-auth-profile]');
+    var locked = page.querySelector('[data-auth-locked]');
+    if (!profile || !locked) return;
+    profile.hidden = !session;
+    locked.hidden = !!session;
+    if (!session) return;
+    page.querySelectorAll('[data-auth-fill]').forEach(function (element) {
+      var key = element.getAttribute('data-auth-fill');
+      if (key === 'name') element.textContent = ((session.prenom || '') + ' ' + (session.nom || '')).trim() || session.email;
+      if (key === 'email') element.textContent = session.email;
+      if (key === 'since') element.textContent = new Date(session.since || Date.now()).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      if (key === 'avatar') element.textContent = ((session.prenom || session.email || 'O').charAt(0)).toUpperCase();
+    });
+  };
+  var cached = getSession();
+  syncHeader();
+  if (page) showProfile(cached);
+  if (cached || page) {
+    loadSettings().then(function (state) {
+      if (!state.online) {
+        // device-local mode: a session opened online in the past cannot be trusted here
+        if (cached && cached.online) { setSession(null); showProfile(null); cached = null; }
+        if (cached) announce(cached, false);
+        return;
+      }
+      // online mode: the cookie decides, the remembered copy is only there to paint the page at once
+      api('auth/me').then(function (answer) {
+        if (answer.ok && answer.data.user) {
+          var session = toSession(answer.data.user, true);
+          setSession(session);
+          showProfile(session);
+          announce(session, true);
+        } else if (answer.ok) {
+          setSession(null);
+          showProfile(null);
+        }
+      }, function () { /* offline for a moment: keep what is on screen */ });
+    });
+  }
 })();
 </script>
 <script data-8b-part="motion-kit">
@@ -568,6 +1029,85 @@ fn(d1 === d0 ? (d0 <= 0 ? 1 : 0) : Math.min(1, Math.max(0, -d0 / (d1 - d0))));
 addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(run); } }, { passive: true });
 kit.measure(run);
 };
+})();
+</script>
+<script data-8b-part="section-script:booking">
+(() => {
+  var card = document.querySelector('#booking .bk__card');
+  if (!card) return;
+  var univers = card.getAttribute('data-univers') || 'OFFmaps';
+  var email = card.getAttribute('data-email') || 'hello@offmaps.travel';
+  var state = { adultes: 2, enfants: 0 };
+  var limits = { adultes: [1, 12], enfants: [0, 8] };
+  var out = { adultes: document.getElementById('bk-adultes'), enfants: document.getElementById('bk-enfants') };
+  var buttons = card.querySelectorAll('button[data-step]');
+  var sync = function () {
+    out.adultes.textContent = String(state.adultes);
+    out.enfants.textContent = String(state.enfants);
+    buttons.forEach(function (btn) {
+      var range = limits[btn.getAttribute('data-step')];
+      var next = state[btn.getAttribute('data-step')] + Number(btn.getAttribute('data-delta'));
+      btn.disabled = next < range[0] || next > range[1];
+    });
+  };
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-step');
+      var range = limits[key];
+      state[key] = Math.min(range[1], Math.max(range[0], state[key] + Number(btn.getAttribute('data-delta'))));
+      sync();
+    });
+  });
+  sync();
+  var datesInput = document.getElementById('bk-dates');
+  var plural = function (n, word) { return n <= 1 ? n + ' ' + word : n + ' ' + word + 's'; };
+  var field = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  var confirmBox = document.getElementById('bk-confirm');
+  var confirmId = document.getElementById('bk-confirm-id');
+  // Demande ID: the letter M followed by 4 unambiguous characters (no I, L, O, 0, 1) — ex. M7KQD.
+  var makeId = function () {
+    var chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    var id = 'M';
+    for (var i = 0; i < 4; i++) id += chars.charAt(Math.floor(Math.random() * chars.length));
+    return id;
+  };
+  // Emails the request to the agency address through formsubmit.co (works on a static site).
+  var sendRequest = function (data) {
+    try {
+      fetch('https://formsubmit.co/ajax/' + email, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(data)
+      }).catch(function (error) { console.warn('Envoi de la demande impossible', error); });
+    } catch (error) { console.warn('Envoi de la demande impossible', error); }
+  };
+  var openReservation = function () {
+    if (!card.checkValidity()) { card.reportValidity(); return; }
+    var id = makeId();
+    var dates = datesInput ? datesInput.value.trim() : '';
+    // the request is confirmed on the page itself: no redirect, no mail application
+    confirmId.textContent = id;
+    confirmBox.hidden = false;
+    confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // the same request is emailed to the agency: demande ID, travellers and contact details
+    var mail = field('bk-email');
+    sendRequest({
+      _subject: 'Demande ' + id + ' — Ticket ' + univers + ' — ' + state.adultes + ' adultes, ' + plural(state.enfants, 'enfant'),
+      _template: 'table',
+      _captcha: 'false',
+      _replyto: mail,
+      'Demande ID': id,
+      'Univers': univers,
+      'Adultes': String(state.adultes),
+      'Enfants': String(state.enfants),
+      'Nom et prénom': field('bk-nom'),
+      'Téléphone': field('bk-tel'),
+      'Email': mail,
+      'Ville de résidence': field('bk-ville'),
+      'Dates souhaitées': dates || 'non précisées'
+    });
+  };
+  card.addEventListener('submit', function (event) { event.preventDefault(); openReservation(); });
 })();
 </script>
 </body>

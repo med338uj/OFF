@@ -5,10 +5,10 @@
 // motion kit are copied out of index.html, so a design change there carries over on the next run.
 // Their text lives in content/universes.mjs.
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { universes, mysteryNote, placesTitle, cta, booking, notFound, onmaps } from '../content/universes.mjs';
+import { universes, mysteryNote, placesTitle, placesCredits, cta, booking, notFound, onmaps } from '../content/universes.mjs';
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..');
 const home = readFileSync(join(site, 'index.html'), 'utf8');
@@ -71,10 +71,16 @@ const pageStyles = `<style data-8b-part="section:universe">
   #places .pl__stripes span:nth-child(2) { height: 7px; background: var(--color-4); }
   #places .pl__stripes span:nth-child(3) { height: 4px; background: var(--color-6); }
   #places .pl__list { border-top: 3px solid var(--color-2); }
-  #places .pl__item { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px 24px; padding: 26px 0 30px; border-bottom: 1px solid var(--color-10); }
-  #places .pl__num { grid-row: 1 / span 2; padding-top: 9px; color: var(--color-10); }
-  #places .pl__item h3, #places .pl__item p:last-child { grid-column: 2; }
-  #places .pl__item p:last-child { max-width: 60ch; }
+  /* each town: its photo on the left, then the number, the name and the text */
+  #places .pl__item { display: grid; grid-template-columns: clamp(168px, 19vw, 248px) 52px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 10px 24px; padding: 26px 0 30px; border-bottom: 1px solid var(--color-10); }
+  #places .pl__item--plain { grid-template-columns: 0 52px minmax(0, 1fr); column-gap: 12px; }
+  #places .pl__photo { grid-column: 1; grid-row: 1 / span 2; align-self: start; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: var(--color-12); }
+  #places .pl__photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .6s cubic-bezier(.2, .7, .2, 1); }
+  #places .pl__num { grid-column: 2; grid-row: 1 / span 2; padding-top: 9px; color: var(--color-10); }
+  #places .pl__item h3, #places .pl__text { grid-column: 3; }
+  #places .pl__text { max-width: 60ch; }
+  #places .pl__credits { grid-column: 2; margin: 0; font-size: 14px; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { #places .pl__item:hover .pl__photo img { scale: 1.05; } }
 
   /* the mystery note, then the booking call */
   #mystery { background: var(--color-1); padding: var(--space-2) var(--space-1); overflow-x: clip; }
@@ -129,9 +135,14 @@ const pageStyles = `<style data-8b-part="section:universe">
     #universe .un__block--b { width: 92%; }
     #universe .un__photo { width: 84%; justify-self: end; height: 52svh; min-height: 300px; }
     #places .pl__inner { grid-template-columns: minmax(0, 1fr); }
-    #places .pl__item { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    #places .pl__num { grid-row: auto; padding-top: 0; }
-    #places .pl__item h3, #places .pl__item p:last-child { grid-column: 1; }
+    /* phones: a smaller photo stays on the left of the number and the name; the text runs full width below */
+    #places .pl__item { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 4px 16px; padding: 22px 0 26px; }
+    #places .pl__item--plain { grid-template-columns: 0 minmax(0, 1fr); column-gap: 0; }
+    #places .pl__photo { grid-row: 1 / span 2; border-radius: 12px; }
+    #places .pl__num { grid-column: 2; grid-row: 1; align-self: end; padding-top: 0; }
+    #places .pl__item h3 { grid-column: 2; grid-row: 2; align-self: start; overflow-wrap: anywhere; }
+    #places .pl__text { grid-column: 1 / -1; grid-row: 3; padding-top: 12px; }
+    #places .pl__credits { grid-column: 1; }
     #mystery .my__inner { grid-template-columns: minmax(0, 1fr); }
     #mystery .my__note { grid-column: 1; grid-template-columns: minmax(0, 1fr); margin-right: 6%; }
     #booking .bk__inner { grid-template-columns: minmax(0, 1fr); }
@@ -225,6 +236,18 @@ const bookingScript = `<script data-8b-part="section-script:booking">
 })();
 </script>`;
 
+// ---- town photos (images/offmaps/villes/<slug>.webp; credits and alt texts in credits.json) -----
+const villes = join(site, 'images', 'offmaps', 'villes');
+const photoCredits = existsSync(join(villes, 'credits.json')) ? JSON.parse(readFileSync(join(villes, 'credits.json'), 'utf8')) : [];
+const slugOf = name => name.normalize('NFD').replace(/[^ -~]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const placePhoto = (place, root) => {
+  const slug = place.photo ?? slugOf(place.name);
+  if (!existsSync(join(villes, `${slug}.webp`))) return '';
+  const alt = photoCredits.find(entry => entry.slug === slug)?.alt ?? place.name;
+  const small = existsSync(join(villes, `${slug}-480.webp`)) ? ` srcset="${root}images/offmaps/villes/${slug}-480.webp 480w, ${root}images/offmaps/villes/${slug}.webp 960w" sizes="(max-width: 900px) 112px, 248px"` : '';
+  return `<div class="pl__photo"><img src="${root}images/offmaps/villes/${slug}.webp"${small} alt="${esc(alt)}" width="960" height="720" loading="lazy" decoding="async"></div>`;
+};
+
 // ---- page shell ------------------------------------------------------------------------------
 const shell = ({ root, title, description, image, robots, main, extraScripts = '', extraStyles = '' }) => `<!doctype html>
 <!--
@@ -245,8 +268,12 @@ const shell = ({ root, title, description, image, robots, main, extraScripts = '
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="${root}favicon.png" type="image/png" sizes="64x64">
-<link rel="apple-touch-icon" href="${root}apple-touch-icon.png">${image ? `\n<link rel="preload" as="image" href="${root}${image}" type="image/webp" fetchpriority="high">` : ''}
+<link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${root}favicon-32x32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="${root}favicon-16x16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="${root}apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="${root}site.webmanifest">
+<meta name="theme-color" content="#d9e4f0">${image ? `\n<link rel="preload" as="image" href="${root}${image}" type="image/webp" fetchpriority="high">` : ''}
 ${rebase(sharedStyles, root)}
 ${pageStyles}
 ${extraStyles}
@@ -290,8 +317,8 @@ const universePage = (u, root) => shell({
       <h2 class="m-text-3" id="pl-title">${esc(placesTitle)}</h2>
     </div>
     <ol class="pl__list" data-8b-items=":scope > li">
-${u.places.map((place, index) => `      <li class="pl__item"><p class="m-text-4 pl__num" aria-hidden="true">${String(index + 1).padStart(2, '0')}</p><h3 class="m-text-6">${esc(place.name)}</h3><p>${esc(place.text)}</p></li>`).join('\n')}
-    </ol>
+${u.places.map((place, index) => `      <li class="pl__item${placePhoto(place, root) ? '' : ' pl__item--plain'}">${placePhoto(place, root)}<p class="m-text-4 pl__num" aria-hidden="true">${String(index + 1).padStart(2, '0')}</p><h3 class="m-text-6">${esc(place.name)}</h3><p class="pl__text">${esc(place.text)}</p></li>`).join('\n')}
+    </ol>${photoCredits.length ? `<p class="pl__credits"><a class="m-link" href="${root}CREDITS.md">${esc(placesCredits)}</a></p>` : ''}
   </div>
 </section>
 
@@ -360,12 +387,209 @@ const onmapsStyles = `<style data-8b-part="section:onmaps">
   #onmaps .om__facts dt { color: var(--color-10); }
   #onmaps .om__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
   #onmaps .om__note { display: grid; gap: 12px; padding: clamp(24px, 3vw, 44px); background: var(--color-5); align-content: start; }
+
+  /* trip tracker: one thread from the starting point to the destination, the traveller's marker on it */
+  #onmaps .tr { display: grid; gap: 26px; padding: clamp(24px, 3vw, 44px); background: var(--color-2); color: var(--color-9); border-top: 6px solid var(--color-4); }
+  #onmaps .tr[hidden] { display: none; }
+  #onmaps .tr__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
+  #onmaps .tr__kind { color: var(--color-5); }
+  #onmaps .tr__now { max-width: 34ch; text-wrap: balance; }
+  #onmaps .tr__line { position: relative; --n: 2; --progress: 0; padding-top: 36px; }
+  #onmaps .tr__rail, #onmaps .tr__fill { position: absolute; top: 46px; left: calc(50% / var(--n)); height: 4px; }
+  #onmaps .tr__rail { right: calc(50% / var(--n)); background: rgba(255, 255, 255, .24); }
+  #onmaps .tr__fill { width: calc((100% - 100% / var(--n)) * var(--progress)); background: var(--color-5); }
+  #onmaps .tr__here { position: absolute; z-index: 2; top: 48px; left: calc(50% / var(--n) + (100% - 100% / var(--n)) * var(--progress)); translate: -50% -50%; width: 20px; height: 20px; border-radius: 50%; background: var(--color-9); border: 5px solid var(--color-4); }
+  #onmaps .tr__here::after { content: ""; position: absolute; inset: -11px; border-radius: 50%; border: 2px solid var(--color-5); opacity: 0; }
+  #onmaps .tr__here-label { position: absolute; bottom: 22px; left: 50%; translate: -50% 0; padding: 4px 9px; background: var(--color-4); color: var(--color-9); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  #onmaps .tr__stops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  #onmaps .tr__stop { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 0 4px; text-align: center; font-size: 14px; line-height: 1.3; color: rgba(255, 255, 255, .72); }
+  #onmaps .tr__stop::before { content: ""; position: relative; z-index: 1; box-sizing: border-box; width: 16px; height: 16px; margin: 4px 0 8px; border-radius: 50%; background: var(--color-2); border: 3px solid rgba(255, 255, 255, .5); }
+  #onmaps .tr__stop.is-done::before { background: var(--color-5); border-color: var(--color-5); }
+  #onmaps .tr__stop:first-child::before, #onmaps .tr__stop:last-child::before { border-radius: 0; }
+  #onmaps .tr__stop b { font-size: 16px; font-weight: 700; color: var(--color-9); overflow-wrap: anywhere; }
+  #onmaps .tr__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin: 0; }
+  #onmaps .tr__facts div { padding-top: 14px; border-top: 2px solid rgba(255, 255, 255, .24); display: grid; gap: 4px; align-content: start; }
+  #onmaps .tr__facts dt { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-5); }
+  #onmaps .tr__facts dd { margin: 0; font-size: 18px; font-weight: 600; }
+  #onmaps .tr__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; font-size: 14px; color: rgba(255, 255, 255, .78); }
+  #onmaps .tr__foot p { margin: 0; max-width: 62ch; }
+  #onmaps .tr__geo { min-height: 44px; padding: 8px 16px; border: 2px solid var(--color-9); background: transparent; color: var(--color-9); font: inherit; font-weight: 600; cursor: pointer; transition: background-color .25s, color .25s; }
+  #onmaps .tr__geo:hover { background: var(--color-9); color: var(--color-2); }
+  #onmaps .tr__geo:focus-visible { outline-color: var(--color-5); }
+  #onmaps .tr__geo[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    #onmaps .tr__fill { transition: width 1.2s cubic-bezier(.3, .7, .2, 1), height 1.2s cubic-bezier(.3, .7, .2, 1); }
+    #onmaps .tr__here { transition: left 1.2s cubic-bezier(.3, .7, .2, 1), top 1.2s cubic-bezier(.3, .7, .2, 1); }
+    #onmaps .tr.is-moving .tr__here::after { animation: tr-pulse 2.4s ease-out infinite; }
+  }
+  @keyframes tr-pulse { from { opacity: .9; scale: .5; } to { opacity: 0; scale: 1.25; } }
   @media (max-width: 900px) {
     #onmaps .om__grid { grid-template-columns: minmax(0, 1fr); }
     #onmaps .om__facts div { grid-template-columns: minmax(0, 1fr); }
   }
+  @media (max-width: 760px) {
+    /* phones: the thread runs top to bottom, one stop per row */
+    #onmaps .tr__line { --row: 54px; padding-top: 0; }
+    #onmaps .tr__rail, #onmaps .tr__fill { top: calc(var(--row) / 2); left: 6px; right: auto; width: 4px; height: calc(var(--row) * (var(--n) - 1)); }
+    #onmaps .tr__fill { height: calc(var(--row) * (var(--n) - 1) * var(--progress)); }
+    #onmaps .tr__here { left: 8px; top: calc(var(--row) / 2 + var(--row) * (var(--n) - 1) * var(--progress)); }
+    #onmaps .tr__here-label { display: none; }
+    #onmaps .tr__stops { grid-template-columns: minmax(0, 1fr); }
+    #onmaps .tr__stop { grid-template-columns: 16px minmax(0, 1fr) auto; justify-items: start; align-items: center; align-content: center; gap: 14px; height: var(--row); padding: 0; text-align: left; }
+    #onmaps .tr__stop::before { margin: 0; }
+    #onmaps .tr__facts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  }
 }
 </style>`;
+
+// ---- trip tracker script (ONmaps only) ----------------------------------------------------------
+// Fed by /api/trip for a signed-in member with a journey; otherwise it plays the example from content/universes.mjs.
+const tripScript = `<script data-8b-part="section-script:trip">
+(() => {
+  var box = document.querySelector('[data-trip]');
+  if (!box) return;
+  var TEXT = ${JSON.stringify({ ...Object.fromEntries(Object.entries(onmaps.trip).filter(([, value]) => typeof value === 'string').map(([key, value]) => [key, typo(value)])) })};
+  var DEMO = ${JSON.stringify({ stops: onmaps.trip.demoStops, elapsed: onmaps.trip.demoElapsedMin })};
+  var MIN = 60000, NB = String.fromCharCode(160); // non-breaking space: « 3 h » never splits over two lines
+  var part = function (name) { return box.querySelector('[data-trip-' + name + ']'); };
+  var line = part('line'), list = part('stops');
+  var trip = null, isDemo = false, position = null, watchId = null, timer = null;
+
+  var clock = function (time) { return new Date(time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+  var day = function (time) {
+    var date = new Date(time), today = new Date();
+    return date.toDateString() === today.toDateString() ? '' : date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ';
+  };
+  var span = function (ms) {
+    var total = Math.max(0, Math.round(ms / MIN)), d = Math.floor(total / 1440), h = Math.floor(total % 1440 / 60), m = total % 60;
+    if (d) return d + NB + 'j' + (h ? ' ' + h + NB + 'h' : '');
+    if (h) return h + NB + 'h' + (m ? NB + String(m).padStart(2, '0') : '');
+    return Math.max(1, m) + NB + 'min';
+  };
+  var from = function (name) { return (/^[aeiouyhàâéèêîôû]/i.test(name) ? 'd’' : 'de ') + name; };
+
+  var demoTrip = function () {
+    var start = Date.now() - DEMO.elapsed * MIN;
+    var stops = DEMO.stops.map(function (stop) { return { name: stop.name, at: start + stop.min * MIN, lat: stop.lat, lng: stop.lng }; });
+    return { label: '', stops: stops };
+  };
+  var normalise = function (data) {
+    var stops = (data.stops || []).map(function (stop) { return { name: String(stop.name), at: Date.parse(stop.at), lat: stop.lat, lng: stop.lng }; })
+      .filter(function (stop) { return stop.name && !isNaN(stop.at); }).sort(function (a, b) { return a.at - b.at; });
+    return stops.length > 1 ? { label: String(data.label || ''), stops: stops } : null;
+  };
+
+  // where the traveller is on the thread: segment index and fraction of it
+  var byClock = function (now) {
+    var stops = trip.stops, last = stops.length - 1;
+    if (now <= stops[0].at) return { i: 0, f: 0, state: 'before' };
+    if (now >= stops[last].at) return { i: last - 1, f: 1, state: 'arrived' };
+    for (var i = 0; i < last; i++) {
+      if (now < stops[i + 1].at) return { i: i, f: (now - stops[i].at) / Math.max(1, stops[i + 1].at - stops[i].at), state: 'moving' };
+    }
+    return { i: last - 1, f: 1, state: 'arrived' };
+  };
+  var byPosition = function (lat, lng) {
+    var stops = trip.stops, best = null, k = Math.cos(lat * Math.PI / 180);
+    for (var i = 0; i < stops.length - 1; i++) {
+      var a = stops[i], b = stops[i + 1];
+      if (typeof a.lat !== 'number' || typeof b.lat !== 'number') continue;
+      var ax = (a.lng - lng) * k * 111.32, ay = (a.lat - lat) * 110.57, bx = (b.lng - lng) * k * 111.32, by = (b.lat - lat) * 110.57;
+      var dx = bx - ax, dy = by - ay, f = Math.min(1, Math.max(0, -(ax * dx + ay * dy) / Math.max(1e-9, dx * dx + dy * dy)));
+      var km = Math.hypot(ax + f * dx, ay + f * dy);
+      if (!best || km < best.km) best = { i: i, f: f, km: km };
+    }
+    return best;
+  };
+
+  var render = function () {
+    if (!trip) return;
+    var stops = trip.stops, last = stops.length - 1, now = Date.now();
+    var where = byClock(now), source = 'clock';
+    if (position) {
+      var spot = byPosition(position.lat, position.lng);
+      if (spot && spot.km <= 80) { where = { i: spot.i, f: spot.f, state: spot.i === last - 1 && spot.f > .985 ? 'arrived' : 'moving' }; source = 'gps'; }
+      else if (spot) source = 'far';
+    }
+    var progress = (where.i + where.f) / last;
+    var reach = stops[where.i].at + where.f * (stops[where.i + 1].at - stops[where.i].at); // scheduled time of this point
+    var left = source === 'gps' ? stops[last].at - reach : stops[last].at - now;
+    var sentence;
+    if (where.state === 'before') sentence = 'Départ ' + from(stops[0].name) + ' dans ' + span(stops[0].at - now) + '.';
+    else if (where.state === 'arrived') sentence = 'Vous voilà à ' + stops[last].name + '. Bon séjour.';
+    else {
+      var place = where.f < .08 ? 'à ' + stops[where.i].name : where.f > .92 ? 'à ' + stops[where.i + 1].name : 'entre ' + stops[where.i].name + ' et ' + stops[where.i + 1].name;
+      sentence = 'Vous êtes ' + place + ' — encore ' + span(left) + ' avant votre destination.';
+    }
+    part('now').textContent = sentence;
+    line.style.setProperty('--progress', progress.toFixed(4));
+    line.setAttribute('aria-label', sentence + ' Trajet : ' + stops.map(function (stop) { return stop.name; }).join(', ') + '.');
+    box.classList.toggle('is-moving', where.state === 'moving');
+    Array.prototype.forEach.call(list.children, function (item, index) { item.classList.toggle('is-done', index / last <= progress + 1e-6); });
+    part('left').textContent = where.state === 'arrived' ? 'Arrivé' : where.state === 'before' ? span(stops[last].at - stops[0].at) + ' de route' : span(left);
+    var status = part('geo-status');
+    status.textContent = source === 'gps' ? 'Suivi calé sur votre position.' : source === 'far' ? 'Votre position est loin de ce trajet : le suivi reste calé sur l’horaire.' : status.getAttribute('data-message') || '';
+  };
+
+  var show = function (data, demo) {
+    trip = data; isDemo = demo;
+    var stops = trip.stops, last = stops.length - 1;
+    part('kind').textContent = demo ? TEXT.kindDemo : (trip.label || TEXT.kindReal);
+    line.style.setProperty('--n', stops.length);
+    list.textContent = '';
+    stops.forEach(function (stop) {
+      var item = document.createElement('li'), name = document.createElement('b'), time = document.createElement('span');
+      item.className = 'tr__stop';
+      name.textContent = stop.name;
+      time.textContent = clock(stop.at);
+      item.append(name, time);
+      list.append(item);
+    });
+    part('start').textContent = stops[0].name + ' · ' + day(stops[0].at) + clock(stops[0].at);
+    part('end').textContent = stops[last].name + ' · ' + day(stops[last].at) + clock(stops[last].at);
+    var note = part('note');
+    note.hidden = !demo;
+    part('geo').hidden = !('geolocation' in navigator) || !stops.every(function (stop) { return typeof stop.lat === 'number' && typeof stop.lng === 'number'; });
+    box.hidden = false;
+    render();
+    clearInterval(timer);
+    timer = setInterval(render, 15000);
+  };
+
+  part('geo').addEventListener('click', function () {
+    var button = part('geo'), status = part('geo-status');
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId); watchId = null; position = null;
+      button.textContent = TEXT.geoButton; status.setAttribute('data-message', ''); render();
+      return;
+    }
+    status.setAttribute('data-message', 'Recherche de votre position…'); render();
+    watchId = navigator.geolocation.watchPosition(function (fix) {
+      position = { lat: fix.coords.latitude, lng: fix.coords.longitude };
+      button.textContent = TEXT.geoStop; status.setAttribute('data-message', ''); render();
+    }, function (error) {
+      navigator.geolocation.clearWatch(watchId); watchId = null; position = null;
+      button.textContent = TEXT.geoButton;
+      status.setAttribute('data-message', error && error.code === 1 ? 'Position non partagée : le suivi reste calé sur l’horaire.' : 'Position introuvable pour le moment : le suivi reste calé sur l’horaire.');
+      render();
+    }, { enableHighAccuracy: false, maximumAge: 60000, timeout: 20000 });
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
+
+  var started = false;
+  var start = function (detail) {
+    if (started || !detail || !detail.session) return;
+    started = true;
+    if (!detail.online) { show(demoTrip(), true); return; }
+    fetch('/api/trip', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+      .then(function (response) { return response.ok ? response.json() : { trip: null }; })
+      .then(function (data) { var real = data.trip ? normalise(data.trip) : null; if (real) { show(real, false); } else { show(demoTrip(), true); } })
+      .catch(function () { show(demoTrip(), true); });
+  };
+  document.addEventListener('offmaps:session', function (event) { start(event.detail); });
+  start(window.offmapsSession);
+})();
+</script>`;
 
 const onmapsPage = root => shell({
   root,
@@ -380,6 +604,26 @@ const onmapsPage = root => shell({
       <h1 class="m-text-2" id="om-title">${esc(onmaps.title)}</h1>
       <p class="m-text-5">${esc(onmaps.intro)}</p>
     </div>
+    <!-- trip tracker: shown once signed in (section-script:trip fills it and keeps it moving) -->
+    <section class="tr" data-trip hidden aria-labelledby="tr-title">
+      <div class="tr__head"><h2 class="m-text-6" id="tr-title">${esc(onmaps.trip.title)}</h2><p class="m-text-4 tr__kind" data-trip-kind></p></div>
+      <p class="m-text-3 tr__now" data-trip-now aria-live="polite"></p>
+      <div class="tr__line" data-trip-line role="img" aria-label="">
+        <div class="tr__rail"></div><div class="tr__fill"></div>
+        <div class="tr__here"><span class="tr__here-label">${esc(onmaps.trip.here)}</span></div>
+        <ol class="tr__stops" data-trip-stops aria-hidden="true"></ol>
+      </div>
+      <dl class="tr__facts">
+        <div><dt>${esc(onmaps.trip.labels.start)}</dt><dd data-trip-start>—</dd></div>
+        <div><dt>${esc(onmaps.trip.labels.end)}</dt><dd data-trip-end>—</dd></div>
+        <div><dt>${esc(onmaps.trip.labels.left)}</dt><dd data-trip-left>—</dd></div>
+      </dl>
+      <div class="tr__foot">
+        <button class="tr__geo" type="button" data-trip-geo hidden>${esc(onmaps.trip.geoButton)}</button>
+        <p data-trip-geo-status role="status"></p>
+        <p data-trip-note hidden>${esc(onmaps.trip.demoNote)}</p>
+      </div>
+    </section>
     <div class="om__grid">
       <div class="om__profile" data-auth-profile hidden>
         <div class="om__who">
@@ -409,6 +653,7 @@ const onmapsPage = root => shell({
   </div>
 </section>`,
   extraStyles: onmapsStyles,
+  extraScripts: tripScript,
 });
 mkdirSync(join(site, 'onmaps'), { recursive: true });
 writeFileSync(join(site, 'onmaps', 'index.html'), onmapsPage('../'));

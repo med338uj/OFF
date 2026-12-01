@@ -6,6 +6,7 @@ export const mysteryNote =
   "Ces villes sont nos territoires — les routes que notre crew éclaire toute l'année. Votre ticket n'en révélera qu'une, ou aucune : si l'endroit parfait pour vos dates est ailleurs, nous y allons. Le mystère reste entier.";
 
 export const placesTitle = "Les villes et lieux que nous éclairons";
+export const placesCredits = "Crédits des photos";
 export const cta = { book: "Réserver votre ticket", home: "Retour à l'accueil" };
 
 // Hotel-style reservation module shown on every universe page.
@@ -116,5 +117,27 @@ export const onmaps = {
     "Connectez-vous avec Google ou avec votre email et votre mot de passe, ou créez votre compte en une minute — puis ONmaps s'ouvre.",
   lockedButton: "Se connecter ou créer un compte",
   noteTitle: "ONmaps est en construction",
-  note: "Votre compte est créé et gardé sur cet appareil. Le suivi de vos tickets, l'historique des départs et vos voyages ouverts arrivent ici, étape par étape.",
+  note: "Votre compte et le suivi du voyage sont en place. L'historique de vos tickets et vos voyages ouverts arrivent ici, étape par étape.",
+  // Suivi du voyage : la ligne de progression affichée une fois connecté.
+  trip: {
+    title: "Suivi de votre voyage",
+    kindDemo: "Exemple de trajet",
+    kindReal: "Votre voyage",
+    here: "Vous êtes ici",
+    labels: { start: "Départ", end: "Arrivée prévue", left: "Temps restant" },
+    demoNote: "Ceci est un exemple : votre vrai trajet s'affiche ici, en direct, dès que notre crew l'a ouvert pour vous.",
+    geoButton: "Utiliser ma position",
+    geoStop: "Revenir à l'horaire prévu",
+    // Trajet d'exemple (minutes depuis le départ, coordonnées pour le suivi par position).
+    demoStops: [
+      { name: "Casablanca", min: 0, lat: 33.5731, lng: -7.5898 },
+      { name: "Rabat", min: 70, lat: 34.0209, lng: -6.8416 },
+      { name: "Meknès", min: 175, lat: 33.8935, lng: -5.5473 },
+      { name: "Fès", min: 230, lat: 34.0331, lng: -5.0003 },
+      { name: "Ifrane", min: 300, lat: 33.5228, lng: -5.1106 },
+      { name: "Azrou", min: 325, lat: 33.4342, lng: -5.2213 },
+      { name: "Khénifra", min: 410, lat: 32.9349, lng: -5.6686 },
+    ],
+    demoElapsedMin: 230, // l'exemple s'ouvre à Fès, à 3 h de la destination, puis avance en temps réel
+  },
 };

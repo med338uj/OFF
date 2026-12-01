@@ -20,9 +20,14 @@
 <meta property="og:description" content="OFFmaps vend des tickets de voyage mystère à travers le Maroc. Choisissez l’un des trois univers — Atlas, Sahara ou La Mer — et nous planifions le reste : le lieu, le départ, le séjour et les journées, scellés jusqu’à l’ouverture.">
 <meta property="og:image" content="/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" as="image" href="images/offmaps/opening-stage.webp" type="image/webp" fetchpriority="high">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#d9e4f0">
+<link rel="preload" as="image" type="image/avif" media="(max-width: 900px) and (orientation: portrait)" imagesrcset="images/offmaps/opening-stage-m-720.avif 720w, images/offmaps/opening-stage-m-1080.avif 1080w, images/offmaps/opening-stage-m-1440.avif 1440w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" media="not all and (max-width: 900px) and (orientation: portrait)" imagesrcset="images/offmaps/opening-stage-1280.avif 1280w, images/offmaps/opening-stage-1920.avif 1920w, images/offmaps/opening-stage-2560.avif 2560w, images/offmaps/opening-stage-3840.avif 3840w" imagesizes="100vw" fetchpriority="high">
 <style data-8b-part="fonts">
 /* Mozilla Headline + Mozilla Text (Google Fonts, OFL), self-hosted. latin covers French: é è à ç œ « » ’ î û */
 /* latin-ext */
@@ -205,12 +210,12 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   #opening .op__stage { position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; overflow: hidden; container-type: size; z-index: 0; }
   #opening .op__sky { position: absolute; inset: 0; background: linear-gradient(to bottom, var(--color-11), var(--color-1) 62%); }
   #opening .op__slab { position: absolute; inset: 0; z-index: 2; clip-path: inset(calc(var(--t) * 1%) calc((99.8 - var(--l) - var(--w)) * 1%) calc(var(--b) * 1%) calc(var(--l) * 1%)); }
-  #opening .op__slab--gap { z-index: 1; clip-path: inset(0% calc((100 - var(--l) - var(--w) / 2) * 1%) 0% calc((var(--l) + var(--w) / 2) * 1%)); }
+  #opening .op__slab--gap { z-index: 1; clip-path: inset(0%); }
   #opening .op__rise { position: absolute; inset: 0; }
-  #opening .op__img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 58% 50%; transform-origin: calc(var(--o) * 1%) 50%; transform: scaleX(64); }
+  #opening .op__img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 58% 50%; transform-origin: calc(var(--o) * 1%) 50%; transform: scale(1.3); }
   #opening .op__slab--gap .op__img { transform: none; }
-  #opening .op__floor { position: absolute; inset: 0; z-index: 3; clip-path: inset(calc(var(--f) * 1%) 0% 0% 0%); --f: 84; --o: 47; }
-  #opening .op__floor .op__img { object-position: 58% 50%; }
+  #opening .op__floor { position: absolute; inset: 0; z-index: 3; clip-path: inset(calc(var(--f) * 1%) 0% 0% 0%); --f: 100; --o: 47; }
+  #opening .op__floor .op__img { object-position: 58% 50%; transform: scaleX(64); }
   /* desktop slab geometry, in % of the stage */
   #opening .op__slab:nth-of-type(2) { --l: 0;    --w: 11;   --t: 13; --b: 16; --o: 26; }
   #opening .op__slab:nth-of-type(3) { --l: 11;   --w: 9.5;  --t: 20; --b: 26; --o: 33; }
@@ -239,14 +244,16 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   #opening .op__fact dt { margin-bottom: 8px; color: var(--color-10); }
 
   @media (max-width: 900px) {
-    #opening .op__slab:nth-of-type(2) { --l: 0;  --w: 10; --t: 10; --b: 30; --o: 12; }
-    #opening .op__slab:nth-of-type(3) { --l: 10; --w: 8;  --t: 19; --b: 26; --o: 30; }
-    #opening .op__slab:nth-of-type(4) { --l: 18; --w: 7;  --t: 29; --b: 34; --o: 44; }
-    #opening .op__slab:nth-of-type(5) { --l: 75; --w: 8;  --t: 23; --b: 28; --o: 62; }
-    #opening .op__slab:nth-of-type(6) { --l: 83; --w: 8;  --t: 13; --b: 22; --o: 78; }
-    #opening .op__slab:nth-of-type(7) { --l: 91; --w: 9;  --t: 8;  --b: 18; --o: 92; }
+    /* phones: wider panes, kept in the band above the copy; the portrait crop is centred on the crest */
+    #opening .op__slab:nth-of-type(2) { --l: 0;  --w: 17; --t: 9;  --b: 60; --o: 8; }
+    #opening .op__slab:nth-of-type(3) { --l: 17; --w: 13; --t: 17; --b: 54; --o: 24; }
+    #opening .op__slab:nth-of-type(4) { --l: 30; --w: 10; --t: 25; --b: 62; --o: 36; }
+    #opening .op__slab:nth-of-type(5) { --l: 60; --w: 11; --t: 21; --b: 58; --o: 64; }
+    #opening .op__slab:nth-of-type(6) { --l: 71; --w: 14; --t: 12; --b: 52; --o: 78; }
+    #opening .op__slab:nth-of-type(7) { --l: 85; --w: 15; --t: 7;  --b: 46; --o: 93; }
     #opening .op__slab--gap { --l: 25; --w: 50; }
-    #opening .op__floor { --f: 88; }
+    #opening .op__floor { --f: 100; }
+    #opening .op__img, #opening .op__floor .op__img { object-position: 50% 50%; }
     #opening .op__copy { left: 5%; width: 90%; top: auto; bottom: max(20px, 2.5svh); }
     #opening .op__block--b { width: 90%; }
     #opening .op__block--c { width: 100%; }
@@ -538,19 +545,25 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   .au__panel .m-text-3 { max-width: 14ch; }
   .au__close { position: absolute; top: 12px; right: 12px; }
   .au__head { display: grid; gap: 8px; padding-right: 44px; }
-  .au__block { display: grid; gap: 14px; }
+  .au__intro { font-size: 15px; line-height: 1.45; color: var(--color-10); max-width: 46ch; }
+  .au__tabs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 2px solid var(--color-2); }
+  .au__tab { min-height: 46px; padding: 10px 12px; border: 0; background: transparent; color: var(--color-2); font: inherit; font-weight: 600; cursor: pointer; transition: background-color .25s, color .25s; }
+  .au__tab[aria-selected="true"] { background: var(--color-2); color: var(--color-9); }
+  .au__tab:focus-visible { outline-offset: -5px; outline-color: var(--color-4); }
   .au__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
   .au__google { display: grid; gap: 12px; }
-  .au__google [data-google-slot] { display: none; }
+  .au__google [data-google-slot] { display: none; min-height: 44px; }
+  #auth-modal.au--google-live .au__google [data-google-slot] { display: flex; justify-content: center; }
   .au__google-fallback { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 46px; padding: 10px 18px; border: 2px solid var(--color-10); background: var(--color-9); color: var(--color-10); font: inherit; font-weight: 600; cursor: pointer; transition: border-color .25s, color .25s; }
   .au__google-fallback:hover { border-color: var(--color-2); color: var(--color-2); }
   #auth-modal.au--google-live .au__google [data-google-slot] { display: block; }
   #auth-modal.au--google-live .au__google-fallback { display: none; }
   .au__g { width: 20px; height: 20px; flex: none; }
   .au__form { display: grid; gap: 14px; }
+  .au__form[hidden], .au__note[hidden] { display: none; }
+  .au__form button[aria-busy="true"] { opacity: .6; cursor: progress; }
   .au__divider { display: flex; align-items: center; gap: 12px; color: var(--color-10); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; }
   .au__divider::before, .au__divider::after { content: ""; flex: 1; height: 2px; background: var(--color-2); opacity: .2; }
-  .au__divider--main { padding-block: 6px; }
   .au__error { padding: 12px 16px; background: var(--color-8); color: var(--color-9); font-weight: 600; }
   .au__error[hidden] { display: none; }
   .au__note { font-size: 13px; color: var(--color-10); max-width: 46ch; }
@@ -629,7 +642,7 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
 [data-8b-live] #opening .op__block--a { --opening-lift: 26; }
 [data-8b-live] #opening .op__block--b { --opening-lift: 17; animation-delay: .1s, 0s; }
 [data-8b-live] #opening .op__block--c { --opening-lift: 8; animation-delay: .2s, 0s; }
-[data-8b-live] #opening .op__slab:not(.op__slab--gap) .op__img { animation-name: op-drift, opening-p; animation-duration: var(--dur, 8s), auto; animation-iteration-count: infinite, 1; animation-direction: alternate, normal; animation-timing-function: ease-in-out, linear; animation-fill-mode: none, both; animation-timeline: auto, --opening-t1; transform: none; scale: calc(64 - 63 * (8 * pow(min(var(--opening-p), .5), 4) + .5 - 8 * pow(1 - max(var(--opening-p), .5), 4))) 1; }
+[data-8b-live] #opening .op__slab:not(.op__slab--gap) .op__img { animation-name: op-drift, opening-p; animation-duration: var(--dur, 8s), auto; animation-iteration-count: infinite, 1; animation-direction: alternate, normal; animation-timing-function: ease-in-out, linear; animation-fill-mode: none, both; animation-timeline: auto, --opening-t1; transform: none; scale: calc(1.3 - .3 * (8 * pow(min(var(--opening-p), .5), 4) + .5 - 8 * pow(1 - max(var(--opening-p), .5), 4))); }
 [data-8b-live] #opening .op__slab:nth-of-type(2) .op__img { animation-range: normal, cover calc(9% + 82vh) cover calc(39% + 22vh); }
 [data-8b-live] #opening .op__slab:nth-of-type(3) .op__img { animation-range: normal, cover calc(10.8% + 78.4vh) cover calc(40.8% + 18.4vh); }
 [data-8b-live] #opening .op__slab:nth-of-type(4) .op__img { animation-range: normal, cover calc(12.6% + 74.8vh) cover calc(42.6% + 14.8vh); }
@@ -637,21 +650,21 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
 [data-8b-live] #opening .op__slab:nth-of-type(6) .op__img { animation-range: normal, cover calc(16.2% + 67.6vh) cover calc(46.2% + 7.6vh); }
 [data-8b-live] #opening .op__slab:nth-of-type(7) .op__img { animation-range: normal, cover calc(18% + 64vh) cover calc(48% + 4vh); }
 @keyframes opening-div-op-slab-clippath-d { 0% { clip-path: inset(13% 88.8% 16% 0%); } 100% { clip-path: inset(0% 88.8% 0% 0%); } }
-@keyframes opening-div-op-slab-clippath-m { 0% { clip-path: inset(10% 89.8% 30% 0%); } 100% { clip-path: inset(0% 89.8% 0% 0%); } }
+@keyframes opening-div-op-slab-clippath-m { 0% { clip-path: inset(9% 82.8% 60% 0%); } 100% { clip-path: inset(0% 82.8% 0% 0%); } }
 @keyframes opening-div-op-slab-clippath-2-d { 0% { clip-path: inset(20% 79.3% 26% 11%); } 100% { clip-path: inset(0% 79.3% 0% 11%); } }
-@keyframes opening-div-op-slab-clippath-2-m { 0% { clip-path: inset(19% 81.8% 26% 10%); } 100% { clip-path: inset(0% 81.8% 0% 10%); } }
+@keyframes opening-div-op-slab-clippath-2-m { 0% { clip-path: inset(17% 69.8% 54% 17%); } 100% { clip-path: inset(0% 69.8% 0% 17%); } }
 @keyframes opening-div-op-slab-clippath-3-d { 0% { clip-path: inset(41% 72.3% 21% 20.5%); } 100% { clip-path: inset(0% 72.3% 0% 20.5%); } }
-@keyframes opening-div-op-slab-clippath-3-m { 0% { clip-path: inset(29% 74.8% 34% 18%); } 100% { clip-path: inset(0% 74.8% 0% 18%); } }
+@keyframes opening-div-op-slab-clippath-3-m { 0% { clip-path: inset(25% 59.8% 62% 30%); } 100% { clip-path: inset(0% 59.8% 0% 30%); } }
 @keyframes opening-div-op-slab-clippath-4-d { 0% { clip-path: inset(31% 21.8% 29% 70%); } 100% { clip-path: inset(0% 21.8% 0% 70%); } }
-@keyframes opening-div-op-slab-clippath-4-m { 0% { clip-path: inset(23% 16.8% 28% 75%); } 100% { clip-path: inset(0% 16.8% 0% 75%); } }
+@keyframes opening-div-op-slab-clippath-4-m { 0% { clip-path: inset(21% 28.8% 58% 60%); } 100% { clip-path: inset(0% 28.8% 0% 60%); } }
 @keyframes opening-div-op-slab-clippath-5-d { 0% { clip-path: inset(11% 9.8% 22% 78%); } 100% { clip-path: inset(0% 9.8% 0% 78%); } }
-@keyframes opening-div-op-slab-clippath-5-m { 0% { clip-path: inset(13% 8.8% 22% 83%); } 100% { clip-path: inset(0% 8.8% 0% 83%); } }
+@keyframes opening-div-op-slab-clippath-5-m { 0% { clip-path: inset(12% 14.8% 52% 71%); } 100% { clip-path: inset(0% 14.8% 0% 71%); } }
 @keyframes opening-div-op-slab-clippath-6-d { 0% { clip-path: inset(0% -0.2% 16% 90%); } 100% { clip-path: inset(0% -0.2% 0% 90%); } }
-@keyframes opening-div-op-slab-clippath-6-m { 0% { clip-path: inset(8% -0.2% 18% 91%); } 100% { clip-path: inset(0% -0.2% 0% 91%); } }
-@keyframes opening-div-op-slab-clippath-7-d { 0% { clip-path: inset(0% 51.25% 0% 48.75%); } 100% { clip-path: inset(0% 30% 0% 27.5%); } }
-@keyframes opening-div-op-slab-clippath-7-m { 0% { clip-path: inset(0% 50%); } 100% { clip-path: inset(0% 25%); } }
-@keyframes opening-div-op-floor-clippath-d { 0% { clip-path: inset(84% 0% 0%); } 100% { clip-path: inset(0%); } }
-@keyframes opening-div-op-floor-clippath-m { 0% { clip-path: inset(88% 0% 0%); } 100% { clip-path: inset(0%); } }
+@keyframes opening-div-op-slab-clippath-6-m { 0% { clip-path: inset(7% -0.2% 46% 85%); } 100% { clip-path: inset(0% -0.2% 0% 85%); } }
+@keyframes opening-div-op-slab-clippath-7-d { 0%, 100% { clip-path: inset(0%); } }
+@keyframes opening-div-op-slab-clippath-7-m { 0%, 100% { clip-path: inset(0%); } }
+@keyframes opening-div-op-floor-clippath-d { 0% { clip-path: inset(100% 0% 0%); } 100% { clip-path: inset(0%); } }
+@keyframes opening-div-op-floor-clippath-m { 0% { clip-path: inset(100% 0% 0%); } 100% { clip-path: inset(0%); } }
 @media (min-width: 901px) {
   [data-8b-live] #opening .op__stage > div:nth-of-type(2) { animation-name: opening-div-op-slab-clippath-d; }
   [data-8b-live] #opening .op__stage > div:nth-of-type(3) { animation-name: opening-div-op-slab-clippath-2-d; }
@@ -831,40 +844,35 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <li><a href="#contact">Réserver votre ticket</a></li>
     </ul>
   </div>
-  <!-- auth: user space (ONmaps) — sign in with Google or email, or create an account; the header button opens it -->
+  <!-- auth: user space (ONmaps) — one Google button, then email + password (sign in / create an account); the header button opens it -->
   <div class="au__wrap" id="auth-modal" hidden>
     <div class="au__backdrop" data-auth-close></div>
     <div class="au__panel" role="dialog" aria-modal="true" aria-labelledby="au-title">
       <button class="m-icon-btn au__close" type="button" data-auth-close aria-label="Fermer l’espace utilisateur"><span class="m-icon-btn__bar"></span><span class="m-icon-btn__bar"></span></button>
-      <div class="au__head"><p class="m-text-4">Espace utilisateur</p><h2 class="m-text-3" id="au-title">Bienvenue sur ONmaps</h2></div>
-      <div class="au__block">
-        <h3 class="m-text-6">Se connecter</h3>
-        <div class="au__google"><div data-google-slot></div><button class="au__google-fallback" type="button" data-google-fallback><svg class="au__g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuer avec Google</button></div>
-        <form id="au-form-login" class="au__form" novalidate>
-          <div class="au__divider" aria-hidden="true"><span>ou</span></div>
-          <label class="m-field"><span class="m-field__label">Email</span><input class="m-field__input" name="email" type="email" autocomplete="email" required></label>
-          <label class="m-field"><span class="m-field__label">Mot de passe</span><input class="m-field__input" name="password" type="password" autocomplete="current-password" required minlength="6"></label>
-          <p class="au__error" role="alert" hidden></p>
-          <p><button class="m-btn" type="submit"><span class="m-btn__label">Se connecter</span></button></p>
-        </form>
+      <div class="au__head"><p class="m-text-4">Espace utilisateur</p><h2 class="m-text-3" id="au-title">Bienvenue sur ONmaps</h2><p class="au__intro">Créez votre compte ou connectez-vous : ONmaps garde votre univers, vos demandes de tickets et vos départs au même endroit, et s’ouvre dès votre premier ticket.</p></div>
+      <div class="au__google"><div data-google-slot></div><button class="au__google-fallback" type="button" data-google-fallback><svg class="au__g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuer avec Google</button><p class="au__error" role="alert" data-google-error hidden></p></div>
+      <div class="au__divider" aria-hidden="true"><span>ou avec votre email</span></div>
+      <div class="au__tabs" role="tablist" aria-label="Email et mot de passe">
+        <button class="au__tab" type="button" role="tab" id="au-tab-login" aria-controls="au-form-login" aria-selected="true" data-auth-tab="login">Se connecter</button>
+        <button class="au__tab" type="button" role="tab" id="au-tab-signup" aria-controls="au-form-signup" aria-selected="false" tabindex="-1" data-auth-tab="signup">Créer un compte</button>
       </div>
-      <div class="au__divider au__divider--main" aria-hidden="true"><span>Nouveau chez OFFmaps ?</span></div>
-      <div class="au__block">
-        <h3 class="m-text-6">Créer un compte</h3>
-        <div class="au__google"><div data-google-slot></div><button class="au__google-fallback" type="button" data-google-fallback><svg class="au__g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuer avec Google</button></div>
-        <form id="au-form-signup" class="au__form" novalidate>
-          <div class="au__divider" aria-hidden="true"><span>ou</span></div>
-          <div class="au__row">
-            <label class="m-field"><span class="m-field__label">Nom</span><input class="m-field__input" name="nom" type="text" autocomplete="family-name" required></label>
-            <label class="m-field"><span class="m-field__label">Prénom</span><input class="m-field__input" name="prenom" type="text" autocomplete="given-name" required></label>
-          </div>
-          <label class="m-field"><span class="m-field__label">Email</span><input class="m-field__input" name="email" type="email" autocomplete="email" required></label>
-          <label class="m-field"><span class="m-field__label">Mot de passe</span><input class="m-field__input" name="password" type="password" autocomplete="new-password" required minlength="6"></label>
-          <p class="au__error" role="alert" hidden></p>
-          <p><button class="m-btn" type="submit"><span class="m-btn__label">Créer mon compte</span></button></p>
-        </form>
-      </div>
-      <p class="au__note">Vos identifiants restent sur cet appareil (aucun serveur de comptes pour l’instant). La connexion Google s’activera avec l’identifiant OAuth de l’agence.</p>
+      <form id="au-form-login" class="au__form" role="tabpanel" aria-labelledby="au-tab-login" novalidate>
+        <label class="m-field"><span class="m-field__label">Email</span><input class="m-field__input" name="email" type="email" autocomplete="email" required></label>
+        <label class="m-field"><span class="m-field__label">Mot de passe</span><input class="m-field__input" name="password" type="password" autocomplete="current-password" required></label>
+        <p class="au__error" role="alert" hidden></p>
+        <p><button class="m-btn" type="submit"><span class="m-btn__label">Se connecter</span></button></p>
+      </form>
+      <form id="au-form-signup" class="au__form" role="tabpanel" aria-labelledby="au-tab-signup" novalidate hidden>
+        <div class="au__row">
+          <label class="m-field"><span class="m-field__label">Nom</span><input class="m-field__input" name="nom" type="text" autocomplete="family-name" required maxlength="80"></label>
+          <label class="m-field"><span class="m-field__label">Prénom</span><input class="m-field__input" name="prenom" type="text" autocomplete="given-name" required maxlength="80"></label>
+        </div>
+        <label class="m-field"><span class="m-field__label">Email</span><input class="m-field__input" name="email" type="email" autocomplete="email" required></label>
+        <label class="m-field"><span class="m-field__label">Mot de passe — 8 caractères au minimum</span><input class="m-field__input" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+        <p class="au__error" role="alert" hidden></p>
+        <p><button class="m-btn" type="submit"><span class="m-btn__label">Créer mon compte</span></button></p>
+      </form>
+      <p class="au__note" data-auth-note hidden></p>
     </div>
   </div>
 </header>
@@ -873,14 +881,14 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 <section id="opening" data-8b-section="opening" aria-labelledby="op-title">
   <div class="op__stage" role="img" aria-label="Grandes dunes dorées du Sahara au lever du jour — crêtes nettes et longues ombres">
     <div class="op__sky"></div>
-    <div class="op__slab"><div class="op__rise"><img class="op__img" src="images/offmaps/opening-stage.webp" alt="" width="3000" height="2000" fetchpriority="high"></div></div>
-    <div class="op__slab"><div class="op__rise"><img class="op__img" src="images/offmaps/opening-stage.webp" alt="" width="3000" height="2000"></div></div>
-    <div class="op__slab"><div class="op__rise"><img class="op__img" src="images/offmaps/opening-stage.webp" alt="" width="3000" height="2000"></div></div>
-    <div class="op__slab"><div class="op__rise"><img class="op__img" src="images/offmaps/opening-stage.webp" alt="" width="3000" height="2000"></div></div>
-    <div class="op__slab"><div class="op__rise"><img class="op__img" src="images/offmaps/opening-stage.webp" alt="" width="3000" height="2000"></div></div>
-    <div class="op__slab"><div class="op__rise"><img class="op__img" src="images/offmaps/opening-stage.webp" alt="" width="3000" height="2000"></div></div>
-    <div class="op__slab op__slab--gap"><div class="op__rise"><img class="op__img" src="images/offmaps/opening-stage.webp" alt="" width="3000" height="2000"></div></div>
-    <div class="op__floor"><div class="op__rise"><img class="op__img" src="images/offmaps/opening-stage.webp" alt="" width="3000" height="2000"></div></div>
+    <div class="op__slab"><div class="op__rise"><picture><source media="(max-width: 900px) and (orientation: portrait)" type="image/avif" srcset="images/offmaps/opening-stage-m-720.avif 720w, images/offmaps/opening-stage-m-1080.avif 1080w, images/offmaps/opening-stage-m-1440.avif 1440w" sizes="100vw"><source media="(max-width: 900px) and (orientation: portrait)" type="image/webp" srcset="images/offmaps/opening-stage-m-720.webp 720w, images/offmaps/opening-stage-m-1080.webp 1080w, images/offmaps/opening-stage-m-1440.webp 1440w" sizes="100vw"><source type="image/avif" srcset="images/offmaps/opening-stage-1280.avif 1280w, images/offmaps/opening-stage-1920.avif 1920w, images/offmaps/opening-stage-2560.avif 2560w, images/offmaps/opening-stage-3840.avif 3840w" sizes="100vw"><source type="image/webp" srcset="images/offmaps/opening-stage-1280.webp 1280w, images/offmaps/opening-stage-1920.webp 1920w, images/offmaps/opening-stage-2560.webp 2560w, images/offmaps/opening-stage-3840.webp 3840w" sizes="100vw"><img class="op__img" src="images/offmaps/opening-stage-1920.jpg" alt="" width="1920" height="1280" decoding="async" fetchpriority="high"></picture></div></div>
+    <div class="op__slab"><div class="op__rise"><picture><source media="(max-width: 900px) and (orientation: portrait)" type="image/avif" srcset="images/offmaps/opening-stage-m-720.avif 720w, images/offmaps/opening-stage-m-1080.avif 1080w, images/offmaps/opening-stage-m-1440.avif 1440w" sizes="100vw"><source media="(max-width: 900px) and (orientation: portrait)" type="image/webp" srcset="images/offmaps/opening-stage-m-720.webp 720w, images/offmaps/opening-stage-m-1080.webp 1080w, images/offmaps/opening-stage-m-1440.webp 1440w" sizes="100vw"><source type="image/avif" srcset="images/offmaps/opening-stage-1280.avif 1280w, images/offmaps/opening-stage-1920.avif 1920w, images/offmaps/opening-stage-2560.avif 2560w, images/offmaps/opening-stage-3840.avif 3840w" sizes="100vw"><source type="image/webp" srcset="images/offmaps/opening-stage-1280.webp 1280w, images/offmaps/opening-stage-1920.webp 1920w, images/offmaps/opening-stage-2560.webp 2560w, images/offmaps/opening-stage-3840.webp 3840w" sizes="100vw"><img class="op__img" src="images/offmaps/opening-stage-1920.jpg" alt="" width="1920" height="1280" decoding="async"></picture></div></div>
+    <div class="op__slab"><div class="op__rise"><picture><source media="(max-width: 900px) and (orientation: portrait)" type="image/avif" srcset="images/offmaps/opening-stage-m-720.avif 720w, images/offmaps/opening-stage-m-1080.avif 1080w, images/offmaps/opening-stage-m-1440.avif 1440w" sizes="100vw"><source media="(max-width: 900px) and (orientation: portrait)" type="image/webp" srcset="images/offmaps/opening-stage-m-720.webp 720w, images/offmaps/opening-stage-m-1080.webp 1080w, images/offmaps/opening-stage-m-1440.webp 1440w" sizes="100vw"><source type="image/avif" srcset="images/offmaps/opening-stage-1280.avif 1280w, images/offmaps/opening-stage-1920.avif 1920w, images/offmaps/opening-stage-2560.avif 2560w, images/offmaps/opening-stage-3840.avif 3840w" sizes="100vw"><source type="image/webp" srcset="images/offmaps/opening-stage-1280.webp 1280w, images/offmaps/opening-stage-1920.webp 1920w, images/offmaps/opening-stage-2560.webp 2560w, images/offmaps/opening-stage-3840.webp 3840w" sizes="100vw"><img class="op__img" src="images/offmaps/opening-stage-1920.jpg" alt="" width="1920" height="1280" decoding="async"></picture></div></div>
+    <div class="op__slab"><div class="op__rise"><picture><source media="(max-width: 900px) and (orientation: portrait)" type="image/avif" srcset="images/offmaps/opening-stage-m-720.avif 720w, images/offmaps/opening-stage-m-1080.avif 1080w, images/offmaps/opening-stage-m-1440.avif 1440w" sizes="100vw"><source media="(max-width: 900px) and (orientation: portrait)" type="image/webp" srcset="images/offmaps/opening-stage-m-720.webp 720w, images/offmaps/opening-stage-m-1080.webp 1080w, images/offmaps/opening-stage-m-1440.webp 1440w" sizes="100vw"><source type="image/avif" srcset="images/offmaps/opening-stage-1280.avif 1280w, images/offmaps/opening-stage-1920.avif 1920w, images/offmaps/opening-stage-2560.avif 2560w, images/offmaps/opening-stage-3840.avif 3840w" sizes="100vw"><source type="image/webp" srcset="images/offmaps/opening-stage-1280.webp 1280w, images/offmaps/opening-stage-1920.webp 1920w, images/offmaps/opening-stage-2560.webp 2560w, images/offmaps/opening-stage-3840.webp 3840w" sizes="100vw"><img class="op__img" src="images/offmaps/opening-stage-1920.jpg" alt="" width="1920" height="1280" decoding="async"></picture></div></div>
+    <div class="op__slab"><div class="op__rise"><picture><source media="(max-width: 900px) and (orientation: portrait)" type="image/avif" srcset="images/offmaps/opening-stage-m-720.avif 720w, images/offmaps/opening-stage-m-1080.avif 1080w, images/offmaps/opening-stage-m-1440.avif 1440w" sizes="100vw"><source media="(max-width: 900px) and (orientation: portrait)" type="image/webp" srcset="images/offmaps/opening-stage-m-720.webp 720w, images/offmaps/opening-stage-m-1080.webp 1080w, images/offmaps/opening-stage-m-1440.webp 1440w" sizes="100vw"><source type="image/avif" srcset="images/offmaps/opening-stage-1280.avif 1280w, images/offmaps/opening-stage-1920.avif 1920w, images/offmaps/opening-stage-2560.avif 2560w, images/offmaps/opening-stage-3840.avif 3840w" sizes="100vw"><source type="image/webp" srcset="images/offmaps/opening-stage-1280.webp 1280w, images/offmaps/opening-stage-1920.webp 1920w, images/offmaps/opening-stage-2560.webp 2560w, images/offmaps/opening-stage-3840.webp 3840w" sizes="100vw"><img class="op__img" src="images/offmaps/opening-stage-1920.jpg" alt="" width="1920" height="1280" decoding="async"></picture></div></div>
+    <div class="op__slab"><div class="op__rise"><picture><source media="(max-width: 900px) and (orientation: portrait)" type="image/avif" srcset="images/offmaps/opening-stage-m-720.avif 720w, images/offmaps/opening-stage-m-1080.avif 1080w, images/offmaps/opening-stage-m-1440.avif 1440w" sizes="100vw"><source media="(max-width: 900px) and (orientation: portrait)" type="image/webp" srcset="images/offmaps/opening-stage-m-720.webp 720w, images/offmaps/opening-stage-m-1080.webp 1080w, images/offmaps/opening-stage-m-1440.webp 1440w" sizes="100vw"><source type="image/avif" srcset="images/offmaps/opening-stage-1280.avif 1280w, images/offmaps/opening-stage-1920.avif 1920w, images/offmaps/opening-stage-2560.avif 2560w, images/offmaps/opening-stage-3840.avif 3840w" sizes="100vw"><source type="image/webp" srcset="images/offmaps/opening-stage-1280.webp 1280w, images/offmaps/opening-stage-1920.webp 1920w, images/offmaps/opening-stage-2560.webp 2560w, images/offmaps/opening-stage-3840.webp 3840w" sizes="100vw"><img class="op__img" src="images/offmaps/opening-stage-1920.jpg" alt="" width="1920" height="1280" decoding="async"></picture></div></div>
+    <div class="op__slab op__slab--gap"><div class="op__rise"><picture><source media="(max-width: 900px) and (orientation: portrait)" type="image/avif" srcset="images/offmaps/opening-stage-m-720.avif 720w, images/offmaps/opening-stage-m-1080.avif 1080w, images/offmaps/opening-stage-m-1440.avif 1440w" sizes="100vw"><source media="(max-width: 900px) and (orientation: portrait)" type="image/webp" srcset="images/offmaps/opening-stage-m-720.webp 720w, images/offmaps/opening-stage-m-1080.webp 1080w, images/offmaps/opening-stage-m-1440.webp 1440w" sizes="100vw"><source type="image/avif" srcset="images/offmaps/opening-stage-1280.avif 1280w, images/offmaps/opening-stage-1920.avif 1920w, images/offmaps/opening-stage-2560.avif 2560w, images/offmaps/opening-stage-3840.avif 3840w" sizes="100vw"><source type="image/webp" srcset="images/offmaps/opening-stage-1280.webp 1280w, images/offmaps/opening-stage-1920.webp 1920w, images/offmaps/opening-stage-2560.webp 2560w, images/offmaps/opening-stage-3840.webp 3840w" sizes="100vw"><img class="op__img" src="images/offmaps/opening-stage-1920.jpg" alt="" width="1920" height="1280" decoding="async"></picture></div></div>
+    <div class="op__floor"><div class="op__rise"><picture><source media="(max-width: 900px) and (orientation: portrait)" type="image/avif" srcset="images/offmaps/opening-stage-m-720.avif 720w, images/offmaps/opening-stage-m-1080.avif 1080w, images/offmaps/opening-stage-m-1440.avif 1440w" sizes="100vw"><source media="(max-width: 900px) and (orientation: portrait)" type="image/webp" srcset="images/offmaps/opening-stage-m-720.webp 720w, images/offmaps/opening-stage-m-1080.webp 1080w, images/offmaps/opening-stage-m-1440.webp 1440w" sizes="100vw"><source type="image/avif" srcset="images/offmaps/opening-stage-1280.avif 1280w, images/offmaps/opening-stage-1920.avif 1920w, images/offmaps/opening-stage-2560.avif 2560w, images/offmaps/opening-stage-3840.avif 3840w" sizes="100vw"><source type="image/webp" srcset="images/offmaps/opening-stage-1280.webp 1280w, images/offmaps/opening-stage-1920.webp 1920w, images/offmaps/opening-stage-2560.webp 2560w, images/offmaps/opening-stage-3840.webp 3840w" sizes="100vw"><img class="op__img" src="images/offmaps/opening-stage-1920.jpg" alt="" width="1920" height="1280" decoding="async"></picture></div></div>
   </div>
   <div class="op__first">
     <div class="op__copy">
@@ -1133,7 +1141,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 <!-- contact: booking form between two slabs of the Sahara photo, then base, phone, email and hours (animation: scene:contact) -->
 <section id="contact" data-8b-section="contact" data-tone="dark" aria-labelledby="ct-title">
   <div class="ct__stage">
-    <div class="ct__slab ct__slab--l" aria-hidden="true"><img src="images/offmaps/opening-stage.webp" alt="" width="3000" height="2000" loading="lazy"></div>
+    <div class="ct__slab ct__slab--l" aria-hidden="true"><img src="images/offmaps/opening-stage.webp" alt="" width="2560" height="1707" loading="lazy"></div>
     <form data-8b-placeholder="form" class="m-block ct__form" action="#" method="post" novalidate>
       <h2 class="m-text-3" id="ct-title">Réserver votre ticket</h2>
       <p class="m-text-5">Choisissez un univers, donnez-nous vos dates et votre crew, et nous répondons avec le prochain départ qui correspond. Cette page ne peut pas encore envoyer de messages : remplissez le formulaire pour vérifier que vous avez tout, puis envoyez-le à hello@offmaps.travel ou appelez le +212 5 24 00 00 00. Nous répondons sous deux jours, en général avec une date et une liste de bagages.</p>
@@ -1149,7 +1157,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <p><button class="m-btn" type="submit"><span class="m-btn__label">Demander mon ticket</span></button></p>
       <p class="ct__status" role="status" hidden data-sent-text="Vos informations sont complètes, mais rien n’a été envoyé. Merci de les envoyer à hello@offmaps.travel ou d’appeler le +212 5 24 00 00 00." data-error-text="Merci d’ajouter votre nom, un email valide et l’univers que vous choisissez."></p>
     </form>
-    <div class="ct__slab ct__slab--r" aria-hidden="true"><img src="images/offmaps/opening-stage.webp" alt="" width="3000" height="2000" loading="lazy"></div>
+    <div class="ct__slab ct__slab--r" aria-hidden="true"><img src="images/offmaps/opening-stage.webp" alt="" width="2560" height="1707" loading="lazy"></div>
   </div>
   <dl class="ct__details">
     <div><dt class="m-text-4">Base</dt><dd>Le bureau OFFmaps<br>Marrakech, Maroc</dd></div>
@@ -1444,10 +1452,13 @@ motionKit.scene('floors', () => {
 });
 </script>
 <script data-8b-part="section-script:auth">
-// OFFmaps user space (ONmaps): header button, sign-in modal, device-local accounts,
-// and optional Google Sign-In once GOOGLE_CLIENT_ID is filled in (see the delivery guide).
+// OFFmaps user space (ONmaps): header button, sign-in panel, accounts and session.
+// Online mode: accounts live in the site's database through /api/auth/* (bcrypt-hashed passwords, HttpOnly
+// session cookie, Google ID token verified on the server). It switches on by itself once the host has a
+// database (DATABASE_URL) — see README.md. Until then, or when the page is opened without a server, the
+// panel falls back to device-local accounts (localStorage, salted SHA-256), as before.
 (() => {
-  var GOOGLE_CLIENT_ID = ''; // <- ID client OAuth Google (ex. 1234567890-abc123.apps.googleusercontent.com). Vide : le bouton Google invite à utiliser email + mot de passe.
+  var GOOGLE_CLIENT_ID = ''; // optional fallback. Normally the ID comes from the host's GOOGLE_CLIENT_ID variable through /api/auth/config.
   var USERS_KEY = 'offmaps.users';
   var SESSION_KEY = 'offmaps.session';
   var modal = document.getElementById('auth-modal');
@@ -1455,54 +1466,100 @@ motionKit.scene('floors', () => {
   var label = document.querySelector('[data-auth-label]');
   var root = (location.pathname.indexOf('/atlas/') === 0 || location.pathname.indexOf('/la-mer/') === 0 || location.pathname.indexOf('/sahara/') === 0 || location.pathname.indexOf('/onmaps/') === 0) ? '../' : '/';
   var canHash = !!(window.crypto && window.crypto.subtle);
+  var NETWORK = 'Connexion impossible : vérifiez votre réseau et réessayez.';
+
+  // ---- storage ---------------------------------------------------------------------------------
   var readJSON = function (key, fallback) {
     try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
   };
+  var writeJSON = function (key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode: the session lasts for this page only */ } };
   var readUsers = function () { var users = readJSON(USERS_KEY, []); return Array.isArray(users) ? users : []; };
-  var getSession = function () { return readJSON(SESSION_KEY, null); };
+  var memorySession = null;
+  var getSession = function () { return readJSON(SESSION_KEY, null) || memorySession; };
   var setSession = function (session) {
-    if (session) { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } else { localStorage.removeItem(SESSION_KEY); }
+    memorySession = session;
+    if (session) { writeJSON(SESSION_KEY, session); } else { try { localStorage.removeItem(SESSION_KEY); } catch { /* nothing stored */ } }
     syncHeader();
-  };
-  var sha256 = function (text) {
-    return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buffer) {
-      return Array.from(new Uint8Array(buffer)).map(function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
-    });
-  };
-  var makeSalt = function () {
-    return Array.from(window.crypto.getRandomValues(new Uint8Array(12))).map(function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
   };
   var syncHeader = function () {
     var session = getSession();
     if (label) label.textContent = session ? (session.prenom || 'Mon espace') : 'Espace';
   };
+
+  // ---- server ----------------------------------------------------------------------------------
+  var api = function (path, body) {
+    var options = { credentials: 'same-origin', headers: { 'Accept': 'application/json' } };
+    if (body !== undefined) { options.method = 'POST'; options.headers['Content-Type'] = 'application/json'; options.body = JSON.stringify(body); }
+    return fetch('/api/' + path, options).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) { return { ok: response.ok, status: response.status, data: data }; });
+    });
+  };
+  // Asked once, and only when needed (a remembered session, the panel, or the ONmaps page): visitors who never open the panel cost nothing.
+  var settings = null;
+  var loadSettings = function () {
+    if (!settings) {
+      settings = (location.protocol === 'file:' ? Promise.reject() : api('auth/config'))
+        .then(function (answer) { return { online: !!(answer.ok && answer.data.accounts), googleClientId: (answer.ok && answer.data.googleClientId) || GOOGLE_CLIENT_ID }; })
+        .catch(function () { return { online: false, googleClientId: GOOGLE_CLIENT_ID }; });
+    }
+    return settings;
+  };
+  var toSession = function (user, online) {
+    return { email: user.email, nom: user.nom || '', prenom: user.prenom || '', provider: user.provider || 'email', since: user.since || new Date().toISOString(), online: !!online };
+  };
+
+  // ---- panel -----------------------------------------------------------------------------------
   var lastFocus = null;
+  var note = modal.querySelector('[data-auth-note]');
+  var googleError = modal.querySelector('[data-google-error]');
+  var tabs = Array.prototype.slice.call(modal.querySelectorAll('[data-auth-tab]'));
+  var formLogin = document.getElementById('au-form-login');
+  var formSignup = document.getElementById('au-form-signup');
+  var showTab = function (name, focus) {
+    tabs.forEach(function (tab) {
+      var on = tab.getAttribute('data-auth-tab') === name;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+      if (on && focus) tab.focus();
+    });
+    formLogin.hidden = name !== 'login';
+    formSignup.hidden = name !== 'signup';
+  };
   var openModal = function () {
     lastFocus = document.activeElement;
     modal.hidden = false;
     document.documentElement.style.overflow = 'hidden';
-    modal.classList.toggle('au--google-live', !!GOOGLE_CLIENT_ID);
     modal.querySelector('.au__close').focus();
-    maybeInitGoogle();
+    loadSettings().then(function (state) {
+      if (note) {
+        note.hidden = false;
+        note.textContent = state.online
+          ? 'Votre mot de passe est chiffré avant d’être enregistré : personne, pas même notre crew, ne peut le lire.'
+          : 'Les comptes en ligne ne sont pas encore activés ici : votre compte reste sur cet appareil pour l’instant.';
+      }
+      initGoogle(state);
+    });
   };
   var closeModal = function () {
     modal.hidden = true;
     document.documentElement.style.overflow = '';
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   };
-  var showError = function (form, message) {
-    var box = form.querySelector('.au__error');
+  var showError = function (scope, message) {
+    var box = scope === 'google' ? googleError : scope.querySelector('.au__error');
     if (box) { box.textContent = message; box.hidden = false; }
   };
-  var clearError = function (form) {
-    var box = form.querySelector('.au__error');
+  var clearError = function (scope) {
+    var box = scope === 'google' ? googleError : scope.querySelector('.au__error');
     if (box) { box.hidden = true; box.textContent = ''; }
   };
-  var goOnmaps = function () { location.href = root + 'onmaps/'; };
-  var signIn = function (user) {
-    setSession({ email: user.email, nom: user.nom || '', prenom: user.prenom || '', provider: user.provider || 'email', since: user.since || new Date().toISOString() });
-    goOnmaps();
+  var busy = function (form, on) {
+    var button = form.querySelector('button[type="submit"]');
+    if (button) { button.disabled = on; button.setAttribute('aria-busy', on ? 'true' : 'false'); }
   };
+  var goOnmaps = function () { location.href = root + 'onmaps/'; };
+  var signIn = function (session) { setSession(session); goOnmaps(); };
+
   document.addEventListener('click', function (event) {
     var opener = event.target.closest('[data-auth-open]');
     if (opener) {
@@ -1511,43 +1568,68 @@ motionKit.scene('floors', () => {
       return;
     }
     if (event.target.closest('[data-auth-close]')) { closeModal(); return; }
-    var fallback = event.target.closest('[data-google-fallback]');
-    if (fallback) {
-      var block = fallback.closest('.au__block');
-      var box = block ? block.querySelector('.au__error') : null;
-      if (box) {
-        box.textContent = 'Connexion Google pas encore activée : utilisez votre email et votre mot de passe. Pour l’activer, l’agence colle son identifiant OAuth dans le site (guide d’installation).';
-        box.hidden = false;
-      }
+    var tab = event.target.closest('[data-auth-tab]');
+    if (tab) { showTab(tab.getAttribute('data-auth-tab')); return; }
+    if (event.target.closest('[data-google-fallback]')) {
+      showError('google', 'La connexion Google n’est pas encore activée sur ce site : utilisez votre email et votre mot de passe.');
       return;
     }
     var signout = event.target.closest('[data-auth-signout]');
-    if (signout) { setSession(null); location.href = root; }
+    if (signout) {
+      var session = getSession();
+      var leave = function () { setSession(null); location.href = root; };
+      if (session && session.online) { api('auth/logout', {}).then(leave, leave); } else { leave(); }
+    }
   });
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && !modal.hidden) closeModal();
+    if (modal.hidden) return;
+    if (event.key === 'Escape') { closeModal(); return; }
+    var tab = event.target.closest && event.target.closest('[data-auth-tab]');
+    if (tab && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+      event.preventDefault();
+      showTab(tab.getAttribute('data-auth-tab') === 'login' ? 'signup' : 'login', true);
+    }
   });
-  var formLogin = document.getElementById('au-form-login');
-  var formSignup = document.getElementById('au-form-signup');
+
+  // ---- email + password ------------------------------------------------------------------------
+  var sha256 = function (text) {
+    return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buffer) {
+      return Array.from(new Uint8Array(buffer)).map(function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
+    });
+  };
+  var makeSalt = function () {
+    return Array.from(window.crypto.getRandomValues(new Uint8Array(12))).map(function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
+  };
+  var online = function (form, path, body) {
+    busy(form, true);
+    api(path, body).then(function (answer) {
+      busy(form, false);
+      if (answer.ok && answer.data.user) { signIn(toSession(answer.data.user, true)); return; }
+      showError(form, answer.data.message || 'Le service de comptes ne répond pas pour le moment : réessayez dans un instant.');
+    }, function () { busy(form, false); showError(form, NETWORK); });
+  };
   formLogin.addEventListener('submit', function (event) {
     event.preventDefault();
     clearError(formLogin);
-    if (!canHash) { showError(formLogin, 'Chiffrement indisponible ici : ouvrez le site en https ou via le serveur local.'); return; }
     var data = new FormData(formLogin);
     var email = String(data.get('email') || '').trim().toLowerCase();
     var password = String(data.get('password') || '');
-    var user = readUsers().find(function (item) { return item.email === email; });
-    if (!user) { showError(formLogin, 'Aucun compte avec cet email : créez-le dans « Créer un compte » ci-dessous.'); return; }
-    if (user.provider === 'google') { showError(formLogin, 'Ce compte utilise Google : connectez-vous avec le bouton Google.'); return; }
-    sha256(user.salt + password).then(function (hash) {
-      if (hash !== user.hash) { showError(formLogin, 'Mot de passe incorrect : réessayez.'); return; }
-      signIn(user);
-    }).catch(function () { showError(formLogin, 'Connexion impossible sur cet appareil : réessayez.'); });
+    if (!email || !password) { showError(formLogin, 'Entrez votre email et votre mot de passe.'); return; }
+    loadSettings().then(function (state) {
+      if (state.online) { online(formLogin, 'auth/login', { email: email, password: password }); return; }
+      if (!canHash) { showError(formLogin, 'Chiffrement indisponible ici : ouvrez le site en https ou via le serveur local.'); return; }
+      var user = readUsers().find(function (item) { return item.email === email; });
+      if (!user) { showError(formLogin, 'Email ou mot de passe incorrect.'); return; }
+      if (user.provider === 'google') { showError(formLogin, 'Ce compte utilise Google : connectez-vous avec le bouton Google.'); return; }
+      sha256(user.salt + password).then(function (hash) {
+        if (hash !== user.hash) { showError(formLogin, 'Email ou mot de passe incorrect.'); return; }
+        signIn(toSession(user, false));
+      }).catch(function () { showError(formLogin, 'Connexion impossible sur cet appareil : réessayez.'); });
+    });
   });
   formSignup.addEventListener('submit', function (event) {
     event.preventDefault();
     clearError(formSignup);
-    if (!canHash) { showError(formSignup, 'Chiffrement indisponible ici : ouvrez le site en https ou via le serveur local.'); return; }
     var data = new FormData(formSignup);
     var nom = String(data.get('nom') || '').trim();
     var prenom = String(data.get('prenom') || '').trim();
@@ -1555,85 +1637,126 @@ motionKit.scene('floors', () => {
     var password = String(data.get('password') || '');
     if (!nom || !prenom) { showError(formSignup, 'Votre nom et votre prénom sont nécessaires.'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError(formSignup, 'Cet email ne ressemble pas à un email valide.'); return; }
-    if (password.length < 6) { showError(formSignup, 'Le mot de passe doit contenir au moins 6 caractères.'); return; }
-    var users = readUsers();
-    if (users.some(function (item) { return item.email === email; })) { showError(formSignup, 'Un compte existe déjà avec cet email : connectez-vous.'); return; }
-    var salt = makeSalt();
-    sha256(salt + password).then(function (hash) {
-      var user = { email: email, nom: nom, prenom: prenom, salt: salt, hash: hash, provider: 'email', since: new Date().toISOString() };
-      users.push(user);
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-      signIn(user);
-    }).catch(function () { showError(formSignup, 'Création impossible sur cet appareil : réessayez.'); });
+    if (password.length < 8) { showError(formSignup, 'Le mot de passe doit contenir au moins 8 caractères.'); return; }
+    loadSettings().then(function (state) {
+      if (state.online) { online(formSignup, 'auth/signup', { nom: nom, prenom: prenom, email: email, password: password }); return; }
+      if (!canHash) { showError(formSignup, 'Chiffrement indisponible ici : ouvrez le site en https ou via le serveur local.'); return; }
+      var users = readUsers();
+      if (users.some(function (item) { return item.email === email; })) { showError(formSignup, 'Un compte existe déjà avec cet email : connectez-vous.'); return; }
+      var salt = makeSalt();
+      sha256(salt + password).then(function (hash) {
+        var user = { email: email, nom: nom, prenom: prenom, salt: salt, hash: hash, provider: 'email', since: new Date().toISOString() };
+        users.push(user);
+        writeJSON(USERS_KEY, users);
+        signIn(toSession(user, false));
+      }).catch(function () { showError(formSignup, 'Création impossible sur cet appareil : réessayez.'); });
+    });
   });
+
+  // ---- Google (Google Identity Services): the button opens Google's account chooser -----------------
   var decodeJwtPayload = function (credential) {
     var part = credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
     var binary = window.atob(part + '==='.slice(0, (4 - part.length % 4) % 4));
     var bytes = Uint8Array.from(binary, function (char) { return char.charCodeAt(0); });
     return JSON.parse(new TextDecoder().decode(bytes));
   };
-  var googleSignIn = function (payload) {
+  var localGoogleSignIn = function (payload) {
     var email = String(payload.email || '').toLowerCase();
     if (!email) return;
-    var prenom = String(payload.given_name || email.split('@')[0]);
-    var nom = String(payload.family_name || '');
     var users = readUsers();
     var user = users.find(function (item) { return item.email === email; });
     if (!user) {
-      user = { email: email, nom: nom, prenom: prenom, provider: 'google', since: new Date().toISOString() };
+      user = { email: email, nom: String(payload.family_name || ''), prenom: String(payload.given_name || email.split('@')[0]), provider: 'google', since: new Date().toISOString() };
       users.push(user);
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
     } else {
-      if (!user.prenom) user.prenom = prenom;
-      if (!user.nom) user.nom = nom;
       user.provider = 'google';
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
     }
-    signIn(user);
+    writeJSON(USERS_KEY, users);
+    signIn(toSession(user, false));
   };
-  var googleLoaded = false;
-  var maybeInitGoogle = function () {
-    if (googleLoaded || !GOOGLE_CLIENT_ID) return;
-    googleLoaded = true;
+  var onGoogleCredential = function (state, response) {
+    clearError('google');
+    if (!response || !response.credential) { showError('google', 'Google n’a pas confirmé ce compte : réessayez.'); return; }
+    if (!state.online) {
+      try { localGoogleSignIn(decodeJwtPayload(response.credential)); } catch { showError('google', 'Google n’a pas confirmé ce compte : réessayez.'); }
+      return;
+    }
+    api('auth/google', { credential: response.credential }).then(function (answer) {
+      if (answer.ok && answer.data.user) { signIn(toSession(answer.data.user, true)); return; }
+      showError('google', answer.data.message || 'Google n’a pas confirmé ce compte : réessayez.');
+    }, function () { showError('google', NETWORK); });
+  };
+  var googleStarted = false;
+  var initGoogle = function (state) {
+    if (googleStarted || !state.googleClientId) return;
+    googleStarted = true;
     var script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
-    script.defer = true;
+    script.onerror = function () { googleStarted = false; };
     script.onload = function () {
-      if (!window.google || !window.google.accounts) return;
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) { googleStarted = false; return; }
       window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: function (response) {
-          try { googleSignIn(decodeJwtPayload(response.credential)); } catch { /* identifiant Google illisible : on ignore */ }
-        }
+        client_id: state.googleClientId,
+        ux_mode: 'popup',
+        auto_select: false,
+        callback: function (response) { onGoogleCredential(state, response); }
       });
-      document.querySelectorAll('[data-google-slot]').forEach(function (slot) {
-        window.google.accounts.id.renderButton(slot, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', locale: 'fr' });
-      });
+      modal.classList.add('au--google-live');
+      var slot = modal.querySelector('[data-google-slot]');
+      var width = Math.max(200, Math.min(400, Math.round(slot.getBoundingClientRect().width) || 320));
+      window.google.accounts.id.renderButton(slot, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', width: String(width), locale: 'fr' });
     };
     document.head.appendChild(script);
   };
+
+  // ---- ONmaps page: the profile once signed in, the sign-in call otherwise --------------------------
   var page = document.getElementById('onmaps');
-  if (page) {
-    var session = getSession();
+  var announce = function (session, isOnline) {
+    window.offmapsSession = { session: session, online: !!isOnline };
+    document.dispatchEvent(new CustomEvent('offmaps:session', { detail: window.offmapsSession }));
+  };
+  var showProfile = function (session) {
+    if (!page) return;
     var profile = page.querySelector('[data-auth-profile]');
     var locked = page.querySelector('[data-auth-locked]');
-    if (session && profile && locked) {
-      profile.hidden = false;
-      locked.hidden = true;
-      page.querySelectorAll('[data-auth-fill]').forEach(function (element) {
-        var key = element.getAttribute('data-auth-fill');
-        if (key === 'name') element.textContent = ((session.prenom || '') + ' ' + (session.nom || '')).trim();
-        if (key === 'email') element.textContent = session.email;
-        if (key === 'since') element.textContent = new Date(session.since || Date.now()).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-        if (key === 'avatar') element.textContent = ((session.prenom || session.email || 'O').charAt(0)).toUpperCase();
-      });
-    } else if (profile && locked) {
-      profile.hidden = true;
-      locked.hidden = false;
-    }
-  }
+    if (!profile || !locked) return;
+    profile.hidden = !session;
+    locked.hidden = !!session;
+    if (!session) return;
+    page.querySelectorAll('[data-auth-fill]').forEach(function (element) {
+      var key = element.getAttribute('data-auth-fill');
+      if (key === 'name') element.textContent = ((session.prenom || '') + ' ' + (session.nom || '')).trim() || session.email;
+      if (key === 'email') element.textContent = session.email;
+      if (key === 'since') element.textContent = new Date(session.since || Date.now()).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      if (key === 'avatar') element.textContent = ((session.prenom || session.email || 'O').charAt(0)).toUpperCase();
+    });
+  };
+  var cached = getSession();
   syncHeader();
+  if (page) showProfile(cached);
+  if (cached || page) {
+    loadSettings().then(function (state) {
+      if (!state.online) {
+        // device-local mode: a session opened online in the past cannot be trusted here
+        if (cached && cached.online) { setSession(null); showProfile(null); cached = null; }
+        if (cached) announce(cached, false);
+        return;
+      }
+      // online mode: the cookie decides, the remembered copy is only there to paint the page at once
+      api('auth/me').then(function (answer) {
+        if (answer.ok && answer.data.user) {
+          var session = toSession(answer.data.user, true);
+          setSession(session);
+          showProfile(session);
+          announce(session, true);
+        } else if (answer.ok) {
+          setSession(null);
+          showProfile(null);
+        }
+      }, function () { /* offline for a moment: keep what is on screen */ });
+    });
+  }
 })();
 </script>
 <script data-8b-part="section-script:arrival">
