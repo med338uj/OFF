@@ -20,7 +20,8 @@
 <meta property="og:description" content="OFFmaps vend des tickets de voyage mystère à travers le Maroc. Choisissez l’un des trois univers — Atlas, Sahara ou La Mer — et nous planifions le reste : le lieu, le départ, le séjour et les journées, scellés jusqu’à l’ouverture.">
 <meta property="og:image" content="/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" as="image" href="images/offmaps/opening-stage.webp" type="image/webp" fetchpriority="high">
 <style data-8b-part="fonts">
 /* Mozilla Headline + Mozilla Text (Google Fonts, OFL), self-hosted. latin covers French: é è à ç œ « » ’ î û */
@@ -510,6 +511,58 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   }
 }
 </style>
+<style data-8b-part="section:localisation">
+@layer sections {
+  /* localisation: where to find the crew — Google map of our base (ENCG de Fès) */
+  #localisation { background: var(--color-9); padding: var(--space-2) var(--space-1); overflow-x: clip; }
+  #localisation .lc__inner { max-width: 1360px; margin: 0 auto; display: grid; gap: 26px; }
+  #localisation .lc__head { display: grid; gap: 20px; justify-items: start; }
+  #localisation .lc__stripes { display: grid; gap: 4px; width: 100%; }
+  #localisation .lc__stripes span { display: block; transform-origin: 50% 0; }
+  #localisation .lc__stripes span:nth-child(1) { height: 12px; background: var(--color-5); }
+  #localisation .lc__stripes span:nth-child(2) { height: 7px; background: var(--color-4); }
+  #localisation .lc__stripes span:nth-child(3) { height: 4px; background: var(--color-6); }
+  #localisation .lc__map { border: 2px solid var(--color-2); border-top: 6px solid var(--color-4); }
+  #localisation .lc__map iframe { display: block; width: 100%; height: clamp(280px, 42vw, 460px); border: 0; }
+  #localisation .lc__caption { color: var(--color-10); font-size: 14px; }
+}
+</style>
+<style data-8b-part="section:auth">
+@layer sections {
+  /* user space (ONmaps): header button and sign-in modal, carried to every page */
+  #navigation .nav__auth { min-height: 44px; }
+  .au__wrap { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: var(--space-1); }
+  .au__wrap[hidden] { display: none; }
+  .au__backdrop { position: absolute; inset: 0; background: rgba(26, 36, 48, .62); }
+  .au__panel { position: relative; z-index: 1; width: min(100%, 470px); max-height: min(100%, 94svh); overflow: auto; background: var(--color-1); color: var(--color-2); border: 2px solid var(--color-2); border-top: 6px solid var(--color-4); padding: clamp(22px, 3vw, 36px); display: grid; gap: 24px; }
+  .au__panel .m-text-3 { max-width: 14ch; }
+  .au__close { position: absolute; top: 12px; right: 12px; }
+  .au__head { display: grid; gap: 8px; padding-right: 44px; }
+  .au__block { display: grid; gap: 14px; }
+  .au__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .au__google { display: grid; gap: 12px; }
+  .au__google [data-google-slot] { display: none; }
+  .au__google-fallback { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 46px; padding: 10px 18px; border: 2px solid var(--color-10); background: var(--color-9); color: var(--color-10); font: inherit; font-weight: 600; cursor: pointer; transition: border-color .25s, color .25s; }
+  .au__google-fallback:hover { border-color: var(--color-2); color: var(--color-2); }
+  #auth-modal.au--google-live .au__google [data-google-slot] { display: block; }
+  #auth-modal.au--google-live .au__google-fallback { display: none; }
+  .au__g { width: 20px; height: 20px; flex: none; }
+  .au__form { display: grid; gap: 14px; }
+  .au__divider { display: flex; align-items: center; gap: 12px; color: var(--color-10); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; }
+  .au__divider::before, .au__divider::after { content: ""; flex: 1; height: 2px; background: var(--color-2); opacity: .2; }
+  .au__divider--main { padding-block: 6px; }
+  .au__error { padding: 12px 16px; background: var(--color-8); color: var(--color-9); font-weight: 600; }
+  .au__error[hidden] { display: none; }
+  .au__note { font-size: 13px; color: var(--color-10); max-width: 46ch; }
+  @media (max-width: 640px) {
+    .au__panel { padding: 18px; gap: 18px; }
+    .au__row { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .au__wrap, .au__panel { transition: none; }
+  }
+}
+</style>
 <style data-8b-part="section:footer">
 @layer sections {
   #footer { background: var(--color-2); color: var(--color-9); padding: 0 0 36px; }
@@ -765,6 +818,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     </ul>
   </nav>
   <a class="m-btn nav__cta" href="#contact"><span class="m-btn__label">Réserver votre ticket</span></a>
+  <button class="m-btn nav__auth" type="button" data-auth-open aria-haspopup="dialog"><span class="m-btn__label" data-auth-label>Espace</span></button>
   <button class="m-icon-btn nav__toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-menu"><span class="m-icon-btn__bar"></span><span class="m-icon-btn__bar"></span></button>
   <div class="nav__menu" id="nav-menu" hidden>
     <button class="m-icon-btn nav__close" type="button" aria-label="Fermer le menu"><span class="m-icon-btn__bar"></span><span class="m-icon-btn__bar"></span></button>
@@ -776,6 +830,42 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <li><a href="#studio">L’équipe</a></li>
       <li><a href="#contact">Réserver votre ticket</a></li>
     </ul>
+  </div>
+  <!-- auth: user space (ONmaps) — sign in with Google or email, or create an account; the header button opens it -->
+  <div class="au__wrap" id="auth-modal" hidden>
+    <div class="au__backdrop" data-auth-close></div>
+    <div class="au__panel" role="dialog" aria-modal="true" aria-labelledby="au-title">
+      <button class="m-icon-btn au__close" type="button" data-auth-close aria-label="Fermer l’espace utilisateur"><span class="m-icon-btn__bar"></span><span class="m-icon-btn__bar"></span></button>
+      <div class="au__head"><p class="m-text-4">Espace utilisateur</p><h2 class="m-text-3" id="au-title">Bienvenue sur ONmaps</h2></div>
+      <div class="au__block">
+        <h3 class="m-text-6">Se connecter</h3>
+        <div class="au__google"><div data-google-slot></div><button class="au__google-fallback" type="button" data-google-fallback><svg class="au__g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuer avec Google</button></div>
+        <form id="au-form-login" class="au__form" novalidate>
+          <div class="au__divider" aria-hidden="true"><span>ou</span></div>
+          <label class="m-field"><span class="m-field__label">Email</span><input class="m-field__input" name="email" type="email" autocomplete="email" required></label>
+          <label class="m-field"><span class="m-field__label">Mot de passe</span><input class="m-field__input" name="password" type="password" autocomplete="current-password" required minlength="6"></label>
+          <p class="au__error" role="alert" hidden></p>
+          <p><button class="m-btn" type="submit"><span class="m-btn__label">Se connecter</span></button></p>
+        </form>
+      </div>
+      <div class="au__divider au__divider--main" aria-hidden="true"><span>Nouveau chez OFFmaps ?</span></div>
+      <div class="au__block">
+        <h3 class="m-text-6">Créer un compte</h3>
+        <div class="au__google"><div data-google-slot></div><button class="au__google-fallback" type="button" data-google-fallback><svg class="au__g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuer avec Google</button></div>
+        <form id="au-form-signup" class="au__form" novalidate>
+          <div class="au__divider" aria-hidden="true"><span>ou</span></div>
+          <div class="au__row">
+            <label class="m-field"><span class="m-field__label">Nom</span><input class="m-field__input" name="nom" type="text" autocomplete="family-name" required></label>
+            <label class="m-field"><span class="m-field__label">Prénom</span><input class="m-field__input" name="prenom" type="text" autocomplete="given-name" required></label>
+          </div>
+          <label class="m-field"><span class="m-field__label">Email</span><input class="m-field__input" name="email" type="email" autocomplete="email" required></label>
+          <label class="m-field"><span class="m-field__label">Mot de passe</span><input class="m-field__input" name="password" type="password" autocomplete="new-password" required minlength="6"></label>
+          <p class="au__error" role="alert" hidden></p>
+          <p><button class="m-btn" type="submit"><span class="m-btn__label">Créer mon compte</span></button></p>
+        </form>
+      </div>
+      <p class="au__note">Vos identifiants restent sur cet appareil (aucun serveur de comptes pour l’instant). La connexion Google s’activera avec l’identifiant OAuth de l’agence.</p>
+    </div>
   </div>
 </header>
 <main>
@@ -812,7 +902,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     </dl>
   </div>
 </section>
-<!-- buildings: the universes walked sideways: five cards at their relative widths, each with a plate; three link to their own page, two to the booking form (animation: scene:buildings) -->
+<!-- buildings: the universes walked sideways: four cards at their relative widths, each with a plate; three link to their own page, one to the booking form (animation: scene:buildings) -->
 <section id="buildings" data-8b-section="buildings" aria-labelledby="bl-title">
   <div class="bl__pin">
     <div class="bl__track" data-8b-items=":scope > .bl__item:not(.bl__item--head):not(.bl__item--end)">
@@ -845,15 +935,6 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
           <p class="m-text-4">Océan · Surf · Villages de pêcheurs</p>
           <p class="bl__text">Air iodé, bateaux bleus et ruelles blanches au-dessus de l’Atlantique. Matins sur l’eau, après-midis entre un shack de plage et une terrasse de café.</p>
           <p class="bl__more"><a class="m-link bl__go" href="la-mer/">Découvrir les villes <span class="bl__arrow" aria-hidden="true">→</span></a></p>
-        </div>
-      </article>
-      <article class="bl__item bl__item--link" style="--plot: 5.5; --h: 56">
-        <div class="bl__photo"><div class="bl__shift"><img class="bl__img" src="images/offmaps/univers-mystere.webp" alt="Ticket Mystère incliné sur fond bleu nuit aux contours topographiques" width="1264" height="1685" loading="lazy"></div></div>
-        <div class="bl__plate">
-          <h3 class="m-text-6">Le mystère complet</h3>
-          <p class="m-text-4">Tous les univers · Choisi par nous</p>
-          <p class="bl__text">Vous sautez le dernier choix : nous lisons vos dates et votre groupe, et choisissons Atlas, Sahara ou La Mer pour vous. Un ticket, zéro indice, surprise maximale.</p>
-          <p class="bl__more"><a class="m-link bl__go" href="#contact">Réserver ce ticket <span class="bl__arrow" aria-hidden="true">→</span></a></p>
         </div>
       </article>
       <article class="bl__item bl__item--link" style="--plot: 9; --h: 48">
@@ -1060,7 +1141,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
         <label class="m-field"><span class="m-field__label">Votre nom</span><input class="m-field__input" name="name" type="text" autocomplete="name" required></label>
         <label class="m-field"><span class="m-field__label">Email</span><input class="m-field__input" name="email" type="email" autocomplete="email" required></label>
         <label class="m-field ct__wide"><span class="m-field__label">L’univers que vous choisissez</span><input class="m-field__input" name="plot" type="text" autocomplete="off" list="ct-univers" required></label>
-        <datalist id="ct-univers"><option value="Atlas"></option><option value="Sahara"></option><option value="La Mer"></option><option value="Le mystère complet"></option><option value="Le ticket privé"></option></datalist>
+        <datalist id="ct-univers"><option value="Atlas"></option><option value="Sahara"></option><option value="La Mer"></option><option value="Le ticket privé"></option></datalist>
         <label class="m-field"><span class="m-field__label">Nombre de voyageurs</span><input class="m-field__input" name="width" type="number" inputmode="numeric" min="1" max="30" step="1"></label>
         <label class="m-field"><span class="m-field__label">Vous êtes</span><select class="m-field__input" name="role"><option>Juste moi</option><option>Un couple</option><option>Des amis</option><option>Une famille</option><option>Une équipe d’entreprise</option></select></label>
         <label class="m-field ct__wide"><span class="m-field__label">Dates et tout ce que nous devrions savoir</span><textarea class="m-field__input" name="message" rows="4"></textarea></label>
@@ -1076,6 +1157,20 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     <div><dt class="m-text-4">Email</dt><dd><a data-8b-placeholder="email" class="m-link" href="mailto:hello@offmaps.travel">hello@offmaps.travel</a></dd></div>
     <div><dt class="m-text-4">Horaires</dt><dd>Du lundi au samedi, 9h00–19h00. Les départs partent quand le groupe est complet.</dd></div>
   </dl>
+</section>
+<!-- localisation: our base on a Google map — the client knows where to find us (ENCG de Fès) -->
+<section id="localisation" data-8b-section="localisation" aria-labelledby="lc-title">
+  <div class="lc__inner">
+    <div class="lc__head" data-8b-motion="step">
+      <div class="lc__stripes" aria-hidden="true"><span data-8b-motion="band"></span><span data-8b-motion="band"></span><span data-8b-motion="band"></span></div>
+      <h2 class="m-text-3" id="lc-title">Nous trouver</h2>
+      <p class="m-text-5">Notre base est à Fès, à l’ENCG — École Nationale de Commerce et de Gestion. Passez nous voir, ou écrivez : nous répondons avec une date et une liste de bagages.</p>
+    </div>
+    <div class="lc__map">
+      <iframe src="https://www.google.com/maps?q=ENCG+F%C3%A8s,+Maroc&z=15&hl=fr&output=embed" title="Carte Google Maps : ENCG de Fès, la base d’OFFmaps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    </div>
+    <p class="lc__caption">ENCG — École Nationale de Commerce et de Gestion, Fès, Maroc.</p>
+  </div>
 </section>
 </main>
 <!-- footer: colour bands, width-filling OFFmaps wordmark, links, base, copyright and the Design: 8B credit -->
@@ -1347,6 +1442,199 @@ motionKit.scene('floors', () => {
     floors.forEach((floor, index) => floor.toggleAttribute('data-active', index === active));
   });
 });
+</script>
+<script data-8b-part="section-script:auth">
+// OFFmaps user space (ONmaps): header button, sign-in modal, device-local accounts,
+// and optional Google Sign-In once GOOGLE_CLIENT_ID is filled in (see the delivery guide).
+(() => {
+  var GOOGLE_CLIENT_ID = ''; // <- ID client OAuth Google (ex. 1234567890-abc123.apps.googleusercontent.com). Vide : le bouton Google invite à utiliser email + mot de passe.
+  var USERS_KEY = 'offmaps.users';
+  var SESSION_KEY = 'offmaps.session';
+  var modal = document.getElementById('auth-modal');
+  if (!modal) return;
+  var label = document.querySelector('[data-auth-label]');
+  var root = (location.pathname.indexOf('/atlas/') === 0 || location.pathname.indexOf('/la-mer/') === 0 || location.pathname.indexOf('/sahara/') === 0 || location.pathname.indexOf('/onmaps/') === 0) ? '../' : '/';
+  var canHash = !!(window.crypto && window.crypto.subtle);
+  var readJSON = function (key, fallback) {
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+  };
+  var readUsers = function () { var users = readJSON(USERS_KEY, []); return Array.isArray(users) ? users : []; };
+  var getSession = function () { return readJSON(SESSION_KEY, null); };
+  var setSession = function (session) {
+    if (session) { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } else { localStorage.removeItem(SESSION_KEY); }
+    syncHeader();
+  };
+  var sha256 = function (text) {
+    return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buffer) {
+      return Array.from(new Uint8Array(buffer)).map(function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
+    });
+  };
+  var makeSalt = function () {
+    return Array.from(window.crypto.getRandomValues(new Uint8Array(12))).map(function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');
+  };
+  var syncHeader = function () {
+    var session = getSession();
+    if (label) label.textContent = session ? (session.prenom || 'Mon espace') : 'Espace';
+  };
+  var lastFocus = null;
+  var openModal = function () {
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    modal.classList.toggle('au--google-live', !!GOOGLE_CLIENT_ID);
+    modal.querySelector('.au__close').focus();
+    maybeInitGoogle();
+  };
+  var closeModal = function () {
+    modal.hidden = true;
+    document.documentElement.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  };
+  var showError = function (form, message) {
+    var box = form.querySelector('.au__error');
+    if (box) { box.textContent = message; box.hidden = false; }
+  };
+  var clearError = function (form) {
+    var box = form.querySelector('.au__error');
+    if (box) { box.hidden = true; box.textContent = ''; }
+  };
+  var goOnmaps = function () { location.href = root + 'onmaps/'; };
+  var signIn = function (user) {
+    setSession({ email: user.email, nom: user.nom || '', prenom: user.prenom || '', provider: user.provider || 'email', since: user.since || new Date().toISOString() });
+    goOnmaps();
+  };
+  document.addEventListener('click', function (event) {
+    var opener = event.target.closest('[data-auth-open]');
+    if (opener) {
+      event.preventDefault();
+      if (getSession()) { goOnmaps(); } else { openModal(); }
+      return;
+    }
+    if (event.target.closest('[data-auth-close]')) { closeModal(); return; }
+    var fallback = event.target.closest('[data-google-fallback]');
+    if (fallback) {
+      var block = fallback.closest('.au__block');
+      var box = block ? block.querySelector('.au__error') : null;
+      if (box) {
+        box.textContent = 'Connexion Google pas encore activée : utilisez votre email et votre mot de passe. Pour l’activer, l’agence colle son identifiant OAuth dans le site (guide d’installation).';
+        box.hidden = false;
+      }
+      return;
+    }
+    var signout = event.target.closest('[data-auth-signout]');
+    if (signout) { setSession(null); location.href = root; }
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !modal.hidden) closeModal();
+  });
+  var formLogin = document.getElementById('au-form-login');
+  var formSignup = document.getElementById('au-form-signup');
+  formLogin.addEventListener('submit', function (event) {
+    event.preventDefault();
+    clearError(formLogin);
+    if (!canHash) { showError(formLogin, 'Chiffrement indisponible ici : ouvrez le site en https ou via le serveur local.'); return; }
+    var data = new FormData(formLogin);
+    var email = String(data.get('email') || '').trim().toLowerCase();
+    var password = String(data.get('password') || '');
+    var user = readUsers().find(function (item) { return item.email === email; });
+    if (!user) { showError(formLogin, 'Aucun compte avec cet email : créez-le dans « Créer un compte » ci-dessous.'); return; }
+    if (user.provider === 'google') { showError(formLogin, 'Ce compte utilise Google : connectez-vous avec le bouton Google.'); return; }
+    sha256(user.salt + password).then(function (hash) {
+      if (hash !== user.hash) { showError(formLogin, 'Mot de passe incorrect : réessayez.'); return; }
+      signIn(user);
+    }).catch(function () { showError(formLogin, 'Connexion impossible sur cet appareil : réessayez.'); });
+  });
+  formSignup.addEventListener('submit', function (event) {
+    event.preventDefault();
+    clearError(formSignup);
+    if (!canHash) { showError(formSignup, 'Chiffrement indisponible ici : ouvrez le site en https ou via le serveur local.'); return; }
+    var data = new FormData(formSignup);
+    var nom = String(data.get('nom') || '').trim();
+    var prenom = String(data.get('prenom') || '').trim();
+    var email = String(data.get('email') || '').trim().toLowerCase();
+    var password = String(data.get('password') || '');
+    if (!nom || !prenom) { showError(formSignup, 'Votre nom et votre prénom sont nécessaires.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError(formSignup, 'Cet email ne ressemble pas à un email valide.'); return; }
+    if (password.length < 6) { showError(formSignup, 'Le mot de passe doit contenir au moins 6 caractères.'); return; }
+    var users = readUsers();
+    if (users.some(function (item) { return item.email === email; })) { showError(formSignup, 'Un compte existe déjà avec cet email : connectez-vous.'); return; }
+    var salt = makeSalt();
+    sha256(salt + password).then(function (hash) {
+      var user = { email: email, nom: nom, prenom: prenom, salt: salt, hash: hash, provider: 'email', since: new Date().toISOString() };
+      users.push(user);
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      signIn(user);
+    }).catch(function () { showError(formSignup, 'Création impossible sur cet appareil : réessayez.'); });
+  });
+  var decodeJwtPayload = function (credential) {
+    var part = credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    var binary = window.atob(part + '==='.slice(0, (4 - part.length % 4) % 4));
+    var bytes = Uint8Array.from(binary, function (char) { return char.charCodeAt(0); });
+    return JSON.parse(new TextDecoder().decode(bytes));
+  };
+  var googleSignIn = function (payload) {
+    var email = String(payload.email || '').toLowerCase();
+    if (!email) return;
+    var prenom = String(payload.given_name || email.split('@')[0]);
+    var nom = String(payload.family_name || '');
+    var users = readUsers();
+    var user = users.find(function (item) { return item.email === email; });
+    if (!user) {
+      user = { email: email, nom: nom, prenom: prenom, provider: 'google', since: new Date().toISOString() };
+      users.push(user);
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    } else {
+      if (!user.prenom) user.prenom = prenom;
+      if (!user.nom) user.nom = nom;
+      user.provider = 'google';
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+    signIn(user);
+  };
+  var googleLoaded = false;
+  var maybeInitGoogle = function () {
+    if (googleLoaded || !GOOGLE_CLIENT_ID) return;
+    googleLoaded = true;
+    var script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = function () {
+      if (!window.google || !window.google.accounts) return;
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: function (response) {
+          try { googleSignIn(decodeJwtPayload(response.credential)); } catch { /* identifiant Google illisible : on ignore */ }
+        }
+      });
+      document.querySelectorAll('[data-google-slot]').forEach(function (slot) {
+        window.google.accounts.id.renderButton(slot, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', locale: 'fr' });
+      });
+    };
+    document.head.appendChild(script);
+  };
+  var page = document.getElementById('onmaps');
+  if (page) {
+    var session = getSession();
+    var profile = page.querySelector('[data-auth-profile]');
+    var locked = page.querySelector('[data-auth-locked]');
+    if (session && profile && locked) {
+      profile.hidden = false;
+      locked.hidden = true;
+      page.querySelectorAll('[data-auth-fill]').forEach(function (element) {
+        var key = element.getAttribute('data-auth-fill');
+        if (key === 'name') element.textContent = ((session.prenom || '') + ' ' + (session.nom || '')).trim();
+        if (key === 'email') element.textContent = session.email;
+        if (key === 'since') element.textContent = new Date(session.since || Date.now()).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+        if (key === 'avatar') element.textContent = ((session.prenom || session.email || 'O').charAt(0)).toUpperCase();
+      });
+    } else if (profile && locked) {
+      profile.hidden = true;
+      locked.hidden = false;
+    }
+  }
+  syncHeader();
+})();
 </script>
 <script data-8b-part="section-script:arrival">
 // OFFmaps: arriving from another page on a #section link (for example /#contact from a universe page),
