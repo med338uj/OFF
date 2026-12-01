@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(site, 'dist');
-const publish = ['index.html', '404.html', 'atlas', 'la-mer', 'sahara', 'images', 'fonts', 'favicon.svg', 'og-image.png', 'LICENSE', 'CREDITS.md'];
+const publish = ['index.html', '404.html', 'atlas', 'la-mer', 'sahara', 'onmaps', 'images', 'fonts', 'favicon.png', 'apple-touch-icon.png', 'og-image.png', 'LICENSE', 'CREDITS.md'];
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
