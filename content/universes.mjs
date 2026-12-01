@@ -99,3 +99,22 @@ export const notFound = {
   text: "Nous avons marché toute la route et rien trouvé à cette adresse. Les univers, les départs et le formulaire de réservation sont sur la première page.",
   button: "Retour au premier écran",
 };
+
+// Espace utilisateur (ONmaps) : la page générée à /onmaps par tools/build-pages.mjs.
+// La session remplit les champs via le script d'authentification de index.html.
+export const onmaps = {
+  metaTitle: "ONmaps — votre espace · OFFmaps",
+  title: "ONmaps",
+  tagline: "Votre espace OFFmaps",
+  intro:
+    "Créez votre compte ou connectez-vous : ONmaps garde votre univers, vos demandes de tickets et vos départs au même endroit, et s'ouvre dès votre premier ticket.",
+  labels: { name: "Nom complet", email: "Email", since: "Membre depuis" },
+  signOut: "Se déconnecter",
+  backToUniverses: "Voir les univers",
+  lockedTitle: "Cet espace s'ouvre avec un compte",
+  lockedText:
+    "Connectez-vous avec Google ou avec votre email et votre mot de passe, ou créez votre compte en une minute — puis ONmaps s'ouvre.",
+  lockedButton: "Se connecter ou créer un compte",
+  noteTitle: "ONmaps est en construction",
+  note: "Votre compte est créé et gardé sur cet appareil. Le suivi de vos tickets, l'historique des départs et vos voyages ouverts arrivent ici, étape par étape.",
+};
