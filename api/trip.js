@@ -1,6 +1,6 @@
 // GET /api/trip — the signed-in member's current (or next) journey, for the tracker on the ONmaps page.
 // A journey is one row of the `trips` table: departure and arrival times, and an ordered list of stops
-//   [{ "name": "Casablanca", "at": "2026-12-12T07:00:00Z", "lat": 33.5731, "lng": -7.5898 }, …]
+//   [{ "name": "Fès", "at": "2026-12-12T08:00:00Z", "lat": 34.0331, "lng": -5.0003 }, …]
 // first stop = starting point, last stop = destination; "at" is when the traveller reaches the stop.
 import { ApiError, route, send } from './_lib/http.js';
 import { query } from './_lib/db.js';

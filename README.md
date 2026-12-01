@@ -18,10 +18,10 @@ Puis ouvrir http://localhost:4173. `npm install` n'est nécessaire qu'une fois, 
 | Textes, liens et photos de la page d'accueil | `index.html` (chaque section est annoncée par un commentaire) |
 | Textes des pages Atlas / La Mer / Sahara, d'ONmaps et de la 404 | `content/universes.mjs`, puis `node tools/build-pages.mjs` |
 | Design des pages univers et d'ONmaps | `tools/build-pages.mjs`, puis relancer la commande |
-| Photo du premier écran (Sahara) | `images/offmaps/opening-stage-*.avif / .webp / .jpg` : paysage en 1280, 1920, 2560 et 3840 px, portrait `-m-` en 720, 1080 et 1440 px pour les téléphones |
+| Diaporama du premier écran (Sahara en premier, une photo toutes les 2,5 s) | `images/offmaps/hero/<photo>-*.avif / .webp / .jpg` : paysage en 1280, 1920, 2560 et 3840 px, portrait `-m-` en 720, 1080 et 1440 px pour les téléphones. L'ordre, les textes et les cadrages sont dans `index.html` (bloc `op__slides`) |
 | Photos des villes | `images/offmaps/villes/<ville>.webp` (960×720) et `<ville>-480.webp` ; textes alternatifs et crédits dans `villes/credits.json` |
 | Autres photos | `images/offmaps/` : remplacer un fichier en gardant son nom |
-| Favicon | `favicon.svg` (source), `favicon-16x16.png`, `favicon-32x32.png`, `favicon.ico`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, `site.webmanifest` |
+| Logo et favicon | le logo du site : `images/offmaps/logo.webp` (en-tête) ; favicon identique, fond transparent : `favicon-16x16.png`, `favicon-32x32.png`, `favicon.ico`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, `site.webmanifest` |
 | Comptes, sessions, suivi du voyage | `api/` (voir plus bas) |
 
 Les fichiers `atlas/index.html`, `la-mer/index.html`, `sahara/index.html`, `onmaps/index.html` et `404.html` sont générés : ne pas les éditer à la main. Après un changement dans `index.html` ou `content/universes.mjs`, relancer `node tools/build-pages.mjs`. Sur Vercel, `npm run build` le fait à chaque déploiement.
@@ -64,16 +64,18 @@ Le bouton ouvre alors la fenêtre Google de choix du compte ; le jeton renvoyé 
 
 ## Suivi du voyage (ONmaps)
 
-Une fois connecté, ONmaps affiche une ligne de progression : point de départ, position actuelle, destination, et le temps restant (« Vous êtes à Fès — encore 3 h avant votre destination »). Elle se met à jour toute seule et, si le voyageur l'accepte, se cale sur sa position GPS.
+ONmaps a son propre thème (violet nuit, menthe, lilas), bien distinct d'OFFmaps. Une fois connecté, il affiche une ligne de progression : point de départ, position actuelle, destination, et le temps restant (« Vous êtes à Fès — encore 3 h avant votre destination »). Le trajet d'exemple part toujours de Fès, puis Imouzzer Kandar, Ifrane, Azrou et Khénifra. Elle se met à jour toute seule et, si le voyageur l'accepte, se cale sur sa position GPS.
 
 Sans voyage enregistré pour le membre, la ligne joue un trajet d'exemple (clairement indiqué). Pour ouvrir un vrai voyage, ajouter une ligne dans la table `trips` (éditeur SQL de Neon), après la première connexion du voyageur :
 
 ```sql
 INSERT INTO trips (user_id, label, depart_at, arrive_at, stops)
-SELECT id, 'Ticket Atlas', '2026-12-12T07:00:00+01:00', '2026-12-12T13:50:00+01:00', '[
-  {"name": "Casablanca", "at": "2026-12-12T07:00:00+01:00", "lat": 33.5731, "lng": -7.5898},
-  {"name": "Fès",        "at": "2026-12-12T10:50:00+01:00", "lat": 34.0331, "lng": -5.0003},
-  {"name": "Khénifra",   "at": "2026-12-12T13:50:00+01:00", "lat": 32.9349, "lng": -5.6686}
+SELECT id, 'Ticket Atlas', '2026-12-12T09:00:00+01:00', '2026-12-12T12:00:00+01:00', '[
+  {"name": "Fès",             "at": "2026-12-12T09:00:00+01:00", "lat": 34.0331, "lng": -5.0003},
+  {"name": "Imouzzer Kandar", "at": "2026-12-12T09:40:00+01:00", "lat": 33.7303, "lng": -5.0111},
+  {"name": "Ifrane",          "at": "2026-12-12T10:10:00+01:00", "lat": 33.5228, "lng": -5.1106},
+  {"name": "Azrou",           "at": "2026-12-12T10:35:00+01:00", "lat": 33.4342, "lng": -5.2213},
+  {"name": "Khénifra",        "at": "2026-12-12T12:00:00+01:00", "lat": 32.9349, "lng": -5.6686}
 ]'::jsonb
 FROM users WHERE email = 'voyageur@example.com';
 ```

@@ -41,7 +41,7 @@ export const universes = [
     tagline: "Montagnes · Villages · Lodges",
     intro:
       "L'Atlas, c'est l'air qui se rafraîchit à mesure que la route monte : noyeraies, cèdres, villages de torchis et lodges de vallée. Voici les villes et lieux que notre crew éclaire toute l'année.",
-    photo: { src: "images/offmaps/univers-atlas.webp", width: 1024, height: 1536, position: "50% 62%", alt: "Village de l'Atlas et son minaret au pied de sommets enneigés" },
+    photo: { src: "images/offmaps/univers-atlas.webp", width: 1536, height: 2304, position: "50% 62%", alt: "Village de l'Atlas et son minaret au pied de sommets enneigés" },
     places: [
       { name: "Imouzzer Kandar", text: "Village de sources et de vergers au pied du Moyen Atlas, tout près d'Ifrane : air pur, neige en hiver, pique-nique au bord de l'eau et premières pistes dans les cèdres." },
       { name: "Ifrane", text: "La « petite Suisse » du Maroc : toits de tuiles rouges, sapinières et cèdres, neige l'hiver. Base idéale des sentiers du parc national, entre macaques de Barbarie et lacs de montagne." },
@@ -60,7 +60,7 @@ export const universes = [
     tagline: "Océan · Surf · Villages de pêcheurs",
     intro:
       "La Mer, c'est l'Atlantique au quotidien : bateaux bleus, ruelles blanches, matins de surf et après-midis de terrasse. Voici les côtes que nous connaissons par cœur.",
-    photo: { src: "images/offmaps/univers-la-mer.webp", width: 1536, height: 1152, position: "42% 60%", alt: "Coucher de soleil sur l'Atlantique, vagues sur une plage tranquille" },
+    photo: { src: "images/offmaps/univers-la-mer.webp", width: 2304, height: 1728, position: "42% 60%", alt: "Coucher de soleil sur l'Atlantique, vagues sur une plage tranquille" },
     places: [
       { name: "Essaouira", text: "La cité fortifiée face à l'Atlantique : remparts et bateaux bleus, alizés toute l'année, port de pêche, musique gnaoua. Matins de surf, après-midis de terrasses et de ruelles blanches." },
       { name: "Sidi Kaouki", text: "Le calme à vingt minutes au sud d'Essaouira : une dune, un phare, des cavaliers au galop sur la plage et une ferme perdue pour les déjeuners longs." },
@@ -79,7 +79,7 @@ export const universes = [
     tagline: "Dunes · Camps · Culture nomade",
     intro:
       "Le Sahara, c'est le moment où la route s'arrête et que le sable commence : dunes, camps, thé nomade et un ciel qui n'a pas de fin. Voici nos portes du désert.",
-    photo: { src: "images/offmaps/univers-sahara.webp", width: 1024, height: 1280, position: "60% 58%", alt: "Caravane de chameaux sur une crête de dunes dorées" },
+    photo: { src: "images/offmaps/univers-sahara.webp", width: 1536, height: 1920, position: "60% 58%", alt: "Caravane de chameaux sur une crête de dunes dorées" },
     places: [
       { name: "Merzouga", text: "Au pied de l'Erg Chebbi, les dunes de l'imaginaire : sable orange, bivouacs au bord des dunes, caravanes au lever du jour et nuits avec plus d'étoiles que de ciel." },
       { name: "Rissani", text: "Héritière de Sijilmassa, la cité caravanière aux dizaines de ksour : son souk — dattes, ânes, épices — est l'un des plus authentiques du sud-est, et les dattes Majhoul y ont leur royaume." },
@@ -129,15 +129,15 @@ export const onmaps = {
     geoButton: "Utiliser ma position",
     geoStop: "Revenir à l'horaire prévu",
     // Trajet d'exemple (minutes depuis le départ, coordonnées pour le suivi par position).
+    // Le fil part toujours de Fès (position actuelle du voyageur et point de départ), puis suit la route
+    // du Moyen Atlas dans l'ordre : Imouzzer Kandar, Ifrane, Azrou, Khénifra.
     demoStops: [
-      { name: "Casablanca", min: 0, lat: 33.5731, lng: -7.5898 },
-      { name: "Rabat", min: 70, lat: 34.0209, lng: -6.8416 },
-      { name: "Meknès", min: 175, lat: 33.8935, lng: -5.5473 },
-      { name: "Fès", min: 230, lat: 34.0331, lng: -5.0003 },
-      { name: "Ifrane", min: 300, lat: 33.5228, lng: -5.1106 },
-      { name: "Azrou", min: 325, lat: 33.4342, lng: -5.2213 },
-      { name: "Khénifra", min: 410, lat: 32.9349, lng: -5.6686 },
+      { name: "Fès", min: 0, lat: 34.0331, lng: -5.0003 },
+      { name: "Imouzzer Kandar", min: 40, lat: 33.7303, lng: -5.0111 },
+      { name: "Ifrane", min: 70, lat: 33.5228, lng: -5.1106 },
+      { name: "Azrou", min: 95, lat: 33.4342, lng: -5.2213 },
+      { name: "Khénifra", min: 180, lat: 32.9349, lng: -5.6686 },
     ],
-    demoElapsedMin: 230, // l'exemple s'ouvre à Fès, à 3 h de la destination, puis avance en temps réel
+    demoElapsedMin: 0, // l'exemple s'ouvre à Fès, à 3 h de la destination, puis avance en temps réel
   },
 };
