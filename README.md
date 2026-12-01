@@ -18,7 +18,7 @@ Puis ouvrir http://localhost:4173. `npm install` n'est nécessaire qu'une fois, 
 | Textes, liens et photos de la page d'accueil | `index.html` (chaque section est annoncée par un commentaire) |
 | Textes des pages Atlas / La Mer / Sahara, d'ONmaps et de la 404 | `content/universes.mjs`, puis `node tools/build-pages.mjs` |
 | Design des pages univers et d'ONmaps | `tools/build-pages.mjs`, puis relancer la commande |
-| Diaporama du premier écran (Sahara en premier, une photo toutes les 2,5 s) | `images/offmaps/hero/<photo>-*.avif / .webp / .jpg` : paysage en 1280, 1920, 2560 et 3840 px, portrait `-m-` en 720, 1080 et 1440 px pour les téléphones. L'ordre, les textes et les cadrages sont dans `index.html` (bloc `op__slides`) |
+| Diaporama du premier écran (Sahara en premier, une photo toutes les 3 s) | `images/offmaps/hero/<photo>-*.avif / .webp / .jpg` : paysage en 1280, 1920, 2560 et 3840 px, portrait `-m-` en 720, 1080 et 1440 px pour les téléphones. L'ordre, les textes et les cadrages sont dans `index.html` (bloc `op__slides`) |
 | Photos des villes | `images/offmaps/villes/<ville>.webp` (960×720) et `<ville>-480.webp` ; textes alternatifs et crédits dans `villes/credits.json` |
 | Autres photos | `images/offmaps/` : remplacer un fichier en gardant son nom |
 | Logo et favicon | le logo du site : `images/offmaps/logo.webp` (en-tête) ; favicon identique, fond transparent : `favicon-16x16.png`, `favicon-32x32.png`, `favicon.ico`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, `site.webmanifest` |
@@ -64,7 +64,7 @@ Le bouton ouvre alors la fenêtre Google de choix du compte ; le jeton renvoyé 
 
 ## Suivi du voyage (ONmaps)
 
-ONmaps a son propre thème (violet nuit, menthe, lilas), bien distinct d'OFFmaps. Une fois connecté, il affiche une ligne de progression : point de départ, position actuelle, destination, et le temps restant (« Vous êtes à Fès — encore 3 h avant votre destination »). Le trajet d'exemple part toujours de Fès, puis Imouzzer Kandar, Ifrane, Azrou et Khénifra. Elle se met à jour toute seule et, si le voyageur l'accepte, se cale sur sa position GPS.
+ONmaps reprend le thème d'OFFmaps. Une fois connecté, il affiche une ligne de progression : point de départ, position actuelle, destination, et le temps restant (« Vous êtes à Fès — encore 3 h avant votre destination »). Le trajet d'exemple part toujours de Fès, puis Imouzzer Kandar, Ifrane, Azrou et Khénifra ; seules les deux premières villes sont affichées, les étapes suivantes montrent « ? » et leur heure d'arrivée prévue. Elle se met à jour toute seule et, si le voyageur l'accepte, se cale sur sa position GPS.
 
 Sans voyage enregistré pour le membre, la ligne joue un trajet d'exemple (clairement indiqué). Pour ouvrir un vrai voyage, ajouter une ligne dans la table `trips` (éditeur SQL de Neon), après la première connexion du voyageur :
 

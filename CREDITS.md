@@ -30,6 +30,7 @@ Stored in `images/offmaps/hero/` as AVIF, WebP and JPEG, resized and, for phones
 | `hero/montagne-*` | [View from Toubkal west flank.jpg](https://commons.wikimedia.org/wiki/File:View_from_Toubkal_west_flank.jpg) | ThartmannWiki | CC BY-SA 4.0 | Massif du Toubkal, Haut Atlas |
 | `hero/mer-*` | [Playa de las cuevas, Asilah (14161726789).jpg](https://commons.wikimedia.org/wiki/File:Playa_de_las_cuevas,_Asilah_(14161726789).jpg) | Maxim Massalitin (Flickr) | CC BY-SA 2.0 | Côte atlantique près d’Asilah |
 | `hero/plage-*` | [Dunes Beach Sidi Rabat Morocco Oct25 A7CR 08094.jpg](https://commons.wikimedia.org/wiki/File:Dunes_Beach_Sidi_Rabat_Morocco_Oct25_A7CR_08094.jpg) | Timothy A. Gonsalves (Tagooty) | CC BY-SA 4.0 | Plage de Sidi R’bat, parc national de Souss-Massa |
+| `hero/coucher-*` | ["Der Sonnenuntergang in Essaouira ist legendär". 07.jpg](https://commons.wikimedia.org/wiki/File:%22Der_Sonnenuntergang_in_Essaouira_ist_legend%C3%A4r%22._07.jpg) | Holger Uwe Schmitt | CC BY-SA 4.0 | Coucher de soleil à Essaouira |
 | `hero/vallee-*` | [Oasis de Fint, Uarzazat 02.jpg](https://commons.wikimedia.org/wiki/File:Oasis_de_Fint,_Uarzazat_02.jpg) | Fraguando | CC BY-SA 4.0 | Oasis de Fint, près de Ouarzazate |
 
 The author of the beach photo asks to be credited as Timothy A. Gonsalves and to be contacted before commercial use (a request, not a licence condition).

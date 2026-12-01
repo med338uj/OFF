@@ -415,6 +415,7 @@ const onmapsStyles = `<style data-8b-part="section:onmaps">
   #onmaps .tr__stop.is-done::before { background: var(--color-5); border-color: var(--color-5); }
   #onmaps .tr__stop:first-child::before, #onmaps .tr__stop:last-child::before { border-radius: 0; }
   #onmaps .tr__stop b { font-size: 16px; font-weight: 700; color: var(--color-9); overflow-wrap: anywhere; }
+  #onmaps .tr__stop.is-secret b { font-family: var(--font-1); font-size: 22px; line-height: 1; color: var(--color-5); }
   #onmaps .tr__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin: 0; }
   #onmaps .tr__facts div { padding-top: 14px; border-top: 2px solid rgba(255, 255, 255, .24); display: grid; gap: 4px; align-content: start; }
   #onmaps .tr__facts dt { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-5); }
@@ -448,78 +449,6 @@ const onmapsStyles = `<style data-8b-part="section:onmaps">
     #onmaps .tr__facts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   }
 
-  /* ---- ONmaps theme: its own palette ("route de nuit": deep violet, mint, lilac), rounded shapes, map grid ----
-     The page carries <html data-space="onmaps">; the tokens are remapped so the shared header, footer and
-     sign-in panel follow, then the ONmaps parts get their own look. OFFmaps pages are not affected. */
-  :root[data-space="onmaps"] {
-    --om-night: #120f26; --om-deep: #0b0919; --om-surface: #1c1740; --om-surface-2: #251e52; --om-line: rgba(196, 186, 255, .16);
-    --om-ink: #f3f0ff; --om-muted: #b4acdf; --om-mint: #3ce8b4; --om-mint-ink: #062019; --om-lilac: #9a88ff; --om-cyan: #49c9ff; --om-pink: #ff7cc6;
-    --color-1: var(--om-night); --color-2: var(--om-ink); --color-3: var(--om-surface); --color-4: var(--om-mint); --color-5: var(--om-lilac);
-    --color-6: var(--om-cyan); --color-7: var(--om-pink); --color-8: #ff5c7a; --color-9: #17132f; --color-10: var(--om-muted);
-    --color-11: #2a2160; --color-12: var(--om-surface-2);
-    color-scheme: dark;
-  }
-  [data-space="onmaps"] body { background: var(--om-night); }
-  [data-space="onmaps"] ::selection { background: var(--om-mint); color: var(--om-mint-ink); }
-  [data-space="onmaps"] :focus-visible { outline-color: var(--om-mint); }
-
-  /* header and footer of the space */
-  [data-space="onmaps"] #navigation { background: rgba(18, 15, 38, .92); border-bottom: 1px solid var(--om-line); }
-  [data-space="onmaps"] #navigation .nav__brand::after { content: "ONmaps"; padding: 5px 10px; border-radius: 999px; background: var(--om-mint); color: var(--om-mint-ink); font-family: var(--font-2); font-size: 12px; font-weight: 700; font-stretch: normal; letter-spacing: .08em; text-transform: uppercase; }
-  [data-space="onmaps"] .m-btn { border-radius: 999px; border-color: var(--om-mint); background: var(--om-mint); color: var(--om-mint-ink); }
-  [data-space="onmaps"] .m-btn::before { display: none; }
-  [data-space="onmaps"] .m-btn:hover { background: #7af2cf; border-color: #7af2cf; }
-  [data-space="onmaps"] #navigation .nav__cta { background: transparent; color: var(--om-ink); border-color: rgba(243, 240, 255, .4); }
-  [data-space="onmaps"] #navigation .nav__cta:hover { border-color: var(--om-mint); color: var(--om-mint); }
-  [data-space="onmaps"] .m-icon-btn { border-radius: 14px; }
-  [data-space="onmaps"] #navigation .nav__menu { background: var(--om-deep); }
-  [data-space="onmaps"] #footer { background: var(--om-deep); color: var(--om-ink); }
-  [data-space="onmaps"] #footer .ft__mark { color: var(--om-surface-2); }
-  [data-space="onmaps"] #footer .ft__grid h2 { color: var(--om-mint); }
-  [data-space="onmaps"] #footer .ft__legal { color: var(--om-muted); }
-
-  /* sign-in panel inside the space */
-  [data-space="onmaps"] .au__panel { border-radius: 24px; border: 1px solid var(--om-line); border-top: 4px solid var(--om-mint); background: var(--om-surface); }
-  [data-space="onmaps"] .au__tabs { border-radius: 999px; overflow: hidden; border-color: var(--om-line); }
-  [data-space="onmaps"] .au__tab[aria-selected="true"] { background: var(--om-mint); color: var(--om-mint-ink); }
-  [data-space="onmaps"] .m-field__input { border-radius: 12px 12px 0 0; background: var(--om-night); }
-  [data-space="onmaps"] .au__google-fallback { border-radius: 999px; border-color: var(--om-line); background: var(--om-night); color: var(--om-ink); }
-
-  /* the page itself: a night map — glow and grid */
-  [data-space="onmaps"] #onmaps {
-    background:
-      radial-gradient(ellipse 60% 45% at 85% 8%, rgba(60, 232, 180, .16), transparent 70%),
-      radial-gradient(ellipse 55% 50% at 8% 40%, rgba(154, 136, 255, .18), transparent 70%),
-      linear-gradient(rgba(196, 186, 255, .05) 1px, transparent 1px) 0 0 / 56px 56px,
-      linear-gradient(90deg, rgba(196, 186, 255, .05) 1px, transparent 1px) 0 0 / 56px 56px,
-      var(--om-night);
-  }
-  [data-space="onmaps"] #onmaps .om__tagline { color: var(--om-mint); }
-  [data-space="onmaps"] #onmaps .om__head h1 { background: linear-gradient(95deg, var(--om-mint), var(--om-lilac) 55%, var(--om-pink)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .06em; }
-  [data-space="onmaps"] #onmaps .om__stripes span { border-radius: 999px; }
-  [data-space="onmaps"] #onmaps .om__profile, [data-space="onmaps"] #onmaps .om__locked { border-radius: 24px; border: 1px solid var(--om-line); border-top: 0; background: linear-gradient(160deg, var(--om-surface-2), var(--om-surface)); box-shadow: 0 30px 70px -45px rgba(0, 0, 0, .9); }
-  [data-space="onmaps"] #onmaps .om__avatar { background: linear-gradient(135deg, var(--om-mint), var(--om-lilac)); color: var(--om-mint-ink); }
-  [data-space="onmaps"] #onmaps .om__facts div { border-top: 1px solid var(--om-line); }
-  [data-space="onmaps"] #onmaps .om__note { border-radius: 24px; background: rgba(154, 136, 255, .12); border: 1px dashed rgba(154, 136, 255, .5); color: var(--om-ink); }
-
-  /* trip tracker in the ONmaps palette */
-  [data-space="onmaps"] #onmaps .tr { border-radius: 28px; border: 1px solid var(--om-line); border-top: 0; color: var(--om-ink); background: radial-gradient(ellipse 70% 90% at 100% 0%, rgba(60, 232, 180, .14), transparent 60%), linear-gradient(160deg, #211a4a, #120e2a); box-shadow: 0 40px 90px -50px rgba(60, 232, 180, .45); }
-  [data-space="onmaps"] #onmaps .tr__kind { color: var(--om-lilac); }
-  [data-space="onmaps"] #onmaps .tr__rail { background: rgba(196, 186, 255, .18); border-radius: 4px; }
-  [data-space="onmaps"] #onmaps .tr__fill { background: linear-gradient(90deg, var(--om-mint), var(--om-cyan)); border-radius: 4px; box-shadow: 0 0 18px rgba(60, 232, 180, .55); }
-  [data-space="onmaps"] #onmaps .tr__here { background: var(--om-night); border-color: var(--om-mint); box-shadow: 0 0 0 6px rgba(60, 232, 180, .18), 0 0 26px rgba(60, 232, 180, .7); }
-  [data-space="onmaps"] #onmaps .tr__here::after { border-color: var(--om-mint); }
-  [data-space="onmaps"] #onmaps .tr__here-label { border-radius: 999px; background: var(--om-mint); color: var(--om-mint-ink); }
-  [data-space="onmaps"] #onmaps .tr__stop { color: var(--om-muted); }
-  [data-space="onmaps"] #onmaps .tr__stop b { color: var(--om-ink); }
-  [data-space="onmaps"] #onmaps .tr__stop::before { background: #120e2a; border-color: rgba(196, 186, 255, .5); }
-  [data-space="onmaps"] #onmaps .tr__stop.is-done::before { background: var(--om-mint); border-color: var(--om-mint); }
-  [data-space="onmaps"] #onmaps .tr__stop:first-child::before, [data-space="onmaps"] #onmaps .tr__stop:last-child::before { border-radius: 5px; }
-  [data-space="onmaps"] #onmaps .tr__facts div { border-top: 1px solid var(--om-line); }
-  [data-space="onmaps"] #onmaps .tr__facts dt { color: var(--om-mint); }
-  [data-space="onmaps"] #onmaps .tr__foot { color: var(--om-muted); }
-  [data-space="onmaps"] #onmaps .tr__geo { border-radius: 999px; border-color: var(--om-mint); color: var(--om-mint); }
-  [data-space="onmaps"] #onmaps .tr__geo:hover { background: var(--om-mint); color: var(--om-mint-ink); }
 }
 </style>`;
 
@@ -548,6 +477,12 @@ const tripScript = `<script data-8b-part="section-script:trip">
     return Math.max(1, m) + NB + 'min';
   };
   var from = function (name) { return (/^[aeiouyhàâéèêîôû]/i.test(name) ? 'd’' : 'de ') + name; };
+  // the mystery stays whole: only the first two stops are named, the others show « ? » and their arrival time
+  var SHOWN = 2;
+  var shown = function (k) { return k < SHOWN; };
+  var nameOf = function (k) { return shown(k) ? trip.stops[k].name : '?'; };
+  var stepName = function (k) { return k === trip.stops.length - 1 ? 'votre destination' : 'l’étape ' + (k + 1); };
+  var at = function (k) { return shown(k) ? 'à ' + trip.stops[k].name : 'à ' + stepName(k); };
 
   var demoTrip = function () {
     var start = Date.now() - DEMO.elapsed * MIN;
@@ -597,14 +532,20 @@ const tripScript = `<script data-8b-part="section-script:trip">
     var left = source === 'gps' ? stops[last].at - reach : stops[last].at - now;
     var sentence;
     if (where.state === 'before') sentence = 'Départ ' + from(stops[0].name) + ' dans ' + span(stops[0].at - now) + '.';
-    else if (where.state === 'arrived') sentence = 'Vous voilà à ' + stops[last].name + '. Bon séjour.';
+    else if (where.state === 'arrived') sentence = (shown(last) ? 'Vous voilà à ' + stops[last].name : 'Vous voilà à destination') + '. Bon séjour.';
     else {
-      var place = where.f < .08 ? 'à ' + stops[where.i].name : where.f > .92 ? 'à ' + stops[where.i + 1].name : 'entre ' + stops[where.i].name + ' et ' + stops[where.i + 1].name;
-      sentence = 'Vous êtes ' + place + ' — encore ' + span(left) + ' avant votre destination.';
+      var a = where.i, b = where.i + 1, place;
+      if (where.f < .08) place = at(a);
+      else if (where.f > .92) place = at(b);
+      else if (shown(b)) place = 'entre ' + stops[a].name + ' et ' + stops[b].name;
+      else place = 'en route vers ' + stepName(b);
+      // when the place already speaks of the destination, the time left is enough
+      sentence = place === 'à votre destination' ? 'Vous arrivez à destination — encore ' + span(left) + '.'
+        : 'Vous êtes ' + place + ' — encore ' + span(left) + (/votre destination$/.test(place) ? '.' : ' avant votre destination.');
     }
     part('now').textContent = sentence;
     line.style.setProperty('--progress', progress.toFixed(4));
-    line.setAttribute('aria-label', sentence + ' Trajet : ' + stops.map(function (stop) { return stop.name; }).join(', ') + '.');
+    line.setAttribute('aria-label', sentence + ' Trajet : ' + stops.map(function (stop, k) { return shown(k) ? stop.name : 'étape secrète, arrivée prévue à ' + clock(stop.at); }).join(', ') + '.');
     box.classList.toggle('is-moving', where.state === 'moving');
     Array.prototype.forEach.call(list.children, function (item, index) { item.classList.toggle('is-done', index / last <= progress + 1e-6); });
     part('left').textContent = where.state === 'arrived' ? 'Arrivé' : where.state === 'before' ? span(stops[last].at - stops[0].at) + ' de route' : span(left);
@@ -618,16 +559,16 @@ const tripScript = `<script data-8b-part="section-script:trip">
     part('kind').textContent = demo ? TEXT.kindDemo : (trip.label || TEXT.kindReal);
     line.style.setProperty('--n', stops.length);
     list.textContent = '';
-    stops.forEach(function (stop) {
+    stops.forEach(function (stop, k) {
       var item = document.createElement('li'), name = document.createElement('b'), time = document.createElement('span');
-      item.className = 'tr__stop';
-      name.textContent = stop.name;
+      item.className = shown(k) ? 'tr__stop' : 'tr__stop is-secret';
+      name.textContent = nameOf(k);
       time.textContent = clock(stop.at);
       item.append(name, time);
       list.append(item);
     });
     part('start').textContent = stops[0].name + ' · ' + day(stops[0].at) + clock(stops[0].at);
-    part('end').textContent = stops[last].name + ' · ' + day(stops[last].at) + clock(stops[last].at);
+    part('end').textContent = nameOf(last) + ' · ' + day(stops[last].at) + clock(stops[last].at);
     var note = part('note');
     note.hidden = !demo;
     part('geo').hidden = !('geolocation' in navigator) || !stops.every(function (stop) { return typeof stop.lat === 'number' && typeof stop.lng === 'number'; });
@@ -674,8 +615,6 @@ const tripScript = `<script data-8b-part="section-script:trip">
 
 const onmapsPage = root => shell({
   root,
-  space: 'onmaps',
-  themeColor: '#120f26',
   title: onmaps.metaTitle,
   description: onmaps.intro,
   main: `<!-- onmaps: the user space — the profile once signed in, the sign-in call otherwise -->
