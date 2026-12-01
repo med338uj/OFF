@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { universes, mysteryNote, placesTitle, cta, booking, notFound } from '../content/universes.mjs';
+import { universes, mysteryNote, placesTitle, cta, booking, notFound, onmaps } from '../content/universes.mjs';
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..');
 const home = readFileSync(join(site, 'index.html'), 'utf8');
@@ -24,11 +24,11 @@ const between = (open, close) => {
   if (a < 0 || b < 0) throw new Error(`index.html: ${open} … ${close} not found`);
   return home.slice(a, b + close.length);
 };
-const sharedStyles = ['fonts', 'layers', 'tokens', 'base', 'system', 'layout', 'section:navigation', 'section:footer', 'motion', 'offmaps-base'].map(part => grab('style', part)).join('\n');
+const sharedStyles = ['fonts', 'layers', 'tokens', 'base', 'system', 'layout', 'section:navigation', 'section:footer', 'section:auth', 'motion', 'offmaps-base'].map(part => grab('style', part)).join('\n');
 const gate = grab('script', 'motion-gate');
 const header = between('<header id="navigation"', '</header>');
 const footer = between('<footer id="footer"', '</footer>');
-const scripts = [grab('script', 'section-script:navigation'), grab('script', 'motion-kit')].join('\n');
+const scripts = [grab('script', 'section-script:navigation'), grab('script', 'section-script:auth'), grab('script', 'motion-kit')].join('\n');
 
 // Links and files on the home page are written relative to the site root; `root` re-bases them.
 const rebase = (html, root) => html
@@ -226,7 +226,7 @@ const bookingScript = `<script data-8b-part="section-script:booking">
 </script>`;
 
 // ---- page shell ------------------------------------------------------------------------------
-const shell = ({ root, title, description, image, robots, main, extraScripts = '' }) => `<!doctype html>
+const shell = ({ root, title, description, image, robots, main, extraScripts = '', extraStyles = '' }) => `<!doctype html>
 <!--
   OFFmaps — voyage mystère au Maroc. Built on the free website template by 8B: https://8b.com/templates/midblock/
   MIT License (code) https://8b.com/ · Photos: Unsplash License, see CREDITS.md · Fonts: Google Fonts (OFL)
@@ -245,9 +245,11 @@ const shell = ({ root, title, description, image, robots, main, extraScripts = '
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="${root}favicon.svg" type="image/svg+xml">${image ? `\n<link rel="preload" as="image" href="${root}${image}" type="image/webp" fetchpriority="high">` : ''}
+<link rel="icon" href="${root}favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="${root}apple-touch-icon.png">${image ? `\n<link rel="preload" as="image" href="${root}${image}" type="image/webp" fetchpriority="high">` : ''}
 ${rebase(sharedStyles, root)}
 ${pageStyles}
+${extraStyles}
 ${gate}
 </head>
 <body class="m-text">
@@ -335,6 +337,82 @@ ${u.places.map((place, index) => `      <li class="pl__item"><p class="m-text-4 
 </section>`,
   extraScripts: bookingScript,
 });
+
+// ---- ONmaps: the user space page (same design; the auth script fills the session) ----------------
+const onmapsStyles = `<style data-8b-part="section:onmaps">
+@layer sections {
+  #onmaps { min-height: 100svh; background: linear-gradient(to bottom, var(--color-11), var(--color-1) 62%); padding: calc(72px + clamp(28px, 5vw, 72px)) var(--space-1) var(--space-2); overflow-x: clip; }
+  #onmaps .om__inner { max-width: 1360px; margin: 0 auto; display: grid; gap: 30px; }
+  #onmaps .om__head { display: grid; gap: 18px; justify-items: start; }
+  #onmaps .om__tagline { color: var(--color-10); }
+  #onmaps .om__stripes { display: grid; gap: 4px; width: 100%; }
+  #onmaps .om__stripes span { display: block; transform-origin: 50% 0; }
+  #onmaps .om__stripes span:nth-child(1) { height: 12px; background: var(--color-5); }
+  #onmaps .om__stripes span:nth-child(2) { height: 7px; background: var(--color-4); }
+  #onmaps .om__stripes span:nth-child(3) { height: 4px; background: var(--color-6); }
+  #onmaps .om__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 30px 5vw; align-items: start; }
+  #onmaps .om__profile, #onmaps .om__locked { display: grid; gap: 18px; padding: clamp(24px, 3vw, 44px); background: var(--color-9); border-top: 6px solid var(--color-4); align-content: start; }
+  #onmaps .om__profile[hidden], #onmaps .om__locked[hidden] { display: none; }
+  #onmaps .om__who { display: flex; align-items: center; gap: 16px; }
+  #onmaps .om__avatar { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: 50%; background: var(--color-2); color: var(--color-9); font-family: var(--font-1); font-weight: 700; font-stretch: 75%; font-size: 30px; }
+  #onmaps .om__facts { display: grid; margin: 0; }
+  #onmaps .om__facts div { padding: 14px 0; border-top: 2px solid var(--color-12); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 4px 14px; }
+  #onmaps .om__facts dt { color: var(--color-10); }
+  #onmaps .om__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+  #onmaps .om__note { display: grid; gap: 12px; padding: clamp(24px, 3vw, 44px); background: var(--color-5); align-content: start; }
+  @media (max-width: 900px) {
+    #onmaps .om__grid { grid-template-columns: minmax(0, 1fr); }
+    #onmaps .om__facts div { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+</style>`;
+
+const onmapsPage = root => shell({
+  root,
+  title: onmaps.metaTitle,
+  description: onmaps.intro,
+  main: `<!-- onmaps: the user space — the profile once signed in, the sign-in call otherwise -->
+<section id="onmaps" data-8b-section="onmaps" aria-labelledby="om-title">
+  <div class="om__inner">
+    <div class="om__head" data-8b-motion="step">
+      <div class="om__stripes" aria-hidden="true"><span data-8b-motion="band"></span><span data-8b-motion="band"></span><span data-8b-motion="band"></span></div>
+      <p class="m-text-4 om__tagline">${esc(onmaps.tagline)}</p>
+      <h1 class="m-text-2" id="om-title">${esc(onmaps.title)}</h1>
+      <p class="m-text-5">${esc(onmaps.intro)}</p>
+    </div>
+    <div class="om__grid">
+      <div class="om__profile" data-auth-profile hidden>
+        <div class="om__who">
+          <span class="om__avatar" data-auth-fill="avatar" aria-hidden="true">O</span>
+          <div><h2 class="m-text-6" data-auth-fill="name">—</h2><p data-auth-fill="email">—</p></div>
+        </div>
+        <dl class="om__facts">
+          <div><dt>${esc(onmaps.labels.name)}</dt><dd data-auth-fill="name">—</dd></div>
+          <div><dt>${esc(onmaps.labels.email)}</dt><dd data-auth-fill="email">—</dd></div>
+          <div><dt>${esc(onmaps.labels.since)}</dt><dd data-auth-fill="since">—</dd></div>
+        </dl>
+        <div class="om__actions">
+          <button class="m-btn" type="button" data-auth-signout><span class="m-btn__label">${esc(onmaps.signOut)}</span></button>
+          <a class="m-link" href="${root}#buildings">${esc(onmaps.backToUniverses)}</a>
+        </div>
+      </div>
+      <div class="om__locked" data-auth-locked>
+        <h2 class="m-text-6">${esc(onmaps.lockedTitle)}</h2>
+        <p>${esc(onmaps.lockedText)}</p>
+        <p><button class="m-btn" type="button" data-auth-open><span class="m-btn__label">${esc(onmaps.lockedButton)}</span></button></p>
+      </div>
+      <aside class="om__note" data-8b-motion="step">
+        <h2 class="m-text-6">${esc(onmaps.noteTitle)}</h2>
+        <p>${esc(onmaps.note)}</p>
+      </aside>
+    </div>
+  </div>
+</section>`,
+  extraStyles: onmapsStyles,
+});
+mkdirSync(join(site, 'onmaps'), { recursive: true });
+writeFileSync(join(site, 'onmaps', 'index.html'), onmapsPage('../'));
+console.log('onmaps/index.html');
 
 for (const u of universes) {
   mkdirSync(join(site, u.slug), { recursive: true });
