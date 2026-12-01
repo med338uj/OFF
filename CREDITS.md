@@ -8,7 +8,7 @@ Stored in `images/offmaps/` as WebP. Free to use under the [Unsplash License](ht
 
 | File | Photo | Author | Used in |
 |---|---|---|---|
-| `opening-stage*.avif / .webp / .jpg` (landscape and `-m-` portrait sizes) | [fmHjwMOVSGI](https://unsplash.com/photos/fmHjwMOVSGI) | [@nzrhan](https://unsplash.com/@nzrhan) | home: first screen, booking form |
+| `hero/sahara-*` (first slide, landscape and `-m-` portrait sizes) and `opening-stage.webp` | [fmHjwMOVSGI](https://unsplash.com/photos/fmHjwMOVSGI) | [@nzrhan](https://unsplash.com/@nzrhan) | home: first screen, booking form |
 | `univers-atlas.webp` | [DzMJFRV6pN8](https://unsplash.com/photos/DzMJFRV6pN8) | [@moroccopictures](https://unsplash.com/@moroccopictures) | home: Atlas card; `/atlas` |
 | `univers-sahara.webp` | [AGA5j_XKXfw](https://unsplash.com/photos/AGA5j_XKXfw) | [@mehdi_el_marouazi](https://unsplash.com/@mehdi_el_marouazi) | home: Sahara card; `/sahara` |
 | `univers-la-mer.webp` | photo-1553522987-b6cb62385487 | [@rigels](https://unsplash.com/@rigels) | home: La Mer card; `/la-mer` |
@@ -20,6 +20,19 @@ Stored in `images/offmaps/` as WebP. Free to use under the [Unsplash License](ht
 | `equipe-3.webp` | [HjxY9EE9eVY](https://unsplash.com/photos/HjxY9EE9eVY) | [Rizky Sabriansyah](https://unsplash.com/@rizkysabriansyah) | home: crew (stock portrait) |
 | `equipe-4.webp` | [IM8TuWhwxDM](https://unsplash.com/photos/IM8TuWhwxDM) | [Tai Ngo](https://unsplash.com/@taingo) | home: crew (stock portrait) |
 | `equipe-5.webp` | [QGECZ9lT8F0](https://unsplash.com/photos/QGECZ9lT8F0) | [Rizky Sabriansyah](https://unsplash.com/@rizkysabriansyah) | home: crew (stock portrait) |
+
+## Hero slideshow photos (Wikimedia Commons)
+
+Stored in `images/offmaps/hero/` as AVIF, WebP and JPEG, resized and, for phones, cropped to 9:16 from the originals. Each keeps the licence of its original (all CC BY-SA: credit the author, share alike); follow the link for the full terms. The home page shows them without naming the place.
+
+| Files | Original | Author | Licence | Place |
+|---|---|---|---|---|
+| `hero/montagne-*` | [View from Toubkal west flank.jpg](https://commons.wikimedia.org/wiki/File:View_from_Toubkal_west_flank.jpg) | ThartmannWiki | CC BY-SA 4.0 | Massif du Toubkal, Haut Atlas |
+| `hero/mer-*` | [Playa de las cuevas, Asilah (14161726789).jpg](https://commons.wikimedia.org/wiki/File:Playa_de_las_cuevas,_Asilah_(14161726789).jpg) | Maxim Massalitin (Flickr) | CC BY-SA 2.0 | Côte atlantique près d’Asilah |
+| `hero/plage-*` | [Dunes Beach Sidi Rabat Morocco Oct25 A7CR 08094.jpg](https://commons.wikimedia.org/wiki/File:Dunes_Beach_Sidi_Rabat_Morocco_Oct25_A7CR_08094.jpg) | Timothy A. Gonsalves (Tagooty) | CC BY-SA 4.0 | Plage de Sidi R’bat, parc national de Souss-Massa |
+| `hero/vallee-*` | [Oasis de Fint, Uarzazat 02.jpg](https://commons.wikimedia.org/wiki/File:Oasis_de_Fint,_Uarzazat_02.jpg) | Fraguando | CC BY-SA 4.0 | Oasis de Fint, près de Ouarzazate |
+
+The author of the beach photo asks to be credited as Timothy A. Gonsalves and to be contacted before commercial use (a request, not a licence condition).
 
 ## Town photos (Wikimedia Commons)
 
