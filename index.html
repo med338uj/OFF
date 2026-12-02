@@ -193,10 +193,6 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   #navigation .nav__menu-links a { font-family: var(--font-1); font-size: 44px; font-weight: 600; font-stretch: 75%; line-height: 1.15; text-decoration: none; display: block; padding: 4px 0; }
   #navigation .nav__close { position: absolute; top: 12px; right: var(--space-1); border-color: var(--color-9); color: var(--color-9); }
   #navigation .nav__menu-stripe { height: 14px; background: linear-gradient(to bottom, var(--color-5) 0 40%, var(--color-4) 40% 70%, var(--color-6) 70% 100%); }
-  @media (prefers-reduced-motion: no-preference) {
-    #navigation { transition: transform .45s cubic-bezier(.6, 0, .2, 1); }
-  }
-  #navigation[data-hidden] { transform: translateY(-100%); }
   @media (max-width: 900px) {
     #navigation { height: 64px; }
     #navigation .nav__links, #navigation .nav__cta { display: none; }
@@ -1160,17 +1156,6 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   close.addEventListener('click', () => setOpen(false));
   menu.addEventListener('click', event => { if (event.target.closest('a')) { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); document.documentElement.style.overflow = ''; window.motionKit?.wheel?.start(); } });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) setOpen(false); });
-  let last = window.scrollY, ticking = false;
-  const update = () => {
-    ticking = false;
-    const y = window.scrollY, delta = y - last;
-    if (Math.abs(delta) < 4) return;
-    if (delta > 0 && y > 140 && !header.contains(document.activeElement)) header.setAttribute('data-hidden', '');
-    else if (delta < 0) header.removeAttribute('data-hidden');
-    last = y;
-  };
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  header.addEventListener('focusin', () => header.removeAttribute('data-hidden'));
 })();
 </script>
 <script data-8b-part="section-script:contact">
