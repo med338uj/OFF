@@ -445,7 +445,7 @@ html { transition: --hero-tone 1s cubic-bezier(.4, 0, .2, 1); }
 @layer sections {
   #studio { background: var(--color-9); padding: var(--space-2) var(--space-1); overflow-x: clip; }
   #studio .st__head { max-width: 1360px; margin: 0 auto 64px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 5fr); gap: 24px 6vw; align-items: end; }
-  #studio .st__row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.6vw; align-items: end; max-width: 1360px; margin: 0 auto; }
+  #studio .st__row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.6vw; align-items: end; max-width: 1360px; margin: 0 auto; }
   #studio .st__frame { height: calc(var(--h) * 1svh); }
   #studio .st__frame .m-photo__img { object-position: 50% 30%; }
   #studio .st__person:nth-child(1) { --h: 58; }
@@ -453,6 +453,7 @@ html { transition: --hero-tone 1s cubic-bezier(.4, 0, .2, 1); }
   #studio .st__person:nth-child(3) { --h: 52; }
   #studio .st__person:nth-child(4) { --h: 39; }
   #studio .st__person:nth-child(5) { --h: 48; }
+  #studio .st__person:nth-child(6) { --h: 36; }
   #studio .st__name { margin-top: 14px; padding-top: 12px; border-top: 4px solid var(--color-2); display: grid; gap: 4px; min-height: 92px; align-content: start; }
   #studio .st__name span { font-size: 15px; color: var(--color-10); }
   @media (max-width: 900px) {
@@ -1033,18 +1034,19 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   </div>
 </section>
 
-<!-- studio: the crew: five portraits at stepped heights with names and roles (animation: scene:studio) -->
+<!-- studio: the crew: six portraits at stepped heights with names and roles (animation: scene:studio) -->
 <section id="studio" data-8b-section="studio" aria-labelledby="st-title">
   <div class="st__head">
-    <h2 class="m-text-3" id="st-title">Cinq personnes, un tableau des départs</h2>
+    <h2 class="m-text-3" id="st-title">Six personnes, un tableau des départs</h2>
     <p class="m-text-5">Nous gardons l’équipe petite exprès : chaque ticket est planifié par la personne qui a éclairé la route.</p>
   </div>
-  <ul class="st__row" data-8b-items=":scope > li" data-8b-fixed="5">
-    <li class="st__person" style="--studio-div-m-photo-translate-from-2: -34.483%; --studio-div-m-photo-translate-from-2-m: -55.619%"><div class="m-photo st__frame"><img class="m-photo__img" src="images/offmaps/equipe-1.webp" alt="Portrait d’une femme aux cheveux bouclés devant un mur jaune" width="1024" height="1536" loading="lazy" style="object-position: 50% 30%"></div><p class="st__name"><strong class="m-text-6">Yasmine El Amrani</strong><span>Fondatrice, routes</span></p></li>
-    <li class="st__person" style="--studio-div-m-photo-translate-from-2: 36.364%; --studio-div-m-photo-translate-from-2-m: 58.655%"><div class="m-photo st__frame"><img class="m-photo__img" src="images/offmaps/equipe-2.webp" alt="Portrait d’un jeune homme en pull bleu pâle devant un mur vert sauge" width="1024" height="1536" loading="lazy"></div><p class="st__name"><strong class="m-text-6">Omar Benali</strong><span>Éclaireur terrain, Atlas</span></p></li>
-    <li class="st__person" style="--studio-div-m-photo-translate-from-2: -19.231%; --studio-div-m-photo-translate-from-2-m: -31.018%"><div class="m-photo st__frame"><img class="m-photo__img" src="images/offmaps/equipe-3.webp" alt="Portrait de profil d’une femme aux longs cheveux noirs devant un mur de pierre ensoleillé" width="1024" height="1536" loading="lazy" style="object-position: 62% 60%"></div><p class="st__name"><strong class="m-text-6">Nadia Berrada</strong><span>Séjours et hôtes</span></p></li>
-    <li class="st__person" style="--studio-div-m-photo-translate-from-2: 61.538%; --studio-div-m-photo-translate-from-2-m: 99.262%"><div class="m-photo st__frame"><img class="m-photo__img" src="images/offmaps/equipe-4.webp" alt="Portrait d’un homme en t-shirt sombre devant un mur gris" width="1024" height="1536" loading="lazy" style="object-position: 55% 40%"></div><p class="st__name"><strong class="m-text-6">Karim Idrissi</strong><span>Éclaireur terrain, Sahara</span></p></li>
-    <li class="st__person" style="--studio-div-m-photo-translate-from-2: -31.25%; --studio-div-m-photo-translate-from-2-m: -50.405%"><div class="m-photo st__frame"><img class="m-photo__img" src="images/offmaps/equipe-5.webp" alt="Portrait d’une femme en pull blanc près d’un rideau clair" width="1024" height="1536" loading="lazy" style="object-position: 60% 55%"></div><p class="st__name"><strong class="m-text-6">Lucie Marchand</strong><span>Soutien voyageurs</span></p></li>
+  <ul class="st__row" data-8b-items=":scope > li" data-8b-fixed="6">
+    <li class="st__person" style="--studio-div-m-photo-translate-from-2: -34.483%; --studio-div-m-photo-translate-from-2-m: -55.619%"><div class="m-photo st__frame"><img class="m-photo__img" src="images/offmaps/aya-tehhoune.webp" alt="Portrait d’une femme souriante aux longs cheveux châtains, blazer noir et bras croisés, sur fond gris" width="1024" height="1536" loading="lazy"></div><p class="st__name"><strong class="m-text-6">Aya Tehhoune</strong><span>Coordinatrice, carte Mer</span></p></li>
+    <li class="st__person" style="--studio-div-m-photo-translate-from-2: 36.364%; --studio-div-m-photo-translate-from-2-m: 58.655%"><div class="m-photo st__frame"><img class="m-photo__img" src="images/offmaps/mohamed-bakkouri.webp" alt="Portrait d’un jeune homme en costume marine et cravate bleu clair, bras croisés, sur fond bleu clair" width="1024" height="1536" loading="lazy"></div><p class="st__name"><strong class="m-text-6">Mohamed Bakkouri</strong><span>Site web</span></p></li>
+    <li class="st__person" style="--studio-div-m-photo-translate-from-2: -19.231%; --studio-div-m-photo-translate-from-2-m: -31.018%"><div class="m-photo st__frame"><img class="m-photo__img" src="images/offmaps/mouad-youssoufi.webp" alt="Portrait d’un jeune homme souriant en pull noir et blazer sombre devant un mur bleu" width="1024" height="1536" loading="lazy"></div><p class="st__name"><strong class="m-text-6">Mouad Youssoufi</strong><span>Automatisation et marketing digital</span></p></li>
+    <li class="st__person" style="--studio-div-m-photo-translate-from-2: 61.538%; --studio-div-m-photo-translate-from-2-m: 99.262%"><div class="m-photo st__frame"><img class="m-photo__img" src="images/offmaps/ayman-atmani.webp" alt="Portrait d’un homme en blazer gris clair et cravate rayée à l’extérieur devant un palmier" width="1024" height="1536" loading="lazy"></div><p class="st__name"><strong class="m-text-6">Ayman Atmani</strong><span>Séjours et hôtes</span></p></li>
+    <li class="st__person" style="--studio-div-m-photo-translate-from-2: -31.25%; --studio-div-m-photo-translate-from-2-m: -50.405%"><div class="m-photo st__frame"><img class="m-photo__img" src="images/offmaps/rania-harrami.webp" alt="Portrait d’une femme aux longs cheveux bruns en polo rose et veste sombre à l’intérieur" width="1024" height="1536" loading="lazy"></div><p class="st__name"><strong class="m-text-6">Rania Harrami</strong><span>Éclaireuse terrain, Atlas</span></p></li>
+    <li class="st__person" style="--studio-div-m-photo-translate-from-2: 28.402%; --studio-div-m-photo-translate-from-2-m: 45.795%"><div class="m-photo st__frame"><img class="m-photo__img" src="images/offmaps/ghita-errajouany.webp" alt="Portrait d’une femme aux cheveux noirs ondulés en blazer gris dans un jardin" width="1024" height="1536" loading="lazy"></div><p class="st__name"><strong class="m-text-6">Ghita Errajouany</strong><span>Éclaireuse terrain, Sahara</span></p></li>
   </ul>
 </section>
 
