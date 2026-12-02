@@ -7,7 +7,7 @@
   Scroll motion: CSS scroll-driven animations and an inline script, no libraries.
   The universe pages (atlas/, la-mer/, sahara/) and 404.html are generated from this file by tools/build-pages.mjs.
 -->
-<html lang="fr" style="--hero-tone: #6ebeff" data-hero-ink="dark">
+<html lang="fr" style="--hero-tone: #6ebeff">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -220,7 +220,7 @@ html { transition: --hero-tone 1s cubic-bezier(.4, 0, .2, 1); }
   #opening .op__slide.is-active { z-index: 1; opacity: 1; visibility: visible; transition: opacity 1s cubic-bezier(.4, 0, .2, 1), visibility 0s; }
   #opening .op__slide img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--pos, 50% 50%); }
   /* the sand floor that rises behind the manifesto: a plain colour band (no stretched photo) */
-  #opening .op__floor { position: absolute; inset: 0; z-index: 3; clip-path: inset(100% 0% 0% 0%); background: linear-gradient(to bottom, var(--color-5), #dc9152); }
+  #opening .op__floor { position: absolute; inset: 0; z-index: 3; clip-path: inset(100% 0% 0% 0%); background: var(--hero-tone, var(--color-5)); }
 
   /* the copy blocks sit in the middle of the first screen, as in the original layout */
   #opening .op__first { position: relative; z-index: 1; height: 100svh; display: grid; place-items: center; padding: 72px var(--space-1) 0; }
@@ -233,13 +233,9 @@ html { transition: --hero-tone 1s cubic-bezier(.4, 0, .2, 1); }
 
   #opening .op__hold { height: 0; }
   #opening .op__second { position: relative; z-index: 1; min-height: 100svh; padding: max(120px, 16svh) var(--space-1) max(64px, 10svh); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; align-content: center; }
-  #opening .op__manifesto { grid-column: 1 / span 7; display: grid; gap: 26px; background: var(--hero-tone, var(--color-2)); transition: color 1s cubic-bezier(.4, 0, .2, 1); }
-  #opening .op__manifesto .m-text-3 { max-width: 14ch; color: var(--color-11); transition: color 1s cubic-bezier(.4, 0, .2, 1); }
-  #opening .op__manifesto .m-text { max-width: 54ch; color: var(--color-9); transition: color 1s cubic-bezier(.4, 0, .2, 1); }
-  /* the manifesto panel follows the header: same --hero-tone per slide, text flips with the slide's ink (owner's request, 2026-12-01) */
-  html[data-hero-ink="dark"] #opening .op__manifesto { color: var(--color-2); }
-  html[data-hero-ink="dark"] #opening .op__manifesto .m-text-3 { color: var(--color-2); }
-  html[data-hero-ink="dark"] #opening .op__manifesto .m-text { color: var(--color-2); }
+  #opening .op__manifesto { grid-column: 1 / span 7; display: grid; gap: 26px; }
+  #opening .op__manifesto .m-text-3 { max-width: 14ch; color: var(--color-11); }
+  #opening .op__manifesto .m-text { max-width: 54ch; color: var(--color-9); }
   #opening .op__facts { grid-column: 9 / span 4; align-self: end; display: grid; gap: 0; padding: 0; }
   #opening .op__fact { padding: 22px 26px; border-top: 2px solid var(--color-2); }
   #opening .op__fact:first-child { border-top: 0; }
@@ -1706,7 +1702,7 @@ motionKit.scene('floors', () => {
   const first = document.querySelector('#opening .op__first');
   const phone = matchMedia('(max-width: 900px) and (orientation: portrait)');
   const STEP = 4000;
-  let index = 0, timer = 0, turn = 0, inView = true, overHero = true, paused = false, started = false;
+  let index = 0, timer = 0, turn = 0, inView = true, secondInView = false, overHero = true, paused = false, started = false;
 
   const ready = slide => {
     if (!slide.ready) {
@@ -1743,7 +1739,6 @@ motionKit.scene('floors', () => {
     const tone = (phone.matches && slide.dataset.toneM) || slide.dataset.tone || '';
     document.documentElement.style.setProperty('--hero-tone', tone);
     nav.setAttribute('data-ink', (phone.matches && slide.dataset.inkM) || slide.dataset.ink || 'dark');
-    document.documentElement.dataset.heroInk = (phone.matches && slide.dataset.inkM) || slide.dataset.ink || 'dark';
     nav.toggleAttribute('data-over-hero', overHero);
     // the CTA block follows the photo: two pale stops per slide (measured), or softened from the tone
     const rootStyle = document.documentElement.style;
@@ -1765,7 +1760,7 @@ motionKit.scene('floors', () => {
     paintHeader();
     if (!paused) ready(slides[(i + 1) % slides.length]); // the next photo loads while this one shows
   };
-  const playing = () => started && !paused && inView && !document.hidden && slides.length > 1;
+  const playing = () => started && !paused && (inView || secondInView) && !document.hidden && slides.length > 1;
   const nextIndex = from => {
     for (let step = 1; step < slides.length; step++) {
       const k = (from + step) % slides.length;
@@ -1796,6 +1791,13 @@ motionKit.scene('floors', () => {
       paintHeader();
       schedule();
     }, { threshold: [0, .4, .6, 1] }).observe(first);
+  }
+  const second = document.querySelector('#opening .op__second');
+  if (second && 'IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      secondInView = entries[entries.length - 1].isIntersecting;
+      schedule();
+    }).observe(second);
   }
   show(0);
   const start = () => { started = true; schedule(); };
