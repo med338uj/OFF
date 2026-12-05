@@ -31,8 +31,6 @@ if (existsSync(page)) {
   const patches = [
     // Mohamed Bakkouri's photo is the largest of the team row
     ['#studio .st__person:nth-child(2) { --h: 58; }', '#studio .st__person:nth-child(2) { --h: 74; }'],
-    // nav logo intrinsic size now matches logo.svg (390x205)
-    ['alt="OFFmaps" width="390" height="201"', 'alt="OFFmaps" width="390" height="205"'],
   ];
   for (const [from, to] of patches) {
     if (html.includes(from)) html = html.replace(from, to);
