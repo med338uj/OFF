@@ -1,5 +1,6 @@
 // Checks the account API end to end on a throw-away in-memory Postgres:  node tools/test-api.mjs
-// Sign-up, sign-in, wrong password, throttling, sessions, sign-out, Google token verification, trip data.
+// Sign-up, sign-in, wrong password, throttling, sessions, sign-out, Google token verification, trip data,
+// ticket requests and the request code that links a journey to a member.
 // No network: Google's keys are replaced by a key pair generated here.
 
 import assert from 'node:assert/strict';
@@ -14,7 +15,7 @@ globalThis.__OFFMAPS_DEV_GOOGLE_KEYS__ = [{ ...publicKey.export({ format: 'jwk' 
 
 const load = async name => (await import(`../api/${name}.js`)).default;
 const handlers = {};
-for (const name of ['auth/config', 'auth/signup', 'auth/login', 'auth/google', 'auth/me', 'auth/logout', 'trip']) handlers[name] = await load(name);
+for (const name of ['auth/config', 'auth/signup', 'auth/login', 'auth/google', 'auth/me', 'auth/logout', 'trip', 'booking', 'ticket']) handlers[name] = await load(name);
 
 let jar = '';
 const call = async (name, method, body, { origin = 'http://localhost:4173', cookie = jar } = {}) => {
@@ -128,5 +129,36 @@ await step('trip: none by default, then the journey under way', async () => {
   assert.equal(r.json.trip.stops.length, 3); assert.equal(r.json.trip.stops[2].name, 'Ifrane'); assert.equal(r.json.trip.stops[0].lat, 33.57);
   await call('auth/logout', 'POST', {});
   assert.equal((await call('trip', 'GET')).status, 401);
+});
+await step('booking: issues a request code without an account and keeps the request', async () => {
+  assert.equal((await call('booking', 'POST', { univers: 'Atlas', email: 'pas-un-email' }, { cookie: '' })).json.error, 'bad_email');
+  const r = await call('booking', 'POST', { univers: 'Atlas', adultes: 2, enfants: 1, nom: 'Salma B.', telephone: '+212 600', email: 'Salma@Example.com', ville: 'Fès', dates: '' }, { cookie: '' });
+  assert.equal(r.status, 201); assert.match(r.json.code, /^M[A-HJKMNP-Z2-9]{4}$/);
+  const { rows } = await db.query('SELECT univers, adultes, enfants, email, user_id FROM bookings WHERE code = $1', [r.json.code]);
+  assert.deepEqual({ ...rows[0] }, { univers: 'Atlas', adultes: 2, enfants: 1, email: 'salma@example.com', user_id: null });
+  assert.equal((await call('booking', 'POST', { univers: 'Atlas', email: 'a@example.com' }, { origin: 'https://evil.example', cookie: '' })).status, 403);
+  globalThis.__code = r.json.code;
+});
+await step('ticket: the code links the request and the journey prepared under it to the member', async () => {
+  const code = globalThis.__code;
+  assert.equal((await call('ticket', 'POST', { code }, { cookie: '' })).status, 401);
+  await call('auth/signup', 'POST', { nom: 'B.', prenom: 'Salma', email: 'salma@example.com', password: 'motdepasse3' });
+  assert.equal((await call('ticket', 'POST', { code: 'XYZ' })).json.error, 'bad_code');
+  assert.equal((await call('ticket', 'POST', { code: 'MZZZZ' })).status, 404);
+  // the crew prepares the journey under the code, before the traveller links it
+  const hour = 3_600_000, t0 = Date.now() - hour;
+  const stops = [{ name: 'Fès', at: new Date(t0).toISOString() }, { name: 'Ifrane', at: new Date(t0 + 2 * hour).toISOString() }, { name: 'Azrou', at: new Date(t0 + 3 * hour).toISOString() }];
+  await db.query(`INSERT INTO trips (code, label, depart_at, arrive_at, stops) VALUES ($1, 'Ticket Atlas', $2, $3, $4::jsonb)`, [code, stops[0].at, stops[2].at, JSON.stringify(stops)]);
+  const r = await call('ticket', 'POST', { code: ' ' + code.toLowerCase() + ' ' });
+  assert.equal(r.status, 200); assert.deepEqual(r.json.ticket, { code, univers: 'Atlas' }); assert.equal(r.json.trip.stops[1].name, 'Ifrane');
+  const t = await call('trip', 'GET');
+  assert.deepEqual(t.json.ticket, { code, univers: 'Atlas' }); assert.equal(t.json.trip.stops[2].name, 'Azrou');
+});
+await step('ticket: a code linked by one member stays theirs', async () => {
+  const code = globalThis.__code;
+  await call('auth/logout', 'POST', {});
+  await call('auth/signup', 'POST', { nom: 'Autre', prenom: 'Membre', email: 'autre@example.com', password: 'motdepasse2' });
+  assert.equal((await call('ticket', 'POST', { code })).status, 404);
+  assert.equal((await call('trip', 'GET')).json.ticket, null);
 });
 console.log('all account API checks passed');

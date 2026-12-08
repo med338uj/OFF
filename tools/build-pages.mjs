@@ -119,6 +119,13 @@ const pageStyles = `<style data-8b-part="section:universe">
   #booking .bk__confirm[hidden] { display: none; }
   #booking .bk__confirm-id { font-family: var(--font-1); font-weight: 700; font-stretch: 75%; font-size: clamp(30px, 4vw, 46px); line-height: 1; letter-spacing: .02em; }
   #booking .bk__home { padding-top: 20px; }
+  /* the request code: copied with one click, then pasted next to the trip thread in ONmaps */
+  #booking .bk__code { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  #booking .bk__copy { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 2px solid var(--color-2); background: var(--color-9); color: var(--color-2); font: inherit; font-weight: 700; cursor: pointer; transition: background-color .25s, color .25s; }
+  #booking .bk__copy:hover, #booking .bk__copy.is-done { background: var(--color-2); color: var(--color-9); }
+  #booking .bk__copy:focus-visible { outline: 2px solid var(--color-2); outline-offset: 3px; }
+  #booking .bk__copy svg { width: 18px; height: 18px; flex: none; }
+  #booking .bk__hint a { white-space: nowrap; }
 
   /* 404 */
   #lost { min-height: 100svh; display: grid; align-content: center; background: linear-gradient(to bottom, var(--color-11), var(--color-1) 62%); padding: calc(72px + var(--space-2)) var(--space-1) var(--space-2); overflow-x: clip; }
@@ -207,16 +214,74 @@ const bookingScript = `<script data-8b-part="section-script:booking">
       }).catch(function (error) { console.warn('Envoi de la demande impossible', error); });
     } catch (error) { console.warn('Envoi de la demande impossible', error); }
   };
+  var CODE = /^M[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$/;
+  // With online accounts switched on, the code is issued and stored by /api/booking, so ONmaps can find it
+  // later from any device; otherwise (or if the API is slow) the page makes the code itself.
+  var issueCode = function (payload) {
+    if (!window.fetch) return Promise.resolve(null);
+    var json = function (response) { return response.ok ? response.json() : null; };
+    var ask = fetch('/api/auth/config', { headers: { 'Accept': 'application/json' } }).then(json).then(function (config) {
+      if (!config || !config.accounts) return null;
+      return fetch('/api/booking', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) })
+        .then(json).then(function (data) { return data && CODE.test(data.code) ? data.code : null; });
+    }).catch(function () { return null; });
+    var late = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 6000); });
+    return Promise.race([ask, late]);
+  };
+  // every request made on this device is remembered, so ONmaps recognises its code in device-local mode
+  var remember = function (record) {
+    try {
+      var list = JSON.parse(localStorage.getItem('offmaps.bookings') || '[]');
+      if (!Array.isArray(list)) list = [];
+      list = list.filter(function (item) { return item && item.code !== record.code; });
+      list.unshift(record);
+      localStorage.setItem('offmaps.bookings', JSON.stringify(list.slice(0, 20)));
+    } catch (error) { /* private mode: the code still works by hand */ }
+  };
+  var copyButton = document.getElementById('bk-copy');
+  var copyLabel = copyButton.querySelector('span');
+  var copyText = copyLabel.textContent, copyTimer = null;
+  var copyByHand = function (text) {
+    var area = document.createElement('textarea');
+    area.value = text; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0';
+    document.body.appendChild(area); area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+    area.remove();
+    return ok;
+  };
+  var copied = function (ok) {
+    copyLabel.textContent = copyButton.getAttribute(ok ? 'data-copied' : 'data-failed');
+    copyButton.classList.toggle('is-done', ok);
+    if (!ok) { var range = document.createRange(); range.selectNodeContents(confirmId); var pick = getSelection(); pick.removeAllRanges(); pick.addRange(range); }
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () { copyLabel.textContent = copyText; copyButton.classList.remove('is-done'); }, 2600);
+  };
+  copyButton.addEventListener('click', function () {
+    var code = confirmId.textContent.trim();
+    if (!CODE.test(code)) return;
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(function () { copied(true); }, function () { copied(copyByHand(code)); });
+    else copied(copyByHand(code));
+  });
+  var submit = document.getElementById('bk-submit');
   var openReservation = function () {
     if (!card.checkValidity()) { card.reportValidity(); return; }
-    var id = makeId();
     var dates = datesInput ? datesInput.value.trim() : '';
+    var mail = field('bk-email');
+    var payload = { univers: univers, adultes: state.adultes, enfants: state.enfants, nom: field('bk-nom'), telephone: field('bk-tel'), email: mail, ville: field('bk-ville'), dates: dates };
+    submit.disabled = true;
+    issueCode(payload).then(function (issued) {
+      submit.disabled = false;
+      confirmed(issued || makeId(), dates, mail);
+    });
+  };
+  var confirmed = function (id, dates, mail) {
     // the request is confirmed on the page itself: no redirect, no mail application
     confirmId.textContent = id;
     confirmBox.hidden = false;
     confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    remember({ code: id, univers: univers, adultes: state.adultes, enfants: state.enfants, dates: dates, at: new Date().toISOString() });
     // the same request is emailed to the agency: demande ID, travellers and contact details
-    var mail = field('bk-email');
     sendRequest({
       _subject: 'Demande ' + id + ' — Ticket ' + univers + ' — ' + state.adultes + ' adultes, ' + plural(state.enfants, 'enfant'),
       _template: 'table',
@@ -363,8 +428,12 @@ ${u.places.map((place, index) => `      <li class="pl__item${placePhoto(place, r
       <div class="bk__actions"><button class="m-btn" id="bk-submit" type="submit"><span class="m-btn__label">${esc(booking.submit)}</span></button></div>
       <div class="bk__confirm" id="bk-confirm" hidden>
         <p class="m-text-5">${esc(booking.confirm)}</p>
-        <p class="bk__confirm-id">${esc(booking.confirmId)}${NB}<span id="bk-confirm-id">—</span></p>
+        <div class="bk__code">
+          <p class="bk__confirm-id">${esc(booking.confirmId)}${NB}<span id="bk-confirm-id">—</span></p>
+          <button class="bk__copy" id="bk-copy" type="button" data-copied="${esc(booking.copied)}" data-failed="${esc(booking.copyFailed)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span aria-live="polite">${esc(booking.copy)}</span></button>
+        </div>
         <p class="m-text-6">${esc(booking.confirmNext)}</p>
+        <p class="m-text-6 bk__hint">${esc(booking.codeHint)} <a class="m-link" href="${root}onmaps/">${esc(booking.codeLink)}</a></p>
       </div>
       <p class="bk__home"><a class="m-link" href="${root}">${esc(cta.home)}</a></p>
     </form>
@@ -401,7 +470,21 @@ const onmapsStyles = `<style data-8b-part="section:onmaps">
   #onmaps .tr[hidden] { display: none; }
   #onmaps .tr__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
   #onmaps .tr__kind { color: var(--color-5); }
-  #onmaps .tr__now { max-width: 34ch; text-wrap: balance; }
+  #onmaps .tr__now { max-width: 34ch; text-wrap: balance; margin: 0; }
+  /* the request code, pasted next to the thread, ties the tracker to the traveller's ticket */
+  #onmaps .tr__top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: 20px 5vw; align-items: start; }
+  #onmaps .tr__code { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; border: 2px dashed rgba(255, 255, 255, .36); }
+  #onmaps .tr__code-label { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-5); }
+  #onmaps .tr__code-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  #onmaps .tr__code-input { flex: 1 1 8ch; min-width: 0; min-height: 46px; padding: 8px 12px; border: 2px solid var(--color-9); background: transparent; color: var(--color-9); font: inherit; font-family: var(--font-1); font-size: 22px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  #onmaps .tr__code-input::placeholder { color: rgba(255, 255, 255, .5); letter-spacing: .04em; text-transform: none; }
+  #onmaps .tr__code-input:focus-visible { outline: 2px solid var(--color-5); outline-offset: 2px; }
+  #onmaps .tr__code-go { flex: 1 1 auto; min-height: 46px; padding: 8px 14px; border: 2px solid var(--color-9); background: var(--color-9); color: var(--color-2); font: inherit; font-weight: 700; cursor: pointer; transition: background-color .25s, border-color .25s; }
+  #onmaps .tr__code-go:hover { background: var(--color-5); border-color: var(--color-5); }
+  #onmaps .tr__code-go:disabled { opacity: .6; cursor: progress; }
+  #onmaps .tr__code-go:focus-visible { outline: 2px solid var(--color-5); outline-offset: 2px; }
+  #onmaps .tr__code-status { margin: 0; min-height: 1.3em; font-size: 14px; color: rgba(255, 255, 255, .82); }
+  #onmaps .tr__code-status[data-tone="error"] { color: #ffc2b3; }
   #onmaps .tr__line { position: relative; --n: 2; --progress: 0; padding-top: 36px; }
   #onmaps .tr__rail, #onmaps .tr__fill { position: absolute; top: 46px; left: calc(50% / var(--n)); height: 4px; }
   #onmaps .tr__rail { right: calc(50% / var(--n)); background: rgba(255, 255, 255, .24); }
@@ -434,6 +517,7 @@ const onmapsStyles = `<style data-8b-part="section:onmaps">
   @keyframes tr-pulse { from { opacity: .9; scale: .5; } to { opacity: 0; scale: 1.25; } }
   @media (max-width: 900px) {
     #onmaps .om__grid { grid-template-columns: minmax(0, 1fr); }
+    #onmaps .tr__top { grid-template-columns: minmax(0, 1fr); }
     #onmaps .om__facts div { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 760px) {
@@ -464,6 +548,11 @@ const tripScript = `<script data-8b-part="section-script:trip">
   var part = function (name) { return box.querySelector('[data-trip-' + name + ']'); };
   var line = part('line'), list = part('stops');
   var trip = null, isDemo = false, position = null, watchId = null, timer = null;
+  var online = false, ticket = null; // ticket: { code, univers } once a request code is linked
+  var CODE = /^M[A-HJKMNP-Z2-9]{4}$/;
+  var readJSON = function (key, fallback) { try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (error) { return fallback; } };
+  var writeJSON = function (key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) { /* private mode: linked for this visit only */ } };
+  var cleanTicket = function (value) { return value && CODE.test(String(value.code || '')) ? { code: String(value.code), univers: String(value.univers || '').slice(0, 40) } : null; };
 
   var clock = function (time) { return new Date(time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
   var day = function (time) {
@@ -556,7 +645,8 @@ const tripScript = `<script data-8b-part="section-script:trip">
   var show = function (data, demo) {
     trip = data; isDemo = demo;
     var stops = trip.stops, last = stops.length - 1;
-    part('kind').textContent = demo ? TEXT.kindDemo : (trip.label || TEXT.kindReal);
+    var ticketName = ticket ? TEXT.kindTicket + (ticket.univers ? ' ' + ticket.univers : '') + ' · ' + ticket.code : '';
+    part('kind').textContent = demo ? (ticketName || TEXT.kindDemo) : ((trip.label || TEXT.kindReal) + (ticket && (trip.label || '').indexOf(ticket.code) < 0 ? ' · ' + ticket.code : ''));
     line.style.setProperty('--n', stops.length);
     list.textContent = '';
     stops.forEach(function (stop, k) {
@@ -571,6 +661,7 @@ const tripScript = `<script data-8b-part="section-script:trip">
     part('end').textContent = nameOf(last) + ' · ' + day(stops[last].at) + clock(stops[last].at);
     var note = part('note');
     note.hidden = !demo;
+    note.textContent = ticket ? TEXT.codeWaiting : TEXT.demoNote;
     part('geo').hidden = !('geolocation' in navigator) || !stops.every(function (stop) { return typeof stop.lat === 'number' && typeof stop.lng === 'number'; });
     box.hidden = false;
     render();
@@ -598,14 +689,50 @@ const tripScript = `<script data-8b-part="section-script:trip">
   });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
 
+  // ---- the request code: pasted here, it ties the thread to the traveller's ticket ----
+  var codeForm = part('code'), codeInput = codeForm.querySelector('input'), codeGo = codeForm.querySelector('button'), codeStatus = part('code-status');
+  var say = function (text, tone) { codeStatus.textContent = text || ''; if (tone) codeStatus.setAttribute('data-tone', tone); else codeStatus.removeAttribute('data-tone'); };
+  var setTicket = function (value) { ticket = cleanTicket(value); if (ticket) codeInput.value = ticket.code; };
+  codeInput.addEventListener('input', function () { say(''); });
+  codeForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var code = codeInput.value.trim().toUpperCase().replace(/[ .-]/g, '');
+    codeInput.value = code;
+    if (!CODE.test(code)) { say(TEXT.codeBad, 'error'); codeInput.focus(); return; }
+    if (!online) {
+      // device-local mode: requests made on this device are known; another code is linked as typed
+      var known = (readJSON('offmaps.bookings', []) || []).filter(function (item) { return item && item.code === code; })[0];
+      setTicket({ code: code, univers: known ? known.univers : '' });
+      writeJSON('offmaps.ticket', ticket);
+      show(demoTrip(), true);
+      say(TEXT.codeLinked);
+      return;
+    }
+    codeGo.disabled = true;
+    say('…');
+    fetch('/api/ticket', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ code: code }) })
+      .then(function (response) { return response.json().catch(function () { return {}; }).then(function (data) { return { status: response.status, data: data }; }); })
+      .then(function (answer) {
+        codeGo.disabled = false;
+        if (answer.status === 404) { say(TEXT.codeUnknown, 'error'); return; }
+        if (answer.status !== 200) { say(answer.status === 429 && answer.data.message ? answer.data.message : TEXT.codeError, 'error'); return; }
+        setTicket(answer.data.ticket || { code: code });
+        var real = answer.data.trip ? normalise(answer.data.trip) : null;
+        show(real || demoTrip(), !real);
+        say(TEXT.codeLinked);
+      })
+      .catch(function () { codeGo.disabled = false; say(TEXT.codeError, 'error'); });
+  });
+
   var started = false;
   var start = function (detail) {
     if (started || !detail || !detail.session) return;
     started = true;
-    if (!detail.online) { show(demoTrip(), true); return; }
+    online = !!detail.online;
+    if (!online) { setTicket(readJSON('offmaps.ticket', null)); show(demoTrip(), true); return; }
     fetch('/api/trip', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
       .then(function (response) { return response.ok ? response.json() : { trip: null }; })
-      .then(function (data) { var real = data.trip ? normalise(data.trip) : null; if (real) { show(real, false); } else { show(demoTrip(), true); } })
+      .then(function (data) { setTicket(data.ticket); var real = data.trip ? normalise(data.trip) : null; if (real) { show(real, false); } else { show(demoTrip(), true); } })
       .catch(function () { show(demoTrip(), true); });
   };
   document.addEventListener('offmaps:session', function (event) { start(event.detail); });
@@ -629,7 +756,17 @@ const onmapsPage = root => shell({
     <!-- trip tracker: shown once signed in (section-script:trip fills it and keeps it moving) -->
     <section class="tr" data-trip hidden aria-labelledby="tr-title">
       <div class="tr__head"><h2 class="m-text-6" id="tr-title">${esc(onmaps.trip.title)}</h2><p class="m-text-4 tr__kind" data-trip-kind></p></div>
-      <p class="m-text-3 tr__now" data-trip-now aria-live="polite"></p>
+      <div class="tr__top">
+        <p class="m-text-3 tr__now" data-trip-now aria-live="polite"></p>
+        <form class="tr__code" data-trip-code novalidate>
+          <label class="tr__code-label" for="tr-code">${esc(onmaps.trip.codeLabel)}</label>
+          <div class="tr__code-row">
+            <input class="tr__code-input" id="tr-code" name="code" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(onmaps.trip.codePlaceholder)}">
+            <button class="tr__code-go" type="submit">${esc(onmaps.trip.codeButton)}</button>
+          </div>
+          <p class="tr__code-status" data-trip-code-status role="status"></p>
+        </form>
+      </div>
       <div class="tr__line" data-trip-line role="img" aria-label="">
         <div class="tr__rail"></div><div class="tr__fill"></div>
         <div class="tr__here"><span class="tr__here-label">${esc(onmaps.trip.here)}</span></div>

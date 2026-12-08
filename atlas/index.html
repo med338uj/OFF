@@ -189,10 +189,6 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   #navigation .nav__menu-links a { font-family: var(--font-1); font-size: 44px; font-weight: 600; font-stretch: 75%; line-height: 1.15; text-decoration: none; display: block; padding: 4px 0; }
   #navigation .nav__close { position: absolute; top: 12px; right: var(--space-1); border-color: var(--color-9); color: var(--color-9); }
   #navigation .nav__menu-stripe { height: 14px; background: linear-gradient(to bottom, var(--color-5) 0 40%, var(--color-4) 40% 70%, var(--color-6) 70% 100%); }
-  @media (prefers-reduced-motion: no-preference) {
-    #navigation { transition: transform .45s cubic-bezier(.6, 0, .2, 1); }
-  }
-  #navigation[data-hidden] { transform: translateY(-100%); }
   @media (max-width: 900px) {
     #navigation { height: 64px; }
     #navigation .nav__links, #navigation .nav__cta { display: none; }
@@ -361,6 +357,13 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   #booking .bk__confirm[hidden] { display: none; }
   #booking .bk__confirm-id { font-family: var(--font-1); font-weight: 700; font-stretch: 75%; font-size: clamp(30px, 4vw, 46px); line-height: 1; letter-spacing: .02em; }
   #booking .bk__home { padding-top: 20px; }
+  /* the request code: copied with one click, then pasted next to the trip thread in ONmaps */
+  #booking .bk__code { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  #booking .bk__copy { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 2px solid var(--color-2); background: var(--color-9); color: var(--color-2); font: inherit; font-weight: 700; cursor: pointer; transition: background-color .25s, color .25s; }
+  #booking .bk__copy:hover, #booking .bk__copy.is-done { background: var(--color-2); color: var(--color-9); }
+  #booking .bk__copy:focus-visible { outline: 2px solid var(--color-2); outline-offset: 3px; }
+  #booking .bk__copy svg { width: 18px; height: 18px; flex: none; }
+  #booking .bk__hint a { white-space: nowrap; }
 
   /* 404 */
   #lost { min-height: 100svh; display: grid; align-content: center; background: linear-gradient(to bottom, var(--color-11), var(--color-1) 62%); padding: calc(72px + var(--space-2)) var(--space-1) var(--space-2); overflow-x: clip; }
@@ -522,8 +525,12 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <div class="bk__actions"><button class="m-btn" id="bk-submit" type="submit"><span class="m-btn__label">Réserver ce ticket</span></button></div>
       <div class="bk__confirm" id="bk-confirm" hidden>
         <p class="m-text-5">Nous avons bien reçu votre demande.</p>
-        <p class="bk__confirm-id">Demande ID : <span id="bk-confirm-id">—</span></p>
+        <div class="bk__code">
+          <p class="bk__confirm-id">Demande ID : <span id="bk-confirm-id">—</span></p>
+          <button class="bk__copy" id="bk-copy" type="button" data-copied="Code copié" data-failed="Copie impossible : sélectionnez le code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="1"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span aria-live="polite">Copier le code</span></button>
+        </div>
         <p class="m-text-6">Notre équipe vous contactera d’ici 24 heures pour la confirmation et plus de détails.</p>
+        <p class="m-text-6 bk__hint">Gardez ce code : collez-le dans ONmaps, à côté du fil de votre voyage, pour suivre votre départ. <a class="m-link" href="../onmaps/">Ouvrir ONmaps</a></p>
       </div>
       <p class="bk__home"><a class="m-link" href="../">Retour à l’accueil</a></p>
     </form>
@@ -578,17 +585,6 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   close.addEventListener('click', () => setOpen(false));
   menu.addEventListener('click', event => { if (event.target.closest('a')) { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); document.documentElement.style.overflow = ''; window.motionKit?.wheel?.start(); } });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) setOpen(false); });
-  let last = window.scrollY, ticking = false;
-  const update = () => {
-    ticking = false;
-    const y = window.scrollY, delta = y - last;
-    if (Math.abs(delta) < 4) return;
-    if (delta > 0 && y > 140 && !header.contains(document.activeElement)) header.setAttribute('data-hidden', '');
-    else if (delta < 0) header.removeAttribute('data-hidden');
-    last = y;
-  };
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  header.addEventListener('focusin', () => header.removeAttribute('data-hidden'));
 })();
 </script>
 <script data-8b-part="section-script:auth">
@@ -1081,16 +1077,74 @@ kit.measure(run);
       }).catch(function (error) { console.warn('Envoi de la demande impossible', error); });
     } catch (error) { console.warn('Envoi de la demande impossible', error); }
   };
+  var CODE = /^M[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$/;
+  // With online accounts switched on, the code is issued and stored by /api/booking, so ONmaps can find it
+  // later from any device; otherwise (or if the API is slow) the page makes the code itself.
+  var issueCode = function (payload) {
+    if (!window.fetch) return Promise.resolve(null);
+    var json = function (response) { return response.ok ? response.json() : null; };
+    var ask = fetch('/api/auth/config', { headers: { 'Accept': 'application/json' } }).then(json).then(function (config) {
+      if (!config || !config.accounts) return null;
+      return fetch('/api/booking', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) })
+        .then(json).then(function (data) { return data && CODE.test(data.code) ? data.code : null; });
+    }).catch(function () { return null; });
+    var late = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 6000); });
+    return Promise.race([ask, late]);
+  };
+  // every request made on this device is remembered, so ONmaps recognises its code in device-local mode
+  var remember = function (record) {
+    try {
+      var list = JSON.parse(localStorage.getItem('offmaps.bookings') || '[]');
+      if (!Array.isArray(list)) list = [];
+      list = list.filter(function (item) { return item && item.code !== record.code; });
+      list.unshift(record);
+      localStorage.setItem('offmaps.bookings', JSON.stringify(list.slice(0, 20)));
+    } catch (error) { /* private mode: the code still works by hand */ }
+  };
+  var copyButton = document.getElementById('bk-copy');
+  var copyLabel = copyButton.querySelector('span');
+  var copyText = copyLabel.textContent, copyTimer = null;
+  var copyByHand = function (text) {
+    var area = document.createElement('textarea');
+    area.value = text; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0';
+    document.body.appendChild(area); area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+    area.remove();
+    return ok;
+  };
+  var copied = function (ok) {
+    copyLabel.textContent = copyButton.getAttribute(ok ? 'data-copied' : 'data-failed');
+    copyButton.classList.toggle('is-done', ok);
+    if (!ok) { var range = document.createRange(); range.selectNodeContents(confirmId); var pick = getSelection(); pick.removeAllRanges(); pick.addRange(range); }
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () { copyLabel.textContent = copyText; copyButton.classList.remove('is-done'); }, 2600);
+  };
+  copyButton.addEventListener('click', function () {
+    var code = confirmId.textContent.trim();
+    if (!CODE.test(code)) return;
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(function () { copied(true); }, function () { copied(copyByHand(code)); });
+    else copied(copyByHand(code));
+  });
+  var submit = document.getElementById('bk-submit');
   var openReservation = function () {
     if (!card.checkValidity()) { card.reportValidity(); return; }
-    var id = makeId();
     var dates = datesInput ? datesInput.value.trim() : '';
+    var mail = field('bk-email');
+    var payload = { univers: univers, adultes: state.adultes, enfants: state.enfants, nom: field('bk-nom'), telephone: field('bk-tel'), email: mail, ville: field('bk-ville'), dates: dates };
+    submit.disabled = true;
+    issueCode(payload).then(function (issued) {
+      submit.disabled = false;
+      confirmed(issued || makeId(), dates, mail);
+    });
+  };
+  var confirmed = function (id, dates, mail) {
     // the request is confirmed on the page itself: no redirect, no mail application
     confirmId.textContent = id;
     confirmBox.hidden = false;
     confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    remember({ code: id, univers: univers, adultes: state.adultes, enfants: state.enfants, dates: dates, at: new Date().toISOString() });
     // the same request is emailed to the agency: demande ID, travellers and contact details
-    var mail = field('bk-email');
     sendRequest({
       _subject: 'Demande ' + id + ' — Ticket ' + univers + ' — ' + state.adultes + ' adultes, ' + plural(state.enfants, 'enfant'),
       _template: 'table',

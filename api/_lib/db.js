@@ -50,6 +50,25 @@ const schema = [
      stops JSONB NOT NULL,
      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
    )`,
+  // a journey can be prepared by the crew under the request code, before the traveller links it to an account
+  `ALTER TABLE trips ADD COLUMN IF NOT EXISTS code TEXT`,
+  `ALTER TABLE trips ALTER COLUMN user_id DROP NOT NULL`,
+  `CREATE INDEX IF NOT EXISTS trips_code ON trips (code)`,
+  // ticket requests from the universe pages: the code is what the traveller pastes in ONmaps
+  `CREATE TABLE IF NOT EXISTS bookings (
+     code TEXT PRIMARY KEY,
+     univers TEXT NOT NULL DEFAULT '',
+     adultes INT NOT NULL DEFAULT 1,
+     enfants INT NOT NULL DEFAULT 0,
+     nom TEXT NOT NULL DEFAULT '',
+     telephone TEXT NOT NULL DEFAULT '',
+     email TEXT NOT NULL DEFAULT '',
+     ville TEXT NOT NULL DEFAULT '',
+     dates TEXT NOT NULL DEFAULT '',
+     user_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
+     linked_at TIMESTAMPTZ,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+   )`,
 ];
 
 const ready = () => {

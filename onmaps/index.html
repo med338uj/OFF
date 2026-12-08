@@ -188,10 +188,6 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   #navigation .nav__menu-links a { font-family: var(--font-1); font-size: 44px; font-weight: 600; font-stretch: 75%; line-height: 1.15; text-decoration: none; display: block; padding: 4px 0; }
   #navigation .nav__close { position: absolute; top: 12px; right: var(--space-1); border-color: var(--color-9); color: var(--color-9); }
   #navigation .nav__menu-stripe { height: 14px; background: linear-gradient(to bottom, var(--color-5) 0 40%, var(--color-4) 40% 70%, var(--color-6) 70% 100%); }
-  @media (prefers-reduced-motion: no-preference) {
-    #navigation { transition: transform .45s cubic-bezier(.6, 0, .2, 1); }
-  }
-  #navigation[data-hidden] { transform: translateY(-100%); }
   @media (max-width: 900px) {
     #navigation { height: 64px; }
     #navigation .nav__links, #navigation .nav__cta { display: none; }
@@ -360,6 +356,13 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   #booking .bk__confirm[hidden] { display: none; }
   #booking .bk__confirm-id { font-family: var(--font-1); font-weight: 700; font-stretch: 75%; font-size: clamp(30px, 4vw, 46px); line-height: 1; letter-spacing: .02em; }
   #booking .bk__home { padding-top: 20px; }
+  /* the request code: copied with one click, then pasted next to the trip thread in ONmaps */
+  #booking .bk__code { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  #booking .bk__copy { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 2px solid var(--color-2); background: var(--color-9); color: var(--color-2); font: inherit; font-weight: 700; cursor: pointer; transition: background-color .25s, color .25s; }
+  #booking .bk__copy:hover, #booking .bk__copy.is-done { background: var(--color-2); color: var(--color-9); }
+  #booking .bk__copy:focus-visible { outline: 2px solid var(--color-2); outline-offset: 3px; }
+  #booking .bk__copy svg { width: 18px; height: 18px; flex: none; }
+  #booking .bk__hint a { white-space: nowrap; }
 
   /* 404 */
   #lost { min-height: 100svh; display: grid; align-content: center; background: linear-gradient(to bottom, var(--color-11), var(--color-1) 62%); padding: calc(72px + var(--space-2)) var(--space-1) var(--space-2); overflow-x: clip; }
@@ -423,7 +426,21 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   #onmaps .tr[hidden] { display: none; }
   #onmaps .tr__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
   #onmaps .tr__kind { color: var(--color-5); }
-  #onmaps .tr__now { max-width: 34ch; text-wrap: balance; }
+  #onmaps .tr__now { max-width: 34ch; text-wrap: balance; margin: 0; }
+  /* the request code, pasted next to the thread, ties the tracker to the traveller's ticket */
+  #onmaps .tr__top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); gap: 20px 5vw; align-items: start; }
+  #onmaps .tr__code { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; border: 2px dashed rgba(255, 255, 255, .36); }
+  #onmaps .tr__code-label { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-5); }
+  #onmaps .tr__code-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  #onmaps .tr__code-input { flex: 1 1 8ch; min-width: 0; min-height: 46px; padding: 8px 12px; border: 2px solid var(--color-9); background: transparent; color: var(--color-9); font: inherit; font-family: var(--font-1); font-size: 22px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  #onmaps .tr__code-input::placeholder { color: rgba(255, 255, 255, .5); letter-spacing: .04em; text-transform: none; }
+  #onmaps .tr__code-input:focus-visible { outline: 2px solid var(--color-5); outline-offset: 2px; }
+  #onmaps .tr__code-go { flex: 1 1 auto; min-height: 46px; padding: 8px 14px; border: 2px solid var(--color-9); background: var(--color-9); color: var(--color-2); font: inherit; font-weight: 700; cursor: pointer; transition: background-color .25s, border-color .25s; }
+  #onmaps .tr__code-go:hover { background: var(--color-5); border-color: var(--color-5); }
+  #onmaps .tr__code-go:disabled { opacity: .6; cursor: progress; }
+  #onmaps .tr__code-go:focus-visible { outline: 2px solid var(--color-5); outline-offset: 2px; }
+  #onmaps .tr__code-status { margin: 0; min-height: 1.3em; font-size: 14px; color: rgba(255, 255, 255, .82); }
+  #onmaps .tr__code-status[data-tone="error"] { color: #ffc2b3; }
   #onmaps .tr__line { position: relative; --n: 2; --progress: 0; padding-top: 36px; }
   #onmaps .tr__rail, #onmaps .tr__fill { position: absolute; top: 46px; left: calc(50% / var(--n)); height: 4px; }
   #onmaps .tr__rail { right: calc(50% / var(--n)); background: rgba(255, 255, 255, .24); }
@@ -456,6 +473,7 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   @keyframes tr-pulse { from { opacity: .9; scale: .5; } to { opacity: 0; scale: 1.25; } }
   @media (max-width: 900px) {
     #onmaps .om__grid { grid-template-columns: minmax(0, 1fr); }
+    #onmaps .tr__top { grid-template-columns: minmax(0, 1fr); }
     #onmaps .om__facts div { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 760px) {
@@ -547,7 +565,17 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     <!-- trip tracker: shown once signed in (section-script:trip fills it and keeps it moving) -->
     <section class="tr" data-trip hidden aria-labelledby="tr-title">
       <div class="tr__head"><h2 class="m-text-6" id="tr-title">Suivi de votre voyage</h2><p class="m-text-4 tr__kind" data-trip-kind></p></div>
-      <p class="m-text-3 tr__now" data-trip-now aria-live="polite"></p>
+      <div class="tr__top">
+        <p class="m-text-3 tr__now" data-trip-now aria-live="polite"></p>
+        <form class="tr__code" data-trip-code novalidate>
+          <label class="tr__code-label" for="tr-code">Code de réservation</label>
+          <div class="tr__code-row">
+            <input class="tr__code-input" id="tr-code" name="code" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. M7KQD">
+            <button class="tr__code-go" type="submit">Ouvrir mon voyage</button>
+          </div>
+          <p class="tr__code-status" data-trip-code-status role="status"></p>
+        </form>
+      </div>
       <div class="tr__line" data-trip-line role="img" aria-label="">
         <div class="tr__rail"></div><div class="tr__fill"></div>
         <div class="tr__here"><span class="tr__here-label">Vous êtes ici</span></div>
@@ -641,17 +669,6 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   close.addEventListener('click', () => setOpen(false));
   menu.addEventListener('click', event => { if (event.target.closest('a')) { menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); document.documentElement.style.overflow = ''; window.motionKit?.wheel?.start(); } });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) setOpen(false); });
-  let last = window.scrollY, ticking = false;
-  const update = () => {
-    ticking = false;
-    const y = window.scrollY, delta = y - last;
-    if (Math.abs(delta) < 4) return;
-    if (delta > 0 && y > 140 && !header.contains(document.activeElement)) header.setAttribute('data-hidden', '');
-    else if (delta < 0) header.removeAttribute('data-hidden');
-    last = y;
-  };
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  header.addEventListener('focusin', () => header.removeAttribute('data-hidden'));
 })();
 </script>
 <script data-8b-part="section-script:auth">
@@ -1098,12 +1115,17 @@ kit.measure(run);
 (() => {
   var box = document.querySelector('[data-trip]');
   if (!box) return;
-  var TEXT = {"title":"Suivi de votre voyage","kindDemo":"Exemple de trajet","kindReal":"Votre voyage","here":"Vous êtes ici","demoNote":"Ceci est un exemple : votre vrai trajet s’affiche ici, en direct, dès que notre crew l’a ouvert pour vous.","geoButton":"Utiliser ma position","geoStop":"Revenir à l’horaire prévu"};
+  var TEXT = {"title":"Suivi de votre voyage","kindDemo":"Exemple de trajet","kindReal":"Votre voyage","here":"Vous êtes ici","demoNote":"Ceci est un exemple : votre vrai trajet s’affiche ici, en direct, dès que notre crew l’a ouvert pour vous.","geoButton":"Utiliser ma position","geoStop":"Revenir à l’horaire prévu","codeLabel":"Code de réservation","codePlaceholder":"ex. M7KQD","codeButton":"Ouvrir mon voyage","codeBad":"Ce code ne ressemble pas à un code OFFmaps : une lettre M suivie de 4 caractères, ex. M7KQD.","codeUnknown":"Code introuvable : vérifiez-le, ou écrivez-nous si votre demande vient d’être envoyée.","codeError":"Le fil ne répond pas pour le moment : réessayez dans un instant.","codeLinked":"Ticket lié à votre espace.","codeWaiting":"Ticket lié : votre vrai trajet remplace cet exemple dès que notre crew l’a ouvert pour vous.","kindTicket":"Ticket"};
   var DEMO = {"stops":[{"name":"Fès","min":0,"lat":34.0331,"lng":-5.0003},{"name":"Imouzzer Kandar","min":40,"lat":33.7303,"lng":-5.0111},{"name":"Ifrane","min":70,"lat":33.5228,"lng":-5.1106},{"name":"Azrou","min":95,"lat":33.4342,"lng":-5.2213},{"name":"Khénifra","min":180,"lat":32.9349,"lng":-5.6686}],"elapsed":0};
   var MIN = 60000, NB = String.fromCharCode(160); // non-breaking space: « 3 h » never splits over two lines
   var part = function (name) { return box.querySelector('[data-trip-' + name + ']'); };
   var line = part('line'), list = part('stops');
   var trip = null, isDemo = false, position = null, watchId = null, timer = null;
+  var online = false, ticket = null; // ticket: { code, univers } once a request code is linked
+  var CODE = /^M[A-HJKMNP-Z2-9]{4}$/;
+  var readJSON = function (key, fallback) { try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (error) { return fallback; } };
+  var writeJSON = function (key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) { /* private mode: linked for this visit only */ } };
+  var cleanTicket = function (value) { return value && CODE.test(String(value.code || '')) ? { code: String(value.code), univers: String(value.univers || '').slice(0, 40) } : null; };
 
   var clock = function (time) { return new Date(time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
   var day = function (time) {
@@ -1196,7 +1218,8 @@ kit.measure(run);
   var show = function (data, demo) {
     trip = data; isDemo = demo;
     var stops = trip.stops, last = stops.length - 1;
-    part('kind').textContent = demo ? TEXT.kindDemo : (trip.label || TEXT.kindReal);
+    var ticketName = ticket ? TEXT.kindTicket + (ticket.univers ? ' ' + ticket.univers : '') + ' · ' + ticket.code : '';
+    part('kind').textContent = demo ? (ticketName || TEXT.kindDemo) : ((trip.label || TEXT.kindReal) + (ticket && (trip.label || '').indexOf(ticket.code) < 0 ? ' · ' + ticket.code : ''));
     line.style.setProperty('--n', stops.length);
     list.textContent = '';
     stops.forEach(function (stop, k) {
@@ -1211,6 +1234,7 @@ kit.measure(run);
     part('end').textContent = nameOf(last) + ' · ' + day(stops[last].at) + clock(stops[last].at);
     var note = part('note');
     note.hidden = !demo;
+    note.textContent = ticket ? TEXT.codeWaiting : TEXT.demoNote;
     part('geo').hidden = !('geolocation' in navigator) || !stops.every(function (stop) { return typeof stop.lat === 'number' && typeof stop.lng === 'number'; });
     box.hidden = false;
     render();
@@ -1238,14 +1262,50 @@ kit.measure(run);
   });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
 
+  // ---- the request code: pasted here, it ties the thread to the traveller's ticket ----
+  var codeForm = part('code'), codeInput = codeForm.querySelector('input'), codeGo = codeForm.querySelector('button'), codeStatus = part('code-status');
+  var say = function (text, tone) { codeStatus.textContent = text || ''; if (tone) codeStatus.setAttribute('data-tone', tone); else codeStatus.removeAttribute('data-tone'); };
+  var setTicket = function (value) { ticket = cleanTicket(value); if (ticket) codeInput.value = ticket.code; };
+  codeInput.addEventListener('input', function () { say(''); });
+  codeForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var code = codeInput.value.trim().toUpperCase().replace(/[ .-]/g, '');
+    codeInput.value = code;
+    if (!CODE.test(code)) { say(TEXT.codeBad, 'error'); codeInput.focus(); return; }
+    if (!online) {
+      // device-local mode: requests made on this device are known; another code is linked as typed
+      var known = (readJSON('offmaps.bookings', []) || []).filter(function (item) { return item && item.code === code; })[0];
+      setTicket({ code: code, univers: known ? known.univers : '' });
+      writeJSON('offmaps.ticket', ticket);
+      show(demoTrip(), true);
+      say(TEXT.codeLinked);
+      return;
+    }
+    codeGo.disabled = true;
+    say('…');
+    fetch('/api/ticket', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ code: code }) })
+      .then(function (response) { return response.json().catch(function () { return {}; }).then(function (data) { return { status: response.status, data: data }; }); })
+      .then(function (answer) {
+        codeGo.disabled = false;
+        if (answer.status === 404) { say(TEXT.codeUnknown, 'error'); return; }
+        if (answer.status !== 200) { say(answer.status === 429 && answer.data.message ? answer.data.message : TEXT.codeError, 'error'); return; }
+        setTicket(answer.data.ticket || { code: code });
+        var real = answer.data.trip ? normalise(answer.data.trip) : null;
+        show(real || demoTrip(), !real);
+        say(TEXT.codeLinked);
+      })
+      .catch(function () { codeGo.disabled = false; say(TEXT.codeError, 'error'); });
+  });
+
   var started = false;
   var start = function (detail) {
     if (started || !detail || !detail.session) return;
     started = true;
-    if (!detail.online) { show(demoTrip(), true); return; }
+    online = !!detail.online;
+    if (!online) { setTicket(readJSON('offmaps.ticket', null)); show(demoTrip(), true); return; }
     fetch('/api/trip', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
       .then(function (response) { return response.ok ? response.json() : { trip: null }; })
-      .then(function (data) { var real = data.trip ? normalise(data.trip) : null; if (real) { show(real, false); } else { show(demoTrip(), true); } })
+      .then(function (data) { setTicket(data.ticket); var real = data.trip ? normalise(data.trip) : null; if (real) { show(real, false); } else { show(demoTrip(), true); } })
       .catch(function () { show(demoTrip(), true); });
   };
   document.addEventListener('offmaps:session', function (event) { start(event.detail); });

@@ -43,7 +43,7 @@ Tant que ces deux réglages ne sont pas faits, le site fonctionne comme avant : 
 2. Onglet **Deployments** → **Redeploy**.
 3. Ouvrir `https://<le-site>/api/auth/config` : la réponse doit contenir `"accounts":true`.
 
-Les tables (`users`, `sessions`, `login_attempts`, `trips`) se créent toutes seules au premier appel.
+Les tables (`users`, `sessions`, `login_attempts`, `trips`, `bookings`) se créent toutes seules au premier appel.
 
 ### 2. « Continuer avec Google »
 
@@ -80,7 +80,14 @@ SELECT id, 'Ticket Atlas', '2026-12-12T09:00:00+01:00', '2026-12-12T12:00:00+01:
 FROM users WHERE email = 'voyageur@example.com';
 ```
 
-Le premier arrêt est le départ, le dernier la destination ; `at` est l'heure de passage prévue. `lat` / `lng` sont facultatifs (sans eux, pas de suivi par position).
+Le premier arrêt est le départ, le dernier la destination ; `at` est l'heure de passage prévue.
+
+Avec le code de la demande (« Demande ID », ex. `M7KQD`, donné sur la page univers et enregistré dans la table `bookings`), le voyage peut être préparé avant même que le voyageur ait un compte : remplacer `user_id` par `code`. Quand le voyageur colle ce code dans ONmaps, à côté du fil, la demande et le voyage sont reliés à son compte.
+
+```sql
+INSERT INTO trips (code, label, depart_at, arrive_at, stops)
+VALUES ('M7KQD', 'Ticket Atlas', '2026-12-12T09:00:00+01:00', '2026-12-12T12:00:00+01:00', '[ … mêmes arrêts que ci-dessus … ]'::jsonb);
+``` `lat` / `lng` sont facultatifs (sans eux, pas de suivi par position).
 
 ## Avant la mise en ligne
 

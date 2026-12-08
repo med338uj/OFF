@@ -32,6 +32,12 @@ export const booking = {
   confirm: "Nous avons bien reçu votre demande.",
   confirmId: "Demande ID :",
   confirmNext: "Notre équipe vous contactera d'ici 24 heures pour la confirmation et plus de détails.",
+  // Le code de la demande ouvre aussi le fil du voyage dans ONmaps.
+  copy: "Copier le code",
+  copied: "Code copié",
+  copyFailed: "Copie impossible : sélectionnez le code",
+  codeHint: "Gardez ce code : collez-le dans ONmaps, à côté du fil de votre voyage, pour suivre votre départ.",
+  codeLink: "Ouvrir ONmaps",
 };
 
 export const universes = [
@@ -128,6 +134,16 @@ export const onmaps = {
     demoNote: "Ceci est un exemple : votre vrai trajet s'affiche ici, en direct, dès que notre crew l'a ouvert pour vous.",
     geoButton: "Utiliser ma position",
     geoStop: "Revenir à l'horaire prévu",
+    // Le code de réservation (donné sur la page univers) relie le fil à votre ticket.
+    codeLabel: "Code de réservation",
+    codePlaceholder: "ex. M7KQD",
+    codeButton: "Ouvrir mon voyage",
+    codeBad: "Ce code ne ressemble pas à un code OFFmaps : une lettre M suivie de 4 caractères, ex. M7KQD.",
+    codeUnknown: "Code introuvable : vérifiez-le, ou écrivez-nous si votre demande vient d'être envoyée.",
+    codeError: "Le fil ne répond pas pour le moment : réessayez dans un instant.",
+    codeLinked: "Ticket lié à votre espace.",
+    codeWaiting: "Ticket lié : votre vrai trajet remplace cet exemple dès que notre crew l'a ouvert pour vous.",
+    kindTicket: "Ticket",
     // Trajet d'exemple (minutes depuis le départ, coordonnées pour le suivi par position).
     // Le fil part toujours de Fès (position actuelle du voyageur et point de départ), puis suit la route
     // du Moyen Atlas dans l'ordre : Imouzzer Kandar, Ifrane, Azrou, Khénifra.
