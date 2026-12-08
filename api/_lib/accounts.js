@@ -26,9 +26,18 @@ export const publicUser = row => ({
   email: row.email,
   nom: row.nom,
   prenom: row.prenom,
+  avatar: row.avatar || '',
   provider: row.password_hash ? 'email' : 'google',
   since: new Date(row.created_at).toISOString(),
 });
+
+// one emoji (with its joiners and skin-tone or variation marks), nothing else: no letters, no markup
+export const cleanAvatar = value => {
+  const text = String(value ?? '').trim();
+  if (text === '') return '';
+  if (text.length > 16 || !/^(?:\p{Extended_Pictographic}|\p{Emoji_Component}|‍|️)+$/u.test(text) || /^[0-9#*]+$/.test(text)) return null;
+  return text;
+};
 
 export const hashPassword = password => bcrypt.hash(password, BCRYPT_COST);
 export const checkPassword = (password, hash) => bcrypt.compare(password, hash);

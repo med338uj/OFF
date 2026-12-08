@@ -24,7 +24,7 @@ const between = (open, close) => {
   if (a < 0 || b < 0) throw new Error(`index.html: ${open} … ${close} not found`);
   return home.slice(a, b + close.length);
 };
-const sharedStyles = ['fonts', 'layers', 'tokens', 'base', 'system', 'layout', 'section:navigation', 'section:footer', 'section:auth', 'motion', 'offmaps-base'].map(part => grab('style', part)).join('\n');
+const sharedStyles = ['fonts', 'layers', 'tokens', 'base', 'system', 'layout', 'section:navigation', 'section:footer', 'section:auth', 'motion', 'offmaps-base', 'buttons'].map(part => grab('style', part)).join('\n');
 const gate = grab('script', 'motion-gate');
 // the home page's header carries the hero colour state (data-over-hero, data-ink): other pages start without it
 const header = between('<header id="navigation"', '</header>').replace(/ data-over-hero data-ink="[a-z]+"/, '');
@@ -119,7 +119,7 @@ const pageStyles = `<style data-8b-part="section:universe">
   #booking .bk__confirm[hidden] { display: none; }
   #booking .bk__confirm-id { font-family: var(--font-1); font-weight: 700; font-stretch: 75%; font-size: clamp(30px, 4vw, 46px); line-height: 1; letter-spacing: .02em; }
   #booking .bk__home { padding-top: 20px; }
-  /* the request code: copied with one click, then pasted next to the trip thread in ONmaps */
+  /* the request code: copied with one click, then pasted next to the trip thread in ONMAP */
   #booking .bk__code { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
   #booking .bk__copy { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 2px solid var(--color-2); background: var(--color-9); color: var(--color-2); font: inherit; font-weight: 700; cursor: pointer; transition: background-color .25s, color .25s; }
   #booking .bk__copy:hover, #booking .bk__copy.is-done { background: var(--color-2); color: var(--color-9); }
@@ -215,7 +215,7 @@ const bookingScript = `<script data-8b-part="section-script:booking">
     } catch (error) { console.warn('Envoi de la demande impossible', error); }
   };
   var CODE = /^M[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$/;
-  // With online accounts switched on, the code is issued and stored by /api/booking, so ONmaps can find it
+  // With online accounts switched on, the code is issued and stored by /api/booking, so ONMAP can find it
   // later from any device; otherwise (or if the API is slow) the page makes the code itself.
   var issueCode = function (payload) {
     if (!window.fetch) return Promise.resolve(null);
@@ -228,7 +228,7 @@ const bookingScript = `<script data-8b-part="section-script:booking">
     var late = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 6000); });
     return Promise.race([ask, late]);
   };
-  // every request made on this device is remembered, so ONmaps recognises its code in device-local mode
+  // every request made on this device is remembered, so ONMAP recognises its code in device-local mode
   var remember = function (record) {
     try {
       var list = JSON.parse(localStorage.getItem('offmaps.bookings') || '[]');
@@ -316,7 +316,7 @@ const placePhoto = (place, root) => {
 
 // ---- page shell ------------------------------------------------------------------------------
 // ---- universe themes: each universe page wears its own palette ---------------------------------
-// Only html[data-univers] pages get this block, so the home page, ONmaps and 404 keep the OFFmaps tokens.
+// Only html[data-univers] pages get this block, so the home page, ONMAP and 404 keep the OFFmaps tokens.
 // Each theme re-maps the shared tokens (header, buttons, blocks, footer follow) and adds --theme-* values
 // for the page gradient. Every text pair was checked at 4.5:1 or more against every gradient stop.
 const themeColors = { 'la-mer': '#dcebf5', sahara: '#f6e7cd', atlas: '#e0e6e2' };
@@ -363,9 +363,6 @@ const themeStyles = `<style data-8b-part="section:univers-theme">
   html[data-univers] #places .pl__photo { box-shadow: 0 0 0 3px var(--color-9), 0 0 0 5px var(--color-5); }
   html[data-univers] #booking .bk__input { border-color: var(--color-5); }
   html[data-univers] #booking .bk__input:focus { border-color: var(--color-4); }
-  html[data-univers] #booking .bk__stepper button { border-color: var(--color-4); color: var(--color-4); }
-  html[data-univers] #booking .bk__stepper button:hover:not(:disabled) { background: var(--color-4); color: var(--color-9); }
-  html[data-univers] #booking .m-btn { background: var(--color-4); border-color: var(--color-4); }
   html[data-univers] #navigation { border-bottom-color: var(--color-4); }
   @media (prefers-reduced-motion: no-preference) {
     html[data-univers] body::before { animation: theme-in 1.1s cubic-bezier(.2, .7, .2, 1) both; }
@@ -506,7 +503,7 @@ ${u.places.map((place, index) => `      <li class="pl__item${placePhoto(place, r
   extraScripts: bookingScript,
 });
 
-// ---- ONmaps: the user space page (same design; the auth script fills the session) ----------------
+// ---- ONMAP: the user space page (same design; the auth script fills the session) ----------------
 const onmapsStyles = `<style data-8b-part="section:onmaps">
 @layer sections {
   #onmaps { min-height: 100svh; background: linear-gradient(to bottom, var(--color-11), var(--color-1) 62%); padding: calc(72px + clamp(28px, 5vw, 72px)) var(--space-1) var(--space-2); overflow-x: clip; }
@@ -521,11 +518,27 @@ const onmapsStyles = `<style data-8b-part="section:onmaps">
   #onmaps .om__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 30px 5vw; align-items: start; }
   #onmaps .om__profile, #onmaps .om__locked { display: grid; gap: 18px; padding: clamp(24px, 3vw, 44px); background: var(--color-9); border-top: 6px solid var(--color-4); align-content: start; }
   #onmaps .om__profile[hidden], #onmaps .om__locked[hidden] { display: none; }
-  #onmaps .om__who { display: flex; align-items: center; gap: 16px; }
-  #onmaps .om__avatar { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: 50%; background: var(--color-2); color: var(--color-9); font-family: var(--font-1); font-weight: 700; font-stretch: 75%; font-size: 30px; }
+  /* the profile: round picture (the chosen emoji) on the left, the full name beside it */
+  #onmaps .om__who { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 26px); }
+  #onmaps .om__face { display: grid; justify-items: center; gap: 8px; flex: none; }
+  #onmaps .om__avatar { display: grid; place-items: center; width: clamp(76px, 8vw, 96px); aspect-ratio: 1; border-radius: 50%; background: var(--btn-tint, #edf3fc); border: 2px solid var(--btn-blue, #1f5fc4); color: var(--btn-blue, #1f5fc4); font-family: var(--font-1); font-weight: 700; font-stretch: 75%; font-size: clamp(34px, 3.4vw, 42px); line-height: 1; }
+  #onmaps .om__avatar.is-emoji { font-family: var(--font-2); font-size: clamp(40px, 4.4vw, 54px); }
+  #onmaps .om__face-edit { min-height: 32px; padding: 4px 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  #onmaps .om__id { display: grid; gap: 6px; min-width: 0; }
+  #onmaps .om__name { font-size: clamp(28px, 2.4vw + 12px, 42px); overflow-wrap: anywhere; }
+  #onmaps .om__mail { color: var(--color-10); overflow-wrap: anywhere; }
+  #onmaps .om__picker { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--btn-blue, #1f5fc4); border-radius: 10px; background: var(--color-3); }
+  #onmaps .om__picker[hidden] { display: none; }
+  #onmaps .om__picker-title { font-weight: 700; }
+  #onmaps .om__picker-hint { font-size: 14px; color: var(--color-10); }
+  #onmaps .om__emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 8px; }
+  #onmaps .om__emojis button { display: grid; place-items: center; min-height: 46px; padding: 0; font-size: 24px; line-height: 1; cursor: pointer; }
+  #onmaps .om__picker-status:empty { display: none; }
+  #onmaps .om__picker-status { font-size: 14px; font-weight: 600; color: var(--btn-blue-deep, #17489a); }
   #onmaps .om__facts { display: grid; margin: 0; }
   #onmaps .om__facts div { padding: 14px 0; border-top: 2px solid var(--color-12); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 4px 14px; }
   #onmaps .om__facts dt { color: var(--color-10); }
+  #onmaps .om__facts dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
   #onmaps .om__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
   #onmaps .om__note { display: grid; gap: 12px; padding: clamp(24px, 3vw, 44px); background: var(--color-5); align-content: start; }
 
@@ -600,7 +613,7 @@ const onmapsStyles = `<style data-8b-part="section:onmaps">
 }
 </style>`;
 
-// ---- trip tracker script (ONmaps only) ----------------------------------------------------------
+// ---- trip tracker script (ONMAP only) ----------------------------------------------------------
 // Fed by /api/trip for a signed-in member with a journey; otherwise it plays the example from content/universes.mjs.
 const tripScript = `<script data-8b-part="section-script:trip">
 (() => {
@@ -850,9 +863,18 @@ const onmapsPage = root => shell({
     <div class="om__grid">
       <div class="om__profile" data-auth-profile hidden>
         <div class="om__who">
-          <span class="om__avatar" data-auth-fill="avatar" aria-hidden="true">O</span>
-          <div><h2 class="m-text-6" data-auth-fill="name">—</h2><p data-auth-fill="email">—</p></div>
+          <div class="om__face">
+            <span class="om__avatar" data-auth-fill="avatar" aria-hidden="true">O</span>
+            <button class="om__face-edit" type="button" data-avatar-toggle aria-expanded="false" aria-controls="om-emojis">${esc(onmaps.avatar.change)}</button>
+          </div>
+          <div class="om__id"><h2 class="m-text-6 om__name" data-auth-fill="name">—</h2><p class="om__mail" data-auth-fill="email">—</p></div>
         </div>
+        <div class="om__picker" id="om-emojis" data-avatar-picker data-saved="${esc(onmaps.avatar.saved)}" data-error="${esc(onmaps.avatar.error)}" role="group" aria-labelledby="om-emojis-title" hidden>
+          <p class="om__picker-title" id="om-emojis-title">${esc(onmaps.avatar.title)}</p>
+          <p class="om__picker-hint">${esc(onmaps.avatar.hint)}</p>
+          <div class="om__emojis">${onmaps.avatar.emojis.map(emoji => `<button type="button" data-avatar="${emoji}" aria-pressed="false" aria-label="${emoji}">${emoji}</button>`).join('')}</div>
+        </div>
+        <p class="om__picker-status" data-avatar-status role="status"></p>
         <dl class="om__facts">
           <div><dt>${esc(onmaps.labels.name)}</dt><dd data-auth-fill="name">—</dd></div>
           <div><dt>${esc(onmaps.labels.email)}</dt><dd data-auth-fill="email">—</dd></div>

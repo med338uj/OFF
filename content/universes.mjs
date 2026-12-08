@@ -32,12 +32,12 @@ export const booking = {
   confirm: "Nous avons bien reçu votre demande.",
   confirmId: "Demande ID :",
   confirmNext: "Notre équipe vous contactera d'ici 24 heures pour la confirmation et plus de détails.",
-  // Le code de la demande ouvre aussi le fil du voyage dans ONmaps.
+  // Le code de la demande ouvre aussi le fil du voyage dans ONMAP.
   copy: "Copier le code",
   copied: "Code copié",
   copyFailed: "Copie impossible : sélectionnez le code",
-  codeHint: "Gardez ce code : collez-le dans ONmaps, à côté du fil de votre voyage, pour suivre votre départ.",
-  codeLink: "Ouvrir ONmaps",
+  codeHint: "Gardez ce code : collez-le dans ONMAP, à côté du fil de votre voyage, pour suivre votre départ.",
+  codeLink: "Ouvrir ONMAP",
 };
 
 export const universes = [
@@ -107,22 +107,31 @@ export const notFound = {
   button: "Retour au premier écran",
 };
 
-// Espace utilisateur (ONmaps) : la page générée à /onmaps par tools/build-pages.mjs.
+// Espace utilisateur (ONMAP) : la page générée à /onmaps par tools/build-pages.mjs.
 // La session remplit les champs via le script d'authentification de index.html.
 export const onmaps = {
-  metaTitle: "ONmaps — votre espace · OFFmaps",
-  title: "ONmaps",
+  metaTitle: "ONMAP — votre espace · OFFmaps",
+  title: "ONMAP",
   tagline: "Votre espace OFFmaps",
   intro:
-    "Créez votre compte ou connectez-vous : ONmaps garde votre univers, vos demandes de tickets et vos départs au même endroit, et s'ouvre dès votre premier ticket.",
+    "Créez votre compte ou connectez-vous : ONMAP garde votre univers, vos demandes de tickets et vos départs au même endroit, et s'ouvre dès votre premier ticket.",
   labels: { name: "Nom complet", email: "Email", since: "Membre depuis" },
   signOut: "Se déconnecter",
   backToUniverses: "Voir les univers",
   lockedTitle: "Cet espace s'ouvre avec un compte",
   lockedText:
-    "Connectez-vous avec Google ou avec votre email et votre mot de passe, ou créez votre compte en une minute — puis ONmaps s'ouvre.",
+    "Connectez-vous avec Google ou avec votre email et votre mot de passe, ou créez votre compte en une minute — puis ONMAP s'ouvre.",
   lockedButton: "Se connecter ou créer un compte",
-  noteTitle: "ONmaps est en construction",
+  // Photo de profil : un emoji choisi par le membre, gardé sur son compte.
+  avatar: {
+    change: "Changer l'emoji",
+    title: "Choisissez votre photo de profil",
+    hint: "Touchez un emoji : il remplace votre photo partout sur le site, et vous le retrouvez à votre prochaine connexion.",
+    saved: "Photo de profil enregistrée.",
+    error: "Enregistrement impossible : réessayez dans un instant.",
+    emojis: ["😎", "🙂", "😊", "🤠", "🥳", "🤩", "🧐", "😇", "🧕", "🧔", "👩", "👨", "🐪", "🦂", "🌵", "🏜️", "🏔️", "⛰️", "🌲", "🌊", "🏄", "🐬", "🐢", "🐚", "⚓", "🌴", "🌅", "🌙", "⭐", "🔥", "🍵", "🧭", "🗺️", "🎒", "⛺", "🥾", "📸", "🚐", "🧳", "🎫"],
+  },
+  noteTitle: "ONMAP est en construction",
   note: "Votre compte et le suivi du voyage sont en place. L'historique de vos tickets et vos voyages ouverts arrivent ici, étape par étape.",
   // Suivi du voyage : la ligne de progression affichée une fois connecté.
   trip: {

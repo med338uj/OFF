@@ -15,7 +15,7 @@ globalThis.__OFFMAPS_DEV_GOOGLE_KEYS__ = [{ ...publicKey.export({ format: 'jwk' 
 
 const load = async name => (await import(`../api/${name}.js`)).default;
 const handlers = {};
-for (const name of ['auth/config', 'auth/signup', 'auth/login', 'auth/google', 'auth/me', 'auth/logout', 'trip', 'booking', 'ticket']) handlers[name] = await load(name);
+for (const name of ['auth/config', 'auth/signup', 'auth/login', 'auth/google', 'auth/me', 'auth/logout', 'auth/profile', 'trip', 'booking', 'ticket']) handlers[name] = await load(name);
 
 let jar = '';
 const call = async (name, method, body, { origin = 'http://localhost:4173', cookie = jar } = {}) => {
@@ -160,5 +160,16 @@ await step('ticket: a code linked by one member stays theirs', async () => {
   await call('auth/signup', 'POST', { nom: 'Autre', prenom: 'Membre', email: 'autre@example.com', password: 'motdepasse2' });
   assert.equal((await call('ticket', 'POST', { code })).status, 404);
   assert.equal((await call('trip', 'GET')).json.ticket, null);
+});
+await step('profile: the chosen emoji is saved on the account and comes back at the next sign-in', async () => {
+  assert.equal((await call('auth/profile', 'POST', { avatar: '🐪' }, { cookie: '' })).status, 401);
+  assert.equal((await call('auth/profile', 'POST', { avatar: '<b>' })).json.error, 'bad_avatar');
+  assert.equal((await call('auth/profile', 'POST', { avatar: 'abc' })).status, 400);
+  const r = await call('auth/profile', 'POST', { avatar: '🏄🏽‍♀️' });
+  assert.equal(r.status, 200); assert.equal(r.json.user.avatar, '🏄🏽‍♀️');
+  await call('auth/logout', 'POST', {});
+  const back = await call('auth/login', 'POST', { email: 'autre@example.com', password: 'motdepasse2' });
+  assert.equal(back.json.user.avatar, '🏄🏽‍♀️');
+  assert.equal((await call('auth/me', 'GET')).json.user.avatar, '🏄🏽‍♀️');
 });
 console.log('all account API checks passed');

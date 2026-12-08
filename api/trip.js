@@ -1,4 +1,4 @@
-// GET /api/trip — the signed-in member's current (or next) journey, for the tracker on the ONmaps page,
+// GET /api/trip — the signed-in member's current (or next) journey, for the tracker on the ONMAP page,
 // and the ticket they linked with their request code (see api/ticket.js).
 // A journey is one row of the `trips` table: departure and arrival times, and an ordered list of stops
 //   [{ "name": "Fès", "at": "2026-12-12T08:00:00Z", "lat": 34.0331, "lng": -5.0003 }, …]

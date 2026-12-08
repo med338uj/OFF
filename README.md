@@ -1,6 +1,6 @@
 # OFFmaps — voyage mystère au Maroc
 
-Site officiel d'OFFmaps, en français : une page d'accueil animée au scroll, trois pages univers (`/atlas`, `/la-mer`, `/sahara`), l'espace membre ONmaps (`/onmaps`) et une page 404. Construit sur le template MIT « Midblock » de [8B](https://8b.com/). Les pages sont statiques, sans framework ; seuls les comptes (dossier `api/`) tournent côté serveur.
+Site officiel d'OFFmaps, en français : une page d'accueil animée au scroll, trois pages univers (`/atlas`, `/la-mer`, `/sahara`), l'espace membre ONMAP (`/onmaps`) et une page 404. Construit sur le template MIT « Midblock » de [8B](https://8b.com/). Les pages sont statiques, sans framework ; seuls les comptes (dossier `api/`) tournent côté serveur.
 
 ## Voir le site en local
 
@@ -16,8 +16,8 @@ Puis ouvrir http://localhost:4173. `npm install` n'est nécessaire qu'une fois, 
 | Quoi | Où |
 |---|---|
 | Textes, liens et photos de la page d'accueil | `index.html` (chaque section est annoncée par un commentaire) |
-| Textes des pages Atlas / La Mer / Sahara, d'ONmaps et de la 404 | `content/universes.mjs`, puis `node tools/build-pages.mjs` |
-| Design des pages univers et d'ONmaps | `tools/build-pages.mjs`, puis relancer la commande |
+| Textes des pages Atlas / La Mer / Sahara, d'ONMAP et de la 404 | `content/universes.mjs`, puis `node tools/build-pages.mjs` |
+| Design des pages univers et d'ONMAP | `tools/build-pages.mjs`, puis relancer la commande |
 | Diaporama du premier écran (Sahara en premier, une photo toutes les 3 s) | `images/offmaps/hero/<photo>-*.avif / .webp / .jpg` : paysage en 1280, 1920, 2560 et 3840 px, portrait `-m-` en 720, 1080 et 1440 px pour les téléphones. L'ordre, les textes et les cadrages sont dans `index.html` (bloc `op__slides`) |
 | Photos des villes | `images/offmaps/villes/<ville>.webp` (960×720) et `<ville>-480.webp` ; textes alternatifs et crédits dans `villes/credits.json` |
 | Autres photos | `images/offmaps/` : remplacer un fichier en gardant son nom |
@@ -43,7 +43,7 @@ Tant que ces deux réglages ne sont pas faits, le site fonctionne comme avant : 
 2. Onglet **Deployments** → **Redeploy**.
 3. Ouvrir `https://<le-site>/api/auth/config` : la réponse doit contenir `"accounts":true`.
 
-Les tables (`users`, `sessions`, `login_attempts`, `trips`, `bookings`) se créent toutes seules au premier appel.
+Les tables (`users`, `sessions`, `login_attempts`, `trips`, `bookings`) se créent toutes seules au premier appel. La colonne `users.avatar` garde l’emoji de profil choisi dans ONMAP (`POST /api/auth/profile`).
 
 ### 2. « Continuer avec Google »
 
@@ -62,9 +62,9 @@ Le bouton ouvre alors la fenêtre Google de choix du compte ; le jeton renvoyé 
 - Google : si une adresse a déjà un compte par mot de passe, la connexion Google le reprend et l'ancien mot de passe cesse de fonctionner (l'adresse n'ayant pas été vérifiée à l'inscription).
 - Pas encore fait : réinitialisation du mot de passe par email, vérification de l'adresse à l'inscription.
 
-## Suivi du voyage (ONmaps)
+## Suivi du voyage (ONMAP)
 
-ONmaps reprend le thème d'OFFmaps. Une fois connecté, il affiche une ligne de progression : point de départ, position actuelle, destination, et le temps restant (« Vous êtes à Fès — encore 3 h avant votre destination »). Le trajet d'exemple part toujours de Fès, puis Imouzzer Kandar, Ifrane, Azrou et Khénifra ; seules les deux premières villes sont affichées, les étapes suivantes montrent « ? » et leur heure d'arrivée prévue. Elle se met à jour toute seule et, si le voyageur l'accepte, se cale sur sa position GPS.
+ONMAP reprend le thème d'OFFmaps. Une fois connecté, il affiche une ligne de progression : point de départ, position actuelle, destination, et le temps restant (« Vous êtes à Fès — encore 3 h avant votre destination »). Le trajet d'exemple part toujours de Fès, puis Imouzzer Kandar, Ifrane, Azrou et Khénifra ; seules les deux premières villes sont affichées, les étapes suivantes montrent « ? » et leur heure d'arrivée prévue. Elle se met à jour toute seule et, si le voyageur l'accepte, se cale sur sa position GPS.
 
 Sans voyage enregistré pour le membre, la ligne joue un trajet d'exemple (clairement indiqué). Pour ouvrir un vrai voyage, ajouter une ligne dans la table `trips` (éditeur SQL de Neon), après la première connexion du voyageur :
 
@@ -82,7 +82,7 @@ FROM users WHERE email = 'voyageur@example.com';
 
 Le premier arrêt est le départ, le dernier la destination ; `at` est l'heure de passage prévue.
 
-Avec le code de la demande (« Demande ID », ex. `M7KQD`, donné sur la page univers et enregistré dans la table `bookings`), le voyage peut être préparé avant même que le voyageur ait un compte : remplacer `user_id` par `code`. Quand le voyageur colle ce code dans ONmaps, à côté du fil, la demande et le voyage sont reliés à son compte.
+Avec le code de la demande (« Demande ID », ex. `M7KQD`, donné sur la page univers et enregistré dans la table `bookings`), le voyage peut être préparé avant même que le voyageur ait un compte : remplacer `user_id` par `code`. Quand le voyageur colle ce code dans ONMAP, à côté du fil, la demande et le voyage sont reliés à son compte.
 
 ```sql
 INSERT INTO trips (code, label, depart_at, arrive_at, stops)

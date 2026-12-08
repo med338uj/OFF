@@ -218,8 +218,13 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
 </style>
 <style data-8b-part="section:auth">
 @layer sections {
-  /* user space (ONmaps): header button and sign-in modal, carried to every page */
-  #navigation .nav__auth { min-height: 44px; }
+  /* user space (ONMAP): header button and sign-in modal, carried to every page */
+  #navigation .nav__auth { min-height: 44px; gap: 10px; max-width: min(42vw, 280px); }
+  #navigation .nav__auth .m-btn__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  #navigation .nav__auth.is-signed { padding: 0 16px 0 5px; }
+  #navigation .nav__avatar { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--btn-tint, #edf3fc); border: 1px solid currentColor; font-family: var(--font-2); font-size: 19px; font-weight: 700; line-height: 1; }
+  #navigation .nav__avatar[hidden] { display: none; }
+  @media (max-width: 900px) { #navigation .nav__auth { max-width: 46vw; } }
   .au__wrap { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: var(--space-1); }
   .au__wrap[hidden] { display: none; }
   .au__backdrop { position: absolute; inset: 0; background: rgba(26, 36, 48, .62); }
@@ -286,6 +291,34 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   html { scroll-behavior: smooth; }
   @view-transition { navigation: auto; }
 }
+</style>
+<style data-8b-part="buttons">
+/* Every button of the site, links styled as buttons included: white, blue text, thin blue border, slightly rounded
+   corners (owner's request, 2026-12-08). Unlayered on purpose: it wins over the layered atoms and section styles,
+   on every page (build-pages carries this part), universe themes included. */
+:root { --btn-blue: #1f5fc4; --btn-blue-deep: #17489a; --btn-tint: #edf3fc; --btn-tint-2: #dce8f9; }
+.m-btn, .m-btn-2, .m-btn-3, .m-icon-btn, .au__tab, .au__google-fallback, .bk__stepper button, .bk__copy, .tr__code button, .tr__geo, .om__face-edit, .om__emojis button,
+#navigation[data-over-hero] .nav__cta, #navigation[data-over-hero] .nav__auth, #navigation[data-over-hero] .nav__toggle, #navigation .nav__close, #contact .ct__form .m-btn {
+  background: #fff; color: var(--btn-blue); border: 1px solid var(--btn-blue); border-radius: 6px; box-shadow: none;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.m-btn::before, .m-btn-2::before, .m-btn-3::before { content: none; }
+@media (hover: hover) {
+  .m-btn:hover, .m-btn-2:hover, .m-btn-3:hover, .m-icon-btn:hover, .au__tab:hover, .au__google-fallback:hover, .bk__stepper button:hover:not(:disabled), .bk__copy:hover, .tr__code button:hover, .tr__geo:hover, .om__face-edit:hover, .om__emojis button:hover,
+  #navigation[data-over-hero] .nav__cta:hover, #navigation[data-over-hero] .nav__auth:hover, #navigation[data-over-hero] .nav__toggle:hover, #navigation .nav__close:hover, #contact .ct__form .m-btn:hover {
+    background: var(--btn-tint); color: var(--btn-blue-deep); border-color: var(--btn-blue-deep);
+  }
+}
+.m-btn:active, .m-btn-2:active, .m-btn-3:active, .m-icon-btn:active, .au__tab:active, .au__google-fallback:active, .bk__stepper button:active:not(:disabled), .bk__copy:active, .tr__code button:active, .tr__geo:active, .om__face-edit:active, .om__emojis button:active { background: var(--btn-tint-2); }
+.m-btn:focus-visible, .m-btn-2:focus-visible, .m-btn-3:focus-visible, .m-icon-btn:focus-visible, .au__tab:focus-visible, .au__google-fallback:focus-visible, .bk__stepper button:focus-visible, .bk__copy:focus-visible, .tr__code button:focus-visible, .tr__geo:focus-visible, .om__face-edit:focus-visible, .om__emojis button:focus-visible {
+  outline: 2px solid var(--btn-blue); outline-offset: 2px; box-shadow: 0 0 0 4px rgb(31 95 196 / .18);
+}
+.m-btn:disabled, .m-btn-2:disabled, .m-btn-3:disabled, .bk__stepper button:disabled, .tr__code button:disabled { background: #fff; color: var(--btn-blue); opacity: .45; cursor: not-allowed; }
+.bk__copy.is-done { background: var(--btn-tint); color: var(--btn-blue-deep); }
+/* the two sign-in tabs: the open one is filled blue so the choice stays readable */
+.au__tabs { border: 0; gap: 8px; }
+.au__tab[aria-selected="true"], .au__tab[aria-selected="true"]:hover { background: var(--btn-blue); color: #fff; border-color: var(--btn-blue); }
+.om__emojis button[aria-pressed="true"] { background: var(--btn-tint-2); border-color: var(--btn-blue-deep); border-width: 2px; }
 </style>
 <style data-8b-part="section:universe">
 @layer sections {
@@ -357,7 +390,7 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   #booking .bk__confirm[hidden] { display: none; }
   #booking .bk__confirm-id { font-family: var(--font-1); font-weight: 700; font-stretch: 75%; font-size: clamp(30px, 4vw, 46px); line-height: 1; letter-spacing: .02em; }
   #booking .bk__home { padding-top: 20px; }
-  /* the request code: copied with one click, then pasted next to the trip thread in ONmaps */
+  /* the request code: copied with one click, then pasted next to the trip thread in ONMAP */
   #booking .bk__code { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
   #booking .bk__copy { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 2px solid var(--color-2); background: var(--color-9); color: var(--color-2); font: inherit; font-weight: 700; cursor: pointer; transition: background-color .25s, color .25s; }
   #booking .bk__copy:hover, #booking .bk__copy.is-done { background: var(--color-2); color: var(--color-9); }
@@ -417,7 +450,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     </ul>
   </nav>
   <a class="m-btn nav__cta" href="/#contact"><span class="m-btn__label">Réserver votre ticket</span></a>
-  <button class="m-btn nav__auth" type="button" data-auth-open aria-haspopup="dialog"><span class="m-btn__label" data-auth-label>Espace</span></button>
+  <button class="m-btn nav__auth" type="button" data-auth-open aria-haspopup="dialog"><span class="nav__avatar" data-auth-avatar aria-hidden="true" hidden></span><span class="m-btn__label" data-auth-label>Espace</span></button>
   <button class="m-icon-btn nav__toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-menu"><span class="m-icon-btn__bar"></span><span class="m-icon-btn__bar"></span></button>
   <div class="nav__menu" id="nav-menu" hidden>
     <button class="m-icon-btn nav__close" type="button" aria-label="Fermer le menu"><span class="m-icon-btn__bar"></span><span class="m-icon-btn__bar"></span></button>
@@ -430,12 +463,12 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <li><a href="/#contact">Réserver votre ticket</a></li>
     </ul>
   </div>
-  <!-- auth: user space (ONmaps) — one Google button, then email + password (sign in / create an account); the header button opens it -->
+  <!-- auth: user space (ONMAP) — one Google button, then email + password (sign in / create an account); the header button opens it -->
   <div class="au__wrap" id="auth-modal" hidden>
     <div class="au__backdrop" data-auth-close></div>
     <div class="au__panel" role="dialog" aria-modal="true" aria-labelledby="au-title">
       <button class="m-icon-btn au__close" type="button" data-auth-close aria-label="Fermer l’espace utilisateur"><span class="m-icon-btn__bar"></span><span class="m-icon-btn__bar"></span></button>
-      <div class="au__head"><p class="m-text-4">Espace utilisateur</p><h2 class="m-text-3" id="au-title">Bienvenue sur ONmaps</h2><p class="au__intro">Créez votre compte ou connectez-vous : ONmaps garde votre univers, vos demandes de tickets et vos départs au même endroit, et s’ouvre dès votre premier ticket.</p></div>
+      <div class="au__head"><p class="m-text-4">Espace utilisateur</p><h2 class="m-text-3" id="au-title">Bienvenue sur ONMAP</h2><p class="au__intro">Créez votre compte ou connectez-vous : ONMAP garde votre univers, vos demandes de tickets et vos départs au même endroit, et s’ouvre dès votre premier ticket.</p></div>
       <div class="au__google"><div data-google-slot></div><button class="au__google-fallback" type="button" data-google-fallback><svg class="au__g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuer avec Google</button><p class="au__error" role="alert" data-google-error hidden></p></div>
       <div class="au__divider" aria-hidden="true"><span>ou avec votre email</span></div>
       <div class="au__tabs" role="tablist" aria-label="Email et mot de passe">
@@ -523,7 +556,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 })();
 </script>
 <script data-8b-part="section-script:auth">
-// OFFmaps user space (ONmaps): header button, sign-in panel, accounts and session.
+// OFFmaps user space (ONMAP): header button, sign-in panel, accounts and session.
 // Online mode: accounts live in the site's database through /api/auth/* (bcrypt-hashed passwords, HttpOnly
 // session cookie, Google ID token verified on the server). It switches on by itself once the host has a
 // database (DATABASE_URL) — see README.md. Until then, or when the page is opened without a server, the
@@ -535,6 +568,8 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   var modal = document.getElementById('auth-modal');
   if (!modal) return;
   var label = document.querySelector('[data-auth-label]');
+  var headAvatar = document.querySelector('[data-auth-avatar]');
+  var headButton = label ? label.closest('.nav__auth') : null;
   var root = (location.pathname.indexOf('/atlas/') === 0 || location.pathname.indexOf('/la-mer/') === 0 || location.pathname.indexOf('/sahara/') === 0 || location.pathname.indexOf('/onmaps/') === 0) ? '../' : '/';
   var canHash = !!(window.crypto && window.crypto.subtle);
   var NETWORK = 'Connexion impossible : vérifiez votre réseau et réessayez.';
@@ -552,9 +587,17 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     if (session) { writeJSON(SESSION_KEY, session); } else { try { localStorage.removeItem(SESSION_KEY); } catch { /* nothing stored */ } }
     syncHeader();
   };
+  // the profile picture is the emoji the member picked in ONMAP, or the first letter of the name until then
+  var avatarOf = function (session) { return session.avatar || ((session.prenom || session.email || 'O').charAt(0)).toUpperCase(); };
+  var fullName = function (session) { return ((session.prenom || '') + ' ' + (session.nom || '')).trim() || session.email; };
   var syncHeader = function () {
     var session = getSession();
-    if (label) label.textContent = session ? (session.prenom || 'Mon espace') : 'Espace';
+    if (label) label.textContent = session ? fullName(session) : 'Espace';
+    if (headAvatar) { headAvatar.hidden = !session; headAvatar.textContent = session ? avatarOf(session) : ''; }
+    if (headButton) {
+      headButton.classList.toggle('is-signed', !!session);
+      if (session) { headButton.setAttribute('aria-label', 'Mon espace ONMAP, ' + fullName(session)); } else { headButton.removeAttribute('aria-label'); }
+    }
   };
 
   // ---- server ----------------------------------------------------------------------------------
@@ -565,7 +608,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       return response.json().catch(function () { return {}; }).then(function (data) { return { ok: response.ok, status: response.status, data: data }; });
     });
   };
-  // Asked once, and only when needed (a remembered session, the panel, or the ONmaps page): visitors who never open the panel cost nothing.
+  // Asked once, and only when needed (a remembered session, the panel, or the ONMAP page): visitors who never open the panel cost nothing.
   var settings = null;
   var loadSettings = function () {
     if (!settings) {
@@ -576,7 +619,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     return settings;
   };
   var toSession = function (user, online) {
-    return { email: user.email, nom: user.nom || '', prenom: user.prenom || '', provider: user.provider || 'email', since: user.since || new Date().toISOString(), online: !!online };
+    return { email: user.email, nom: user.nom || '', prenom: user.prenom || '', avatar: user.avatar || '', provider: user.provider || 'email', since: user.since || new Date().toISOString(), online: !!online };
   };
 
   // ---- panel -----------------------------------------------------------------------------------
@@ -781,7 +824,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     document.head.appendChild(script);
   };
 
-  // ---- ONmaps page: the profile once signed in, the sign-in call otherwise --------------------------
+  // ---- ONMAP page: the profile once signed in, the sign-in call otherwise --------------------------
   var page = document.getElementById('onmaps');
   var announce = function (session, isOnline) {
     window.offmapsSession = { session: session, online: !!isOnline };
@@ -797,12 +840,52 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     if (!session) return;
     page.querySelectorAll('[data-auth-fill]').forEach(function (element) {
       var key = element.getAttribute('data-auth-fill');
-      if (key === 'name') element.textContent = ((session.prenom || '') + ' ' + (session.nom || '')).trim() || session.email;
+      if (key === 'name') element.textContent = fullName(session);
       if (key === 'email') element.textContent = session.email;
       if (key === 'since') element.textContent = new Date(session.since || Date.now()).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-      if (key === 'avatar') element.textContent = ((session.prenom || session.email || 'O').charAt(0)).toUpperCase();
+      if (key === 'avatar') { element.textContent = avatarOf(session); element.classList.toggle('is-emoji', !!session.avatar); }
     });
+    page.querySelectorAll('[data-avatar]').forEach(function (button) { button.setAttribute('aria-pressed', button.getAttribute('data-avatar') === session.avatar ? 'true' : 'false'); });
   };
+
+  // ---- ONMAP: the member picks an emoji as profile picture, saved on the account (online) or on this device -----
+  var picker = page && page.querySelector('[data-avatar-picker]');
+  var pickerToggle = page && page.querySelector('[data-avatar-toggle]');
+  var pickerStatus = page && page.querySelector('[data-avatar-status]');
+  var openPicker = function (open) {
+    if (!picker || !pickerToggle) return;
+    picker.hidden = !open;
+    pickerToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { var current = picker.querySelector('[aria-pressed="true"]') || picker.querySelector('[data-avatar]'); if (current) current.focus(); }
+  };
+  var saveAvatar = function (emoji) {
+    var session = getSession();
+    if (!session || !picker) return;
+    var say = function (text) { if (pickerStatus) pickerStatus.textContent = text; };
+    var done = function (next) { setSession(next); showProfile(next); say(picker.getAttribute('data-saved')); openPicker(false); if (pickerToggle) pickerToggle.focus(); };
+    if (session.online) {
+      api('auth/profile', { avatar: emoji }).then(function (answer) {
+        if (answer.ok && answer.data.user) { done(toSession(answer.data.user, true)); return; }
+        say(answer.data.message || picker.getAttribute('data-error'));
+      }, function () { say(NETWORK); });
+      return;
+    }
+    var users = readUsers();
+    var user = users.find(function (item) { return item.email === session.email; });
+    if (user) { user.avatar = emoji; writeJSON(USERS_KEY, users); }
+    var next = Object.assign({}, session, { avatar: emoji });
+    done(next);
+  };
+  if (picker && pickerToggle) {
+    pickerToggle.addEventListener('click', function () { openPicker(picker.hidden); });
+    picker.addEventListener('click', function (event) {
+      var choice = event.target.closest('[data-avatar]');
+      if (choice) saveAvatar(choice.getAttribute('data-avatar'));
+    });
+    picker.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') { openPicker(false); pickerToggle.focus(); }
+    });
+  }
   var cached = getSession();
   syncHeader();
   if (page) showProfile(cached);

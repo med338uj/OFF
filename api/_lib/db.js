@@ -30,6 +30,8 @@ const schema = [
      google_sub TEXT UNIQUE,
      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
    )`,
+  // the profile emoji the member picks in ONMAP ('' until chosen)
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar TEXT NOT NULL DEFAULT ''`,
   `CREATE TABLE IF NOT EXISTS sessions (
      token_hash TEXT PRIMARY KEY,
      user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -54,7 +56,7 @@ const schema = [
   `ALTER TABLE trips ADD COLUMN IF NOT EXISTS code TEXT`,
   `ALTER TABLE trips ALTER COLUMN user_id DROP NOT NULL`,
   `CREATE INDEX IF NOT EXISTS trips_code ON trips (code)`,
-  // ticket requests from the universe pages: the code is what the traveller pastes in ONmaps
+  // ticket requests from the universe pages: the code is what the traveller pastes in ONMAP
   `CREATE TABLE IF NOT EXISTS bookings (
      code TEXT PRIMARY KEY,
      univers TEXT NOT NULL DEFAULT '',

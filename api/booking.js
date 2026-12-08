@@ -1,5 +1,5 @@
 // POST /api/booking — a ticket request from a universe page. Issues the request code (« M » + 4 characters,
-// no I, L, O, 0 or 1) and keeps the request, so the traveller can paste the code in ONmaps from any device.
+// no I, L, O, 0 or 1) and keeps the request, so the traveller can paste the code in ONMAP from any device.
 // No account needed; a signed-in member gets the ticket linked at once.
 import { randomInt } from 'node:crypto';
 import { ApiError, readJson, route, send } from './_lib/http.js';
