@@ -24,7 +24,7 @@ const between = (open, close) => {
   if (a < 0 || b < 0) throw new Error(`index.html: ${open} … ${close} not found`);
   return home.slice(a, b + close.length);
 };
-const sharedStyles = ['fonts', 'layers', 'tokens', 'base', 'system', 'layout', 'section:navigation', 'section:footer', 'section:auth', 'motion', 'offmaps-base', 'buttons'].map(part => grab('style', part)).join('\n');
+const sharedStyles = ['fonts', 'layers', 'tokens', 'base', 'system', 'layout', 'section:navigation', 'section:footer', 'section:auth', 'motion', 'offmaps-base'].map(part => grab('style', part)).join('\n');
 const gate = grab('script', 'motion-gate');
 // the home page's header carries the hero colour state (data-over-hero, data-ink): other pages start without it
 const header = between('<header id="navigation"', '</header>').replace(/ data-over-hero data-ink="[a-z]+"/, '');
@@ -363,6 +363,9 @@ const themeStyles = `<style data-8b-part="section:univers-theme">
   html[data-univers] #places .pl__photo { box-shadow: 0 0 0 3px var(--color-9), 0 0 0 5px var(--color-5); }
   html[data-univers] #booking .bk__input { border-color: var(--color-5); }
   html[data-univers] #booking .bk__input:focus { border-color: var(--color-4); }
+  html[data-univers] #booking .bk__stepper button { border-color: var(--color-4); color: var(--color-4); }
+  html[data-univers] #booking .bk__stepper button:hover:not(:disabled) { background: var(--color-4); color: var(--color-9); }
+  html[data-univers] #booking .m-btn { background: var(--color-4); border-color: var(--color-4); }
   html[data-univers] #navigation { border-bottom-color: var(--color-4); }
   @media (prefers-reduced-motion: no-preference) {
     html[data-univers] body::before { animation: theme-in 1.1s cubic-bezier(.2, .7, .2, 1) both; }
@@ -521,20 +524,24 @@ const onmapsStyles = `<style data-8b-part="section:onmaps">
   /* the profile: round picture (the chosen emoji) on the left, the full name beside it */
   #onmaps .om__who { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 26px); }
   #onmaps .om__face { display: grid; justify-items: center; gap: 8px; flex: none; }
-  #onmaps .om__avatar { display: grid; place-items: center; width: clamp(76px, 8vw, 96px); aspect-ratio: 1; border-radius: 50%; background: var(--btn-tint, #fff1e6); border: 2px solid var(--btn-accent, #c2410c); color: var(--btn-accent, #c2410c); font-family: var(--font-1); font-weight: 700; font-stretch: 75%; font-size: clamp(34px, 3.4vw, 42px); line-height: 1; }
+  #onmaps .om__avatar { display: grid; place-items: center; width: clamp(76px, 8vw, 96px); aspect-ratio: 1; border-radius: 50%; background: var(--color-3); border: 2px solid var(--color-2); color: var(--color-2); font-family: var(--font-1); font-weight: 700; font-stretch: 75%; font-size: clamp(34px, 3.4vw, 42px); line-height: 1; }
   #onmaps .om__avatar.is-emoji { font-family: var(--font-2); font-size: clamp(40px, 4.4vw, 54px); }
-  #onmaps .om__face-edit { min-height: 32px; padding: 4px 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  #onmaps .om__face-edit { min-height: 32px; padding: 4px 10px; border: 2px solid var(--color-2); background: transparent; color: var(--color-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background-color .25s, color .25s; }
+  #onmaps .om__face-edit:hover, #onmaps .om__face-edit[aria-expanded="true"] { background: var(--color-2); color: var(--color-9); }
+  #onmaps .om__face-edit:focus-visible, #onmaps .om__emojis button:focus-visible { outline: 2px solid var(--color-4); outline-offset: 2px; }
   #onmaps .om__id { display: grid; gap: 6px; min-width: 0; }
   #onmaps .om__name { font-size: clamp(28px, 2.4vw + 12px, 42px); overflow-wrap: anywhere; }
   #onmaps .om__mail { color: var(--color-10); overflow-wrap: anywhere; }
-  #onmaps .om__picker { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--btn-accent, #c2410c); border-radius: 10px; background: var(--color-3); }
+  #onmaps .om__picker { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--color-2); border-radius: 10px; background: var(--color-3); }
   #onmaps .om__picker[hidden] { display: none; }
   #onmaps .om__picker-title { font-weight: 700; }
   #onmaps .om__picker-hint { font-size: 14px; color: var(--color-10); }
   #onmaps .om__emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 8px; }
-  #onmaps .om__emojis button { display: grid; place-items: center; min-height: 46px; padding: 0; font-size: 24px; line-height: 1; cursor: pointer; }
+  #onmaps .om__emojis button { display: grid; place-items: center; min-height: 46px; padding: 0; border: 2px solid var(--color-12); background: var(--color-9); font-size: 24px; line-height: 1; cursor: pointer; transition: border-color .25s, background-color .25s; }
+  #onmaps .om__emojis button:hover { border-color: var(--color-2); }
+  #onmaps .om__emojis button[aria-pressed="true"] { border-color: var(--color-4); background: var(--color-3); }
   #onmaps .om__picker-status:empty { display: none; }
-  #onmaps .om__picker-status { font-size: 14px; font-weight: 600; color: var(--btn-accent-deep, #9a3412); }
+  #onmaps .om__picker-status { font-size: 14px; font-weight: 600; color: var(--color-4); }
   #onmaps .om__facts { display: grid; margin: 0; }
   #onmaps .om__facts div { padding: 14px 0; border-top: 2px solid var(--color-12); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 4px 14px; }
   #onmaps .om__facts dt { color: var(--color-10); }
