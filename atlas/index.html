@@ -222,7 +222,7 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
   #navigation .nav__auth { min-height: 44px; gap: 10px; max-width: min(42vw, 280px); }
   #navigation .nav__auth .m-btn__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   #navigation .nav__auth.is-signed { padding: 0 16px 0 5px; }
-  #navigation .nav__avatar { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--btn-tint, #edf3fc); border: 1px solid currentColor; font-family: var(--font-2); font-size: 19px; font-weight: 700; line-height: 1; }
+  #navigation .nav__avatar { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--btn-tint, #fff1e6); border: 1px solid currentColor; font-family: var(--font-2); font-size: 19px; font-weight: 700; line-height: 1; }
   #navigation .nav__avatar[hidden] { display: none; }
   @media (max-width: 900px) { #navigation .nav__auth { max-width: 46vw; } }
   .au__wrap { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: var(--space-1); }
@@ -293,32 +293,43 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
 }
 </style>
 <style data-8b-part="buttons">
-/* Every button of the site, links styled as buttons included: white, blue text, thin blue border, slightly rounded
-   corners (owner's request, 2026-12-08). Unlayered on purpose: it wins over the layered atoms and section styles,
-   on every page (build-pages carries this part), universe themes included. */
-:root { --btn-blue: #1f5fc4; --btn-blue-deep: #17489a; --btn-tint: #edf3fc; --btn-tint-2: #dce8f9; }
-.m-btn, .m-btn-2, .m-btn-3, .m-icon-btn, .au__tab, .au__google-fallback, .bk__stepper button, .bk__copy, .tr__code button, .tr__geo, .om__face-edit, .om__emojis button,
-#navigation[data-over-hero] .nav__cta, #navigation[data-over-hero] .nav__auth, #navigation[data-over-hero] .nav__toggle, #navigation .nav__close, #contact .ct__form .m-btn {
-  background: #fff; color: var(--btn-blue); border: 1px solid var(--btn-blue); border-radius: 6px; box-shadow: none;
+/* Every button of the site, links styled as buttons included, in the orange of the logo (owner's requests, 2026-12-08).
+   Two kinds: the main actions are filled logo orange with navy text (5.6:1; white on that orange is only 2.8:1),
+   every other button is white with a deep-orange border and text (5.2:1). Unlayered on purpose: it wins over the
+   layered atoms and section styles, on every page (build-pages carries this part), universe themes included. */
+:root {
+  --btn-orange: #f97316; --btn-orange-light: #fb8a3c; --btn-orange-deep: #c2410c; --btn-orange-line: #ea580c; --btn-orange-dark: #9a3412;
+  --btn-ink: #1a2430; --btn-tint: #fff1e6; --btn-tint-2: #ffe1c9;
+  /* names used by the avatar and picker styles */
+  --btn-accent: var(--btn-orange-deep); --btn-accent-deep: var(--btn-orange-dark);
+}
+/* secondary: white, orange border, deep-orange text */
+.m-btn-2, .m-btn-3, .m-icon-btn, .au__tab, .au__google-fallback, .bk__stepper button, .bk__copy, .tr__code button, .tr__geo, .om__face-edit, .om__emojis button, #navigation .nav__auth, #navigation[data-over-hero] .nav__toggle, #navigation .nav__close {
+  background: #fff; color: var(--btn-orange-deep); border: 1px solid var(--btn-orange-line); border-radius: 6px; box-shadow: none;
   transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
+/* main actions: filled logo orange, navy text */
+.m-btn, #opening .op__block--c .m-btn-2, #navigation[data-over-hero] .nav__cta, #contact .ct__form .m-btn, .au__tab[aria-selected="true"] {
+  background: var(--btn-orange); color: var(--btn-ink); border: 1px solid var(--btn-orange); border-radius: 6px; box-shadow: none;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+#navigation .nav__auth { background: #fff; color: var(--btn-orange-deep); border-color: var(--btn-orange-line); }
 .m-btn::before, .m-btn-2::before, .m-btn-3::before { content: none; }
 @media (hover: hover) {
-  .m-btn:hover, .m-btn-2:hover, .m-btn-3:hover, .m-icon-btn:hover, .au__tab:hover, .au__google-fallback:hover, .bk__stepper button:hover:not(:disabled), .bk__copy:hover, .tr__code button:hover, .tr__geo:hover, .om__face-edit:hover, .om__emojis button:hover,
-  #navigation[data-over-hero] .nav__cta:hover, #navigation[data-over-hero] .nav__auth:hover, #navigation[data-over-hero] .nav__toggle:hover, #navigation .nav__close:hover, #contact .ct__form .m-btn:hover {
-    background: var(--btn-tint); color: var(--btn-blue-deep); border-color: var(--btn-blue-deep);
-  }
+  .m-btn-2:hover, .m-btn-3:hover, .m-icon-btn:hover, .au__tab:hover, .au__google-fallback:hover, .bk__stepper button:hover, .bk__copy:hover, .tr__code button:hover, .tr__geo:hover, .om__face-edit:hover, .om__emojis button:hover, #navigation .nav__auth:hover, #navigation[data-over-hero] .nav__toggle:hover, #navigation .nav__close:hover { background: var(--btn-tint); color: var(--btn-orange-dark); border-color: var(--btn-orange-deep); }
+  .m-btn:hover, #opening .op__block--c .m-btn-2:hover, #navigation[data-over-hero] .nav__cta:hover, #contact .ct__form .m-btn:hover, .au__tab[aria-selected="true"]:hover { background: var(--btn-orange-light); color: var(--btn-ink); border-color: var(--btn-orange-line); }
+  #navigation .nav__auth:hover { background: var(--btn-tint); color: var(--btn-orange-dark); border-color: var(--btn-orange-deep); }
 }
-.m-btn:active, .m-btn-2:active, .m-btn-3:active, .m-icon-btn:active, .au__tab:active, .au__google-fallback:active, .bk__stepper button:active:not(:disabled), .bk__copy:active, .tr__code button:active, .tr__geo:active, .om__face-edit:active, .om__emojis button:active { background: var(--btn-tint-2); }
-.m-btn:focus-visible, .m-btn-2:focus-visible, .m-btn-3:focus-visible, .m-icon-btn:focus-visible, .au__tab:focus-visible, .au__google-fallback:focus-visible, .bk__stepper button:focus-visible, .bk__copy:focus-visible, .tr__code button:focus-visible, .tr__geo:focus-visible, .om__face-edit:focus-visible, .om__emojis button:focus-visible {
-  outline: 2px solid var(--btn-blue); outline-offset: 2px; box-shadow: 0 0 0 4px rgb(31 95 196 / .18);
-}
-.m-btn:disabled, .m-btn-2:disabled, .m-btn-3:disabled, .bk__stepper button:disabled, .tr__code button:disabled { background: #fff; color: var(--btn-blue); opacity: .45; cursor: not-allowed; }
-.bk__copy.is-done { background: var(--btn-tint); color: var(--btn-blue-deep); }
-/* the two sign-in tabs: the open one is filled blue so the choice stays readable */
+.m-btn-2:active, .m-btn-3:active, .m-icon-btn:active, .au__tab:active, .au__google-fallback:active, .bk__stepper button:active, .bk__copy:active, .tr__code button:active, .tr__geo:active, .om__face-edit:active, .om__emojis button:active, #navigation .nav__auth:active, #navigation[data-over-hero] .nav__toggle:active, #navigation .nav__close:active { background: var(--btn-tint-2); color: var(--btn-orange-dark); }
+.m-btn:active, #opening .op__block--c .m-btn-2:active, #navigation[data-over-hero] .nav__cta:active, #contact .ct__form .m-btn:active, .au__tab[aria-selected="true"]:active { background: var(--btn-orange-deep); border-color: var(--btn-orange-deep); color: #fff; }
+#navigation .nav__auth:active { background: var(--btn-tint-2); color: var(--btn-orange-dark); }
+.m-btn-2:focus-visible, .m-btn-3:focus-visible, .m-icon-btn:focus-visible, .au__tab:focus-visible, .au__google-fallback:focus-visible, .bk__stepper button:focus-visible, .bk__copy:focus-visible, .tr__code button:focus-visible, .tr__geo:focus-visible, .om__face-edit:focus-visible, .om__emojis button:focus-visible, #navigation .nav__auth:focus-visible, #navigation[data-over-hero] .nav__toggle:focus-visible, #navigation .nav__close:focus-visible, .m-btn:focus-visible, #opening .op__block--c .m-btn-2:focus-visible, #navigation[data-over-hero] .nav__cta:focus-visible, #contact .ct__form .m-btn:focus-visible, .au__tab[aria-selected="true"]:focus-visible { outline: 2px solid var(--btn-orange-deep); outline-offset: 2px; box-shadow: 0 0 0 4px rgb(249 115 22 / .25); }
+.m-btn:disabled, .m-btn-2:disabled, .m-btn-3:disabled, .bk__stepper button:disabled, .tr__code button:disabled { opacity: .45; cursor: not-allowed; }
+.m-btn:disabled { background: var(--btn-orange); color: var(--btn-ink); }
+.bk__copy.is-done { background: var(--btn-tint); color: var(--btn-orange-dark); }
+/* the two sign-in tabs: the open one is filled orange so the choice stays readable */
 .au__tabs { border: 0; gap: 8px; }
-.au__tab[aria-selected="true"], .au__tab[aria-selected="true"]:hover { background: var(--btn-blue); color: #fff; border-color: var(--btn-blue); }
-.om__emojis button[aria-pressed="true"] { background: var(--btn-tint-2); border-color: var(--btn-blue-deep); border-width: 2px; }
+.om__emojis button[aria-pressed="true"] { background: var(--btn-tint-2); border-color: var(--btn-orange-dark); border-width: 2px; }
 </style>
 <style data-8b-part="section:universe">
 @layer sections {
