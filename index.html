@@ -253,6 +253,7 @@ html { transition: --hero-tone 1s cubic-bezier(.4, 0, .2, 1); }
   #navigation .nav__cta, #navigation .nav__auth, #navigation .nav__toggle { transition: background-color .5s ease, border-color .5s ease, color .5s ease; }
   /* the two CTA buttons share one width (owner's request, 2026-12-09) */
   #opening .op__block--c .m-btn { flex: 0 1 auto; width: min(330px, calc(50% - 6px)); }
+  #opening .m-btn--univers { background: linear-gradient(120deg, #3a5068, #1a2430 55%, #111a24); border-color: #1a2430; }
   #opening .m-btn--gift { background: linear-gradient(120deg, #fed7aa, #fdba74 45%, #fb923c); border-color: #fdba74; color: var(--color-2); transition: color .3s; }
   #opening .m-btn--gift::before { background: repeating-linear-gradient(to bottom, #c2410c 0 7px, #9a3412 7px 11px, #c2410c 11px 15px, #fdba74 15px 17px, #c2410c 17px 24px); }
   @media (hover: hover) { #opening .m-btn--gift:hover { color: #fff; border-color: #c2410c; } }
@@ -834,7 +835,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   <div class="op__first">
     <div class="op__copy">
       <div class="m-block op__block op__block--a"><h1 class="m-text-2 op__title" id="op-title">OFF le quotidien,<br> ON l’aventure</h1></div>
-      <div class="m-block op__block op__block--c"><a class="m-btn" href="#buildings"><span class="m-btn__label">Choisir votre univers</span></a><a class="m-btn m-btn--gift" href="carte-cadeau/"><span class="m-btn__label">Gift card</span></a></div>
+      <div class="m-block op__block op__block--c"><a class="m-btn m-btn--univers" href="#buildings"><span class="m-btn__label">Choisir votre univers</span></a><a class="m-btn m-btn--gift" href="carte-cadeau/"><span class="m-btn__label">Gift card</span></a></div>
     </div>
   </div>
     <div class="op__hold"></div>
