@@ -1853,6 +1853,55 @@ motionKit.scene('floors', () => {
   if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
 })();
 </script>
+<script data-8b-part="section-script:swipe-cards">
+/* universe cards on touch screens (owner's request, 2026-12-09): besides scrolling the page, a sideways swipe
+   moves the cards. The row is driven by the page scroll, so the swipe scrolls the page by the same distance,
+   kept inside the section: both ways stay in step. Only when the scroll-driven row is live. */
+(() => {
+  const section = document.getElementById('buildings');
+  const pin = section && section.querySelector('.bl__pin');
+  if (!pin || !matchMedia('(pointer: coarse)').matches) return;
+  let x0 = 0, y0 = 0, lastX = 0, lastT = 0, speed = 0, mode = '', glide = 0;
+  const range = () => {
+    const d = parseFloat(getComputedStyle(section).getPropertyValue('--buildings-d')) || 0;
+    const top = section.getBoundingClientRect().top + scrollY;
+    return [top, top + d];
+  };
+  const move = dx => {
+    const [a, b] = range();
+    const to = Math.min(b, Math.max(a, scrollY - dx));
+    if (Math.abs(to - scrollY) >= .5) scrollTo({ top: to, behavior: 'instant' });
+  };
+  pin.addEventListener('touchstart', event => {
+    if (!document.documentElement.hasAttribute('data-8b-live') || event.touches.length > 1) { mode = 'off'; return; }
+    cancelAnimationFrame(glide);
+    const t = event.touches[0];
+    x0 = lastX = t.clientX; y0 = t.clientY; lastT = event.timeStamp; speed = 0; mode = '';
+  }, { passive: true });
+  pin.addEventListener('touchmove', event => {
+    if (mode === 'off') return;
+    const t = event.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (!mode) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      mode = Math.abs(dx) > Math.abs(dy) ? 'swipe' : 'off';
+      if (mode === 'off') return;
+    }
+    event.preventDefault();
+    const step = t.clientX - lastX, dt = Math.max(1, event.timeStamp - lastT);
+    speed = .8 * (step / dt) + .2 * speed;
+    lastX = t.clientX; lastT = event.timeStamp;
+    move(step * 1.2);
+  }, { passive: false });
+  pin.addEventListener('touchend', () => {
+    if (mode !== 'swipe') return;
+    mode = '';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let v = speed * 16;
+    const run = () => { if (Math.abs(v) < .5) return; move(v * 1.2); v *= .94; glide = requestAnimationFrame(run); };
+    glide = requestAnimationFrame(run);
+  });
+})();
+</script>
 <script data-8b-part="section-script:arrival">
 // OFFmaps: arriving from another page on a #section link (for example /#contact from a universe page),
 // land on that section once the scroll scenes have measured themselves, unless the visitor already moved.
