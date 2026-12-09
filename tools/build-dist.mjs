@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const site = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(site, 'dist');
 const publish = [
-  'index.html', '404.html', 'atlas', 'la-mer', 'sahara', 'onmaps', 'images', 'fonts',
+  'index.html', '404.html', 'atlas', 'la-mer', 'sahara', 'onmaps', 'carte-cadeau', 'images', 'fonts',
   'favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
   'site.webmanifest', 'og-image.png', 'LICENSE', 'CREDITS.md',
 ];

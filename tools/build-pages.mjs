@@ -8,7 +8,7 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { universes, mysteryNote, placesTitle, placesCredits, cta, booking, notFound, onmaps } from '../content/universes.mjs';
+import { universes, mysteryNote, placesTitle, placesCredits, cta, booking, notFound, onmaps, gift } from '../content/universes.mjs';
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..');
 const home = readFileSync(join(site, 'index.html'), 'utf8');
@@ -916,6 +916,270 @@ for (const u of universes) {
   writeFileSync(join(site, u.slug, 'index.html'), universePage(u, '../'));
   console.log(`${u.slug}/index.html`);
 }
+
+// ---- Gift card: /carte-cadeau/ — someone offers a mystery trip; /api/gift e-mails the PDF ticket ----------
+const giftAccents = { atlas: '#2c5a46', 'la-mer': '#17608c', sahara: '#a8481a' };
+const giftStyles = `<style data-8b-part="section:gift">
+@layer sections {
+  #gift { min-height: 100svh; background: linear-gradient(to bottom, var(--color-11), var(--color-1) 46%); padding: calc(72px + clamp(28px, 5vw, 72px)) var(--space-1) var(--space-2); overflow-x: clip; }
+  #gift .gf__inner { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px 5vw; align-items: start; }
+  #gift .gf__intro { display: grid; gap: 18px; justify-items: start; position: sticky; top: 104px; }
+  #gift .gf__block--a { width: 100%; display: grid; gap: 14px; }
+  #gift .gf__tagline { color: var(--color-4); }
+  #gift .gf__block--b { width: 92%; justify-self: end; }
+  #gift .gf__steps { display: grid; gap: 0; width: 100%; counter-reset: step; }
+  #gift .gf__steps li { counter-increment: step; display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 12px; padding: 14px 0; border-top: 2px solid var(--color-2); font-weight: 600; }
+  #gift .gf__steps li::before { content: counter(step, decimal-leading-zero); font-family: var(--font-1); font-stretch: 75%; font-size: 26px; font-weight: 700; color: var(--color-4); }
+  #gift .gf__stripes { display: grid; gap: 4px; width: 100%; }
+  #gift .gf__stripes span { display: block; }
+  #gift .gf__stripes span:nth-child(1) { height: 12px; background: var(--color-5); }
+  #gift .gf__stripes span:nth-child(2) { height: 7px; background: var(--color-4); }
+  #gift .gf__stripes span:nth-child(3) { height: 4px; background: var(--color-6); }
+
+  /* the form: a white card in three parts — who offers, who is invited, the trip */
+  #gift .gf__card { background: var(--color-9); border-top: 6px solid var(--color-4); padding: clamp(22px, 3vw, 44px); display: grid; gap: 26px; }
+  #gift .gf__card[hidden], #gift .gf__done[hidden] { display: none; }
+  #gift .gf__group { border: 0; margin: 0; padding: 0 0 24px; border-bottom: 2px dashed var(--color-12); display: grid; gap: 16px; min-width: 0; }
+  #gift .gf__group legend { padding: 0; margin-bottom: 14px; color: var(--color-4); }
+  #gift .gf__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; }
+  #gift .gf__field { display: grid; gap: 8px; align-content: start; min-width: 0; }
+  #gift .gf__label { font-weight: 700; }
+  #gift .gf__hint { font-size: 14px; color: var(--color-10); }
+  #gift .gf__input { width: 100%; min-height: 50px; padding: 12px 16px; border: 2px solid var(--color-10); background: transparent; color: var(--color-2); font: inherit; }
+  #gift .gf__input:focus-visible { outline: 2px solid var(--color-4); outline-offset: 2px; }
+  #gift .gf__input[aria-invalid="true"], #gift .gf__dest-open[aria-invalid="true"] { border-color: var(--color-8); }
+  #gift .gf__error { color: var(--color-8); font-size: 14px; font-weight: 600; }
+  #gift .gf__error:empty { display: none; }
+  #gift .gf__summary { padding: 12px 16px; background: var(--color-8); color: var(--color-9); font-weight: 600; }
+  #gift .gf__summary[hidden] { display: none; }
+
+  /* destination: one button opens the three cards; each card can be taken whole or by one of its towns */
+  #gift .gf__dest-open { justify-content: space-between; gap: 14px; width: 100%; text-align: left; }
+  #gift .gf__dest-open .m-btn__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #gift .gf__dest-open svg { width: 18px; height: 18px; flex: none; transition: rotate .3s; }
+  #gift .gf__dest-open[aria-expanded="true"] svg { rotate: 180deg; }
+  #gift .gf__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  #gift .gf__cards[hidden] { display: none; }
+  #gift .gf__univers { border: 2px solid var(--color-12); border-top: 6px solid var(--accent); margin: 0; padding: 0 0 14px; display: grid; gap: 10px; align-content: start; min-width: 0; background: var(--color-9); }
+  #gift .gf__univers legend { display: contents; }
+  #gift .gf__thumb { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  #gift .gf__univers-name { display: grid; gap: 2px; padding: 0 14px; }
+  #gift .gf__univers-name strong { font-family: var(--font-1); font-stretch: 75%; font-size: 26px; line-height: 1; color: var(--accent); }
+  #gift .gf__univers-name span { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-10); }
+  #gift .gf__chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px; }
+  #gift .gf__chip { position: relative; display: inline-flex; }
+  #gift .gf__chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  #gift .gf__chip span { display: inline-flex; align-items: center; min-height: 38px; padding: 6px 12px; border: 2px solid var(--color-12); background: var(--color-9); color: var(--color-2); font-size: 14px; font-weight: 600; transition: border-color .2s, background-color .2s, color .2s; }
+  #gift .gf__chip--all span { border-color: var(--accent); color: var(--accent); }
+  #gift .gf__chip input:hover + span { border-color: var(--accent); }
+  #gift .gf__chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--color-9); }
+  #gift .gf__chip input:focus-visible + span { outline: 2px solid var(--color-2); outline-offset: 2px; }
+
+  #gift .gf__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+  #gift .gf__actions .m-btn[aria-busy="true"] { opacity: .6; cursor: progress; }
+  #gift .gf__privacy { font-size: 14px; color: var(--color-10); max-width: 52ch; }
+  /* the honeypot: out of sight and out of the tab order, only robots fill it */
+  #gift .gf__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+  /* confirmation */
+  #gift .gf__done { display: grid; gap: 16px; justify-items: start; padding: clamp(22px, 3vw, 44px); background: var(--color-5); border-top: 6px solid var(--color-2); }
+  #gift .gf__done-ref { font-family: var(--font-1); font-weight: 700; font-stretch: 75%; font-size: clamp(30px, 4vw, 46px); line-height: 1; letter-spacing: .02em; }
+
+  @media (max-width: 1100px) { #gift .gf__cards { grid-template-columns: minmax(0, 1fr); } #gift .gf__thumb { aspect-ratio: 3 / 1; } }
+  @media (max-width: 900px) {
+    #gift { padding-top: calc(64px + 24px); }
+    #gift .gf__inner { grid-template-columns: minmax(0, 1fr); }
+    #gift .gf__intro { position: static; }
+    #gift .gf__row { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+</style>`;
+
+const giftScript = String.raw`<script data-8b-part="section-script:gift">
+// Gift card form: destination picker, checks in French, then POST /api/gift (the e-mail with the PDF ticket).
+(() => {
+  var form = document.querySelector('#gift .gf__card');
+  if (!form) return;
+  var T = JSON.parse(form.getAttribute('data-text'));
+  var startedAt = Date.now();
+  var open = form.querySelector('.gf__dest-open');
+  var cards = document.getElementById('gf-cards');
+  var destLabel = open.querySelector('[data-dest-label]');
+  var summary = form.querySelector('.gf__summary');
+  var submit = form.querySelector('button[type="submit"]');
+  var done = document.querySelector('#gift .gf__done');
+
+  // dates: from tomorrow to two years ahead (the server checks the same)
+  var day = function (offset) { var d = new Date(); d.setDate(d.getDate() + offset); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  var dateInput = form.elements.date;
+  dateInput.min = day(1); dateInput.max = day(730);
+
+  var toggle = function (show) { cards.hidden = !show; open.setAttribute('aria-expanded', show ? 'true' : 'false'); };
+  open.addEventListener('click', function () { toggle(cards.hidden); if (!cards.hidden) { var first = cards.querySelector('input:checked') || cards.querySelector('input'); if (first) first.focus(); } });
+  cards.addEventListener('change', function (event) {
+    var input = event.target;
+    if (!input.matches('input[name="destination"]')) return;
+    destLabel.textContent = input.getAttribute('data-label');
+    setError('destination', '');
+    toggle(false); open.focus();
+  });
+  cards.addEventListener('keydown', function (event) { if (event.key === 'Escape') { toggle(false); open.focus(); } });
+
+  var errorOf = function (name) { return form.querySelector('[data-error-for="' + name + '"]'); };
+  var fieldOf = function (name) { return name === 'destination' ? open : form.elements[name]; };
+  var setError = function (name, message) {
+    var box = errorOf(name), field = fieldOf(name);
+    if (box) box.textContent = message || '';
+    if (field) { if (message) field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid'); }
+  };
+  var isEmail = function (value) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value); };
+  var isPhone = function (value) { var digits = (value.match(/[0-9]/g) || []).length; return /^\+?[0-9 ().-]{8,22}$/.test(value) && digits >= 8 && digits <= 15; };
+  var values = function () {
+    var data = new FormData(form), out = {};
+    ['senderFirst', 'senderLast', 'senderEmail', 'recipientFirst', 'recipientLast', 'recipientEmail', 'recipientPhone', 'destination', 'date', 'website'].forEach(function (key) { out[key] = String(data.get(key) || '').trim(); });
+    return out;
+  };
+  var check = function (v) {
+    var e = {};
+    ['senderFirst', 'senderLast', 'recipientFirst', 'recipientLast'].forEach(function (key) { if (!v[key]) e[key] = T.required; });
+    if (!v.senderEmail) e.senderEmail = T.required; else if (!isEmail(v.senderEmail)) e.senderEmail = T.badEmail;
+    if (!v.recipientEmail) e.recipientEmail = T.required; else if (!isEmail(v.recipientEmail)) e.recipientEmail = T.badEmail;
+    else if (v.recipientEmail.toLowerCase() === v.senderEmail.toLowerCase()) e.recipientEmail = T.sameEmail;
+    if (!v.recipientPhone) e.recipientPhone = T.required; else if (!isPhone(v.recipientPhone)) e.recipientPhone = T.badPhone;
+    if (!v.destination) e.destination = T.noDestination;
+    if (!v.date) e.date = T.required; else if (v.date < dateInput.min || v.date > dateInput.max) e.date = T.badDate;
+    return e;
+  };
+  var show = function (errors, message) {
+    var names = ['senderFirst', 'senderLast', 'senderEmail', 'recipientFirst', 'recipientLast', 'recipientEmail', 'recipientPhone', 'destination', 'date'];
+    names.forEach(function (name) { setError(name, errors[name] || ''); });
+    var first = names.find(function (name) { return errors[name]; });
+    summary.textContent = message || T.errorsTitle;
+    summary.hidden = !first && !message;
+    if (first) fieldOf(first).focus(); else if (message) summary.focus();
+  };
+  // a field is checked again as soon as it is corrected
+  form.addEventListener('input', function (event) {
+    var name = event.target.name;
+    if (!name || !errorOf(name) || !event.target.hasAttribute('aria-invalid')) return;
+    var e = check(values());
+    setError(name, e[name] || '');
+  });
+
+  var busy = function (on) { submit.disabled = on; submit.setAttribute('aria-busy', on ? 'true' : 'false'); submit.querySelector('.m-btn__label').textContent = on ? T.sending : T.submit; };
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var v = values();
+    var errors = check(v);
+    if (Object.keys(errors).length) { show(errors); return; }
+    show({});
+    v.startedAt = startedAt;
+    busy(true);
+    fetch('/api/gift', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(v) })
+      .then(function (response) { return response.json().catch(function () { return {}; }).then(function (data) { return { ok: response.ok, data: data }; }); })
+      .then(function (answer) {
+        busy(false);
+        if (answer.ok && answer.data.reference) {
+          done.querySelector('[data-done-ref]').textContent = answer.data.reference;
+          done.querySelector('[data-done-to]').textContent = v.recipientFirst + ' ' + v.recipientLast + ' (' + v.recipientEmail + ')';
+          done.querySelector('[data-done-copy]').hidden = answer.data.copySent === false;
+          form.hidden = true; done.hidden = false;
+          done.querySelector('h2').focus();
+          return;
+        }
+        show(answer.data.fields || {}, answer.data.fields ? T.errorsTitle : (answer.data.message || T.network));
+      }, function () { busy(false); show({}, T.network); });
+  });
+  done.querySelector('[data-again]').addEventListener('click', function () {
+    form.reset(); destLabel.textContent = T.destinationButton; startedAt = Date.now();
+    done.hidden = true; form.hidden = false; form.elements.senderFirst.focus();
+  });
+})();
+</script>`;
+
+const giftField = (name, label, { type = 'text', autocomplete = 'off', placeholder = '', hint = '' } = {}) => `<div class="gf__field">
+          <label class="gf__label" for="gf-${name}">${esc(label)}</label>${hint ? `\n          <p class="gf__hint" id="gf-${name}-hint">${esc(hint)}</p>` : ''}
+          <input class="gf__input" id="gf-${name}" name="${name}" type="${type}" required autocomplete="${autocomplete}"${placeholder ? ` placeholder="${esc(placeholder)}"` : ''} aria-describedby="${hint ? `gf-${name}-hint ` : ''}gf-${name}-error">
+          <p class="gf__error" id="gf-${name}-error" data-error-for="${name}" aria-live="polite"></p>
+        </div>`;
+
+const giftPage = root => shell({
+  root,
+  title: gift.metaTitle,
+  description: gift.metaDescription,
+  main: `<!-- gift: the gift card — offer a mystery trip; /api/gift sends the PDF ticket by e-mail -->
+<section id="gift" data-8b-section="gift" aria-labelledby="gf-title">
+  <div class="gf__inner">
+    <div class="gf__intro" data-8b-motion="step">
+      <div class="m-block gf__block--a"><p class="m-text-4 gf__tagline">${esc(gift.tagline)}</p><h1 class="m-text-2" id="gf-title">${esc(gift.title)}</h1></div>
+      <div class="m-block-2 gf__block--b"><p class="m-text-5">${esc(gift.lead)}</p></div>
+      <div class="gf__stripes" aria-hidden="true"><span></span><span></span><span></span></div>
+      <ol class="gf__steps">${gift.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>
+    </div>
+    <div>
+      <form class="m-block gf__card" novalidate data-text="${esc(JSON.stringify({ required: gift.required, badEmail: gift.badEmail, badPhone: gift.badPhone, badDate: gift.badDate, sameEmail: gift.sameEmail, noDestination: gift.noDestination, network: gift.network, errorsTitle: gift.errorsTitle, sending: gift.sending, submit: gift.submit, destinationButton: gift.destinationButton })).replaceAll('&quot;', '&quot;')}">
+        <p class="gf__summary" role="alert" tabindex="-1" hidden></p>
+        <fieldset class="gf__group">
+          <legend class="m-text-4">${esc(gift.sender)}</legend>
+          <div class="gf__row">
+        ${giftField('senderFirst', gift.firstName, { autocomplete: 'given-name' })}
+        ${giftField('senderLast', gift.lastName, { autocomplete: 'family-name' })}
+          </div>
+        ${giftField('senderEmail', gift.senderEmail, { type: 'email', autocomplete: 'email', hint: gift.senderEmailHint })}
+        </fieldset>
+        <fieldset class="gf__group">
+          <legend class="m-text-4">${esc(gift.recipient)}</legend>
+          <div class="gf__row">
+        ${giftField('recipientFirst', gift.firstName)}
+        ${giftField('recipientLast', gift.lastName)}
+          </div>
+          <div class="gf__row">
+        ${giftField('recipientEmail', gift.recipientEmail, { type: 'email' })}
+        ${giftField('recipientPhone', gift.recipientPhone, { type: 'tel', placeholder: gift.phonePlaceholder })}
+          </div>
+        </fieldset>
+        <fieldset class="gf__group">
+          <legend class="m-text-4">${esc(gift.trip)}</legend>
+          <div class="gf__field">
+            <p class="gf__label" id="gf-destination-label">${esc(gift.destination)}</p>
+            <p class="gf__hint" id="gf-destination-hint">${esc(gift.destinationHint)}</p>
+            <button class="m-btn-2 gf__dest-open" type="button" aria-expanded="false" aria-controls="gf-cards" aria-describedby="gf-destination-label gf-destination-hint gf-destination-error"><span class="m-btn__label" data-dest-label>${esc(gift.destinationButton)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <p class="gf__error" id="gf-destination-error" data-error-for="destination" aria-live="polite"></p>
+            <div class="gf__cards" id="gf-cards" hidden>
+${universes.map(u => `              <fieldset class="gf__univers" style="--accent: ${giftAccents[u.slug] || 'var(--color-4)'}">
+                <legend><img class="gf__thumb" src="${root}${u.photo.src.replace(/\.webp$/, '-768.webp')}" alt="" width="768" height="432" loading="lazy"><span class="gf__univers-name"><strong>${esc(u.name)}</strong><span>${esc(u.tagline)}</span></span></legend>
+                <div class="gf__chips">
+                  <label class="gf__chip gf__chip--all"><input type="radio" name="destination" value="${esc(u.name)}" data-label="${esc(`${gift.wholeCard} ${u.name}`)}"><span>${esc(gift.wholeCard)}</span></label>
+${u.places.map(place => `                  <label class="gf__chip"><input type="radio" name="destination" value="${esc(`${u.name} · ${place.name}`)}" data-label="${esc(`${place.name} · ${u.name}`)}"><span>${esc(place.name)}</span></label>`).join('\n')}
+                </div>
+              </fieldset>`).join('\n')}
+            </div>
+          </div>
+        ${giftField('date', gift.date, { type: 'date', hint: gift.dateHint })}
+        </fieldset>
+        <div class="gf__hp" aria-hidden="true"><label for="gf-website">Site web</label><input id="gf-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="gf__actions">
+          <button class="m-btn" type="submit"><span class="m-btn__label">${esc(gift.submit)}</span></button>
+          <p class="gf__privacy">${esc(gift.privacy)}</p>
+        </div>
+      </form>
+      <div class="gf__done" role="status" hidden>
+        <h2 class="m-text-3" tabindex="-1">${esc(gift.doneTitle)}</h2>
+        <p class="m-text-5">${esc(gift.doneText)} <strong data-done-to></strong>.</p>
+        <p data-done-copy>${esc(gift.doneCopy)}</p>
+        <p class="m-text-4">${esc(gift.doneRef)}</p>
+        <p class="gf__done-ref" data-done-ref>—</p>
+        <button class="m-btn" type="button" data-again><span class="m-btn__label">${esc(gift.again)}</span></button>
+      </div>
+    </div>
+  </div>
+</section>`,
+  extraStyles: giftStyles,
+  extraScripts: giftScript,
+});
+mkdirSync(join(site, 'carte-cadeau'), { recursive: true });
+writeFileSync(join(site, 'carte-cadeau', 'index.html'), giftPage('../'));
+console.log('carte-cadeau/index.html');
 
 // ---- 404 (served at any depth, so its links start from the domain root) ---------------------------
 writeFileSync(join(site, '404.html'), shell({

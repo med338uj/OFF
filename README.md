@@ -43,7 +43,7 @@ Tant que ces deux réglages ne sont pas faits, le site fonctionne comme avant : 
 2. Onglet **Deployments** → **Redeploy**.
 3. Ouvrir `https://<le-site>/api/auth/config` : la réponse doit contenir `"accounts":true`.
 
-Les tables (`users`, `sessions`, `login_attempts`, `trips`, `bookings`) se créent toutes seules au premier appel. La colonne `users.avatar` garde l’emoji de profil choisi dans ONMAP (`POST /api/auth/profile`).
+Les tables (`users`, `sessions`, `login_attempts`, `trips`, `bookings`, `gifts`) se créent toutes seules au premier appel. La colonne `users.avatar` garde l’emoji de profil choisi dans ONMAP (`POST /api/auth/profile`).
 
 ### 2. « Continuer avec Google »
 
@@ -61,6 +61,19 @@ Le bouton ouvre alors la fenêtre Google de choix du compte ; le jeton renvoyé 
 - Erreurs : même message pour un email inconnu et un mauvais mot de passe ; 8 essais ratés bloquent l'email 15 minutes ; les requêtes venant d'un autre site sont refusées.
 - Google : si une adresse a déjà un compte par mot de passe, la connexion Google le reprend et l'ancien mot de passe cesse de fonctionner (l'adresse n'ayant pas été vérifiée à l'inscription).
 - Pas encore fait : réinitialisation du mot de passe par email, vérification de l'adresse à l'inscription.
+
+## Carte cadeau (à activer une fois, dans Vercel)
+
+La page `/carte-cadeau/` (bouton « Gift card » de l’accueil) envoie par e-mail un billet cadeau en PDF à la personne invitée, avec une copie cachée à l’agence et une confirmation à l’expéditeur. L’envoi passe par un compte Gmail de l’agence. Les identifiants se mettent **dans Vercel uniquement**, jamais dans le code :
+
+1. Sur le compte Google qui enverra les e-mails : activer la **validation en deux étapes**, puis créer un **mot de passe d’application** (Compte Google → Sécurité → Mots de passe des applications). Google donne 16 lettres.
+2. Vercel → **Settings** → **Environment Variables** :
+   - `GMAIL_USER` = l’adresse Gmail (ex. `offmaps.agence@gmail.com`)
+   - `GMAIL_APP_PASSWORD` = les 16 lettres du mot de passe d’application
+   - `GIFT_AGENCY_EMAIL` (facultatif) = l’adresse qui reçoit la copie de chaque carte cadeau ; sinon c’est `GMAIL_USER`
+3. **Redeploy**.
+
+Sans ces variables, le formulaire répond que l’envoi n’est pas encore activé. En local (`node tools/serve.mjs`), rien n’est envoyé : les e-mails et les PDF sont écrits dans `.data/outbox/`. Protection : champ piège invisible pour les robots, temps minimum de saisie, 5 cartes par heure et par visiteur, 3 par jour pour un même destinataire (comptés en base quand elle est branchée, table `gifts`). Gmail limite à environ 500 e-mails par jour.
 
 ## Suivi du voyage (ONMAP)
 

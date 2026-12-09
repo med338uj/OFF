@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..');
-const pages = ['index.html', '404.html', 'atlas/index.html', 'la-mer/index.html', 'sahara/index.html', 'onmaps/index.html'];
+const pages = ['index.html', '404.html', 'atlas/index.html', 'la-mer/index.html', 'sahara/index.html', 'onmaps/index.html', 'carte-cadeau/index.html'];
 let problems = 0;
 const fail = (page, message) => { problems++; console.error(`FAIL ${page}: ${message}`); };
 

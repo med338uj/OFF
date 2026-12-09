@@ -13,9 +13,15 @@ process.env.GOOGLE_CLIENT_ID = 'test-client.apps.googleusercontent.com';
 const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 globalThis.__OFFMAPS_DEV_GOOGLE_KEYS__ = [{ ...publicKey.export({ format: 'jwk' }), kid: 'test-key', alg: 'RS256', use: 'sig' }];
 
+// gift cards: nothing is sent, messages are written to a throw-away outbox
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join as joinPath } from 'node:path';
+globalThis.__OFFMAPS_DEV_OUTBOX__ = mkdtempSync(joinPath(tmpdir(), 'offmaps-outbox-'));
+
 const load = async name => (await import(`../api/${name}.js`)).default;
 const handlers = {};
-for (const name of ['auth/config', 'auth/signup', 'auth/login', 'auth/google', 'auth/me', 'auth/logout', 'auth/profile', 'trip', 'booking', 'ticket']) handlers[name] = await load(name);
+for (const name of ['auth/config', 'auth/signup', 'auth/login', 'auth/google', 'auth/me', 'auth/logout', 'auth/profile', 'gift', 'trip', 'booking', 'ticket']) handlers[name] = await load(name);
 
 let jar = '';
 const call = async (name, method, body, { origin = 'http://localhost:4173', cookie = jar } = {}) => {
@@ -171,5 +177,48 @@ await step('profile: the chosen emoji is saved on the account and comes back at 
   const back = await call('auth/login', 'POST', { email: 'autre@example.com', password: 'motdepasse2' });
   assert.equal(back.json.user.avatar, '🏄🏽‍♀️');
   assert.equal((await call('auth/me', 'GET')).json.user.avatar, '🏄🏽‍♀️');
+});
+const giftBody = over => ({
+  senderFirst: 'Mohamed', senderLast: 'Bakkouri', senderEmail: 'mohamed@example.com',
+  recipientFirst: 'Aya', recipientLast: 'Tehhoune', recipientEmail: 'aya@example.com', recipientPhone: '+212 6 12 34 56 78',
+  destination: 'La Mer · Essaouira', date: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10),
+  startedAt: Date.now() - 20_000, website: '', ...over,
+});
+await step('gift: the PDF ticket goes to the person invited, Bcc the agency, and a copy to the sender', async () => {
+  globalThis.__OFFMAPS_DEV_SENT__ = [];
+  const r = await call('gift', 'POST', giftBody(), { cookie: '' });
+  assert.equal(r.status, 201); assert.match(r.json.reference, /^OFF-[A-HJKMNP-Z2-9]{6}$/); assert.equal(r.json.copySent, true);
+  const [toRecipient, toSender] = globalThis.__OFFMAPS_DEV_SENT__;
+  assert.equal(toRecipient.to.address, 'aya@example.com'); assert.equal(toRecipient.bcc, 'agence@example.test');
+  assert.equal(toSender.to.address, 'mohamed@example.com');
+  for (const mail of [toRecipient, toSender]) {
+    const pdf = mail.attachments.find(file => file.contentType === 'application/pdf');
+    assert.equal(pdf.filename, `billet-cadeau-${r.json.reference}.pdf`);
+    assert.equal(pdf.content.subarray(0, 5).toString(), '%PDF-');
+    assert.match(mail.html, /Essaouira — univers La Mer/); assert.match(mail.html, new RegExp(r.json.reference));
+  }
+  const { rows } = await db.query('SELECT destination, recipient_email FROM gifts WHERE reference = $1', [r.json.reference]);
+  assert.deepEqual({ ...rows[0] }, { destination: 'Essaouira — univers La Mer', recipient_email: 'aya@example.com' });
+});
+await step('gift: a whole card can be offered too', async () => {
+  const r = await call('gift', 'POST', giftBody({ destination: 'Sahara', recipientEmail: 'ali@example.com' }), { cookie: '' });
+  assert.equal(r.status, 201);
+});
+await step('gift: checks, honeypot, minimum time, other sites and limits', async () => {
+  globalThis.__OFFMAPS_DEV_SENT__ = [];
+  const bad = await call('gift', 'POST', giftBody({ recipientEmail: 'pas-un-email', recipientPhone: '12', destination: 'Paris', date: '2020-01-01', senderFirst: '' }), { cookie: '' });
+  assert.equal(bad.status, 400);
+  assert.deepEqual(Object.keys(bad.json.fields).sort(), ['date', 'destination', 'recipientEmail', 'recipientPhone', 'senderFirst']);
+  assert.equal((await call('gift', 'POST', giftBody({ recipientEmail: 'mohamed@example.com' }), { cookie: '' })).json.fields.recipientEmail.length > 0, true);
+  const bot = await call('gift', 'POST', giftBody({ website: 'http://spam.example' }), { cookie: '' });
+  assert.equal(bot.status, 201);
+  assert.equal((await call('gift', 'POST', giftBody({ startedAt: Date.now() }), { cookie: '' })).json.error, 'too_fast');
+  assert.equal((await call('gift', 'POST', giftBody(), { origin: 'https://evil.example', cookie: '' })).status, 403);
+  assert.equal(globalThis.__OFFMAPS_DEV_SENT__.length, 0);
+  // aya@example.com already received one: two more are allowed today, then it stops
+  assert.equal((await call('gift', 'POST', giftBody(), { cookie: '' })).status, 201);
+  assert.equal((await call('gift', 'POST', giftBody(), { cookie: '' })).status, 201);
+  const limited = await call('gift', 'POST', giftBody({ recipientEmail: 'aya@example.com' }), { cookie: '' });
+  assert.equal(limited.status, 429);
 });
 console.log('all account API checks passed');

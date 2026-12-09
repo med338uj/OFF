@@ -661,7 +661,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   var label = document.querySelector('[data-auth-label]');
   var headAvatar = document.querySelector('[data-auth-avatar]');
   var headButton = label ? label.closest('.nav__auth') : null;
-  var root = (location.pathname.indexOf('/atlas/') === 0 || location.pathname.indexOf('/la-mer/') === 0 || location.pathname.indexOf('/sahara/') === 0 || location.pathname.indexOf('/onmaps/') === 0) ? '../' : '/';
+  var root = (location.pathname.indexOf('/atlas/') === 0 || location.pathname.indexOf('/la-mer/') === 0 || location.pathname.indexOf('/sahara/') === 0 || location.pathname.indexOf('/onmaps/') === 0 || location.pathname.indexOf('/carte-cadeau/') === 0) ? '../' : '/';
   var canHash = !!(window.crypto && window.crypto.subtle);
   var NETWORK = 'Connexion impossible : vérifiez votre réseau et réessayez.';
 

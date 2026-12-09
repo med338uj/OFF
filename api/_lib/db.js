@@ -56,6 +56,20 @@ const schema = [
   `ALTER TABLE trips ADD COLUMN IF NOT EXISTS code TEXT`,
   `ALTER TABLE trips ALTER COLUMN user_id DROP NOT NULL`,
   `CREATE INDEX IF NOT EXISTS trips_code ON trips (code)`,
+  // gift cards sent from /carte-cadeau/: the reference printed on the PDF ticket, and what the limits count
+  `CREATE TABLE IF NOT EXISTS gifts (
+     reference TEXT PRIMARY KEY,
+     sender TEXT NOT NULL,
+     sender_email TEXT NOT NULL,
+     recipient TEXT NOT NULL,
+     recipient_email TEXT NOT NULL,
+     recipient_phone TEXT NOT NULL,
+     destination TEXT NOT NULL,
+     travel_date DATE NOT NULL,
+     ip_hash TEXT NOT NULL,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+   )`,
+  `CREATE INDEX IF NOT EXISTS gifts_recent ON gifts (created_at)`,
   // ticket requests from the universe pages: the code is what the traveller pastes in ONMAP
   `CREATE TABLE IF NOT EXISTS bookings (
      code TEXT PRIMARY KEY,

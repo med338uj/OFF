@@ -38,6 +38,13 @@ if (process.env.DATABASE_URL || process.env.POSTGRES_URL) {
   }
 }
 
+// ---- e-mail: without GMAIL_USER / GMAIL_APP_PASSWORD nothing is sent, messages land in .data/outbox ------
+let mail = 'Gmail (GMAIL_USER)';
+if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
+  globalThis.__OFFMAPS_DEV_OUTBOX__ = join(site, '.data', 'outbox');
+  mail = 'not sent — written to .data/outbox';
+}
+
 const api = async (request, response, url) => {
   const name = url.pathname.replace(/^\/api\//, '').replace(/\/+$/, '');
   if (!/^[a-z]+(\/[a-z]+)?$/.test(name)) return false;
@@ -88,4 +95,4 @@ createServer(async (request, response) => {
     response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     response.end('404');
   }
-}).listen(port, () => console.log(`OFFmaps preview: http://localhost:${port}  ·  accounts: ${accounts}`));
+}).listen(port, () => console.log(`OFFmaps preview: http://localhost:${port}  ·  accounts: ${accounts}  ·  mail: ${mail}`));

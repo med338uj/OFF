@@ -827,7 +827,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
   <div class="op__first">
     <div class="op__copy">
       <div class="m-block op__block op__block--a"><h1 class="m-text-2 op__title" id="op-title">OFF le quotidien,<br> ON l’aventure</h1></div>
-      <div class="m-block op__block op__block--c"><a class="m-btn" href="#buildings"><span class="m-btn__label">Choisir votre univers</span></a><a class="m-btn-2" href="#contact"><span class="m-btn__label">Réserver votre ticket</span></a></div>
+      <div class="m-block op__block op__block--c"><a class="m-btn" href="#buildings"><span class="m-btn__label">Choisir votre univers</span></a><a class="m-btn" href="carte-cadeau/"><span class="m-btn__label">Gift card</span></a></div>
     </div>
   </div>
     <div class="op__hold"></div>
@@ -1387,7 +1387,7 @@ motionKit.scene('floors', () => {
   var label = document.querySelector('[data-auth-label]');
   var headAvatar = document.querySelector('[data-auth-avatar]');
   var headButton = label ? label.closest('.nav__auth') : null;
-  var root = (location.pathname.indexOf('/atlas/') === 0 || location.pathname.indexOf('/la-mer/') === 0 || location.pathname.indexOf('/sahara/') === 0 || location.pathname.indexOf('/onmaps/') === 0) ? '../' : '/';
+  var root = (location.pathname.indexOf('/atlas/') === 0 || location.pathname.indexOf('/la-mer/') === 0 || location.pathname.indexOf('/sahara/') === 0 || location.pathname.indexOf('/onmaps/') === 0 || location.pathname.indexOf('/carte-cadeau/') === 0) ? '../' : '/';
   var canHash = !!(window.crypto && window.crypto.subtle);
   var NETWORK = 'Connexion impossible : vérifiez votre réseau et réessayez.';
 
