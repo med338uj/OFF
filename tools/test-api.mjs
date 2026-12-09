@@ -184,12 +184,13 @@ const giftBody = over => ({
   destination: 'La Mer · Essaouira', date: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10),
   startedAt: Date.now() - 20_000, website: '', ...over,
 });
-await step('gift: the PDF ticket goes to the person invited, Bcc the agency, and a copy to the sender', async () => {
+await step('gift: the PDF ticket goes to the person invited, a copy to the sender, a notice to the agency', async () => {
   globalThis.__OFFMAPS_DEV_SENT__ = [];
   const r = await call('gift', 'POST', giftBody(), { cookie: '' });
   assert.equal(r.status, 201); assert.match(r.json.reference, /^OFF-[A-HJKMNP-Z2-9]{6}$/); assert.equal(r.json.copySent, true);
-  const [toRecipient, toSender] = globalThis.__OFFMAPS_DEV_SENT__;
-  assert.equal(toRecipient.to.address, 'aya@example.com'); assert.equal(toRecipient.bcc, 'agence@example.test');
+  const [toRecipient, toSender, toAgency] = globalThis.__OFFMAPS_DEV_SENT__;
+  assert.equal(toRecipient.to.address, 'aya@example.com'); assert.equal(toRecipient.bcc, undefined);
+  assert.equal(toAgency.to, 'agence@example.test'); assert.match(toAgency.text, new RegExp(r.json.reference));
   assert.equal(toSender.to.address, 'mohamed@example.com');
   for (const mail of [toRecipient, toSender]) {
     const pdf = mail.attachments.find(file => file.contentType === 'application/pdf');

@@ -11,7 +11,7 @@ import { isConfigured, query } from './_lib/db.js';
 import { cleanName, isEmail, normaliseEmail } from './_lib/accounts.js';
 import { agencyAddress, mailConfigured, sendMail } from './_lib/mail.js';
 import { giftTicketPdf } from './_lib/ticket.js';
-import { LOGO_PNG_BASE64 } from './_lib/logo-png.js';
+import { LOGO_MAIL_PNG_BASE64 } from './_lib/logo-png.js';
 
 const PER_IP_HOUR = 5;          // gift cards one visitor can send per hour
 const PER_RECIPIENT_DAY = 3;    // gift cards one address can receive per day
@@ -99,7 +99,7 @@ const html = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&l
 const NB = ' ';
 const frenchDate = iso => new Date(`${iso}T00:00:00Z`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-const layout = (title, body) => `<!doctype html>
+const layout = (title, body, why) => `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${html(title)}</title></head>
 <body style="margin:0;padding:0;background:#f3eeed;font-family:Helvetica,Arial,sans-serif;color:#1a2430;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3eeed;padding:24px 12px;"><tr><td align="center">
@@ -108,7 +108,7 @@ const layout = (title, body) => `<!doctype html>
     ${body}
     <tr><td style="padding:22px 32px 28px;border-top:1px solid #e6dad8;font-size:12px;line-height:1.5;color:#475463;">
       OFFmaps — voyage mystère au Maroc. Vous choisissez l’ambiance, nous choisissons le lieu.<br>
-      Cet e-mail fait suite à une carte cadeau envoyée depuis le site OFFmaps.
+      ${why}
     </td></tr>
   </table>
 </td></tr></table>
@@ -120,7 +120,7 @@ const factsTable = g => `<table role="presentation" width="100%" cellpadding="0"
     <td style="padding:10px 16px;font-size:16px;font-weight:bold;color:#1a2430;">${html(v)}</td></tr>`).join('')}
 </table>`;
 
-const recipientMail = g => layout(`${g.senderFirst} vous offre un voyage mystère`, `
+const recipientMail = g => layout(`Votre billet cadeau OFFmaps`, `
     <tr><td style="padding:12px 32px 0;">
       <p style="margin:0 0 6px;font-size:12px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:#c2410c;">Carte cadeau</p>
       <h1 style="margin:0 0 16px;font-size:28px;line-height:1.15;color:#1a2430;">${html(g.recipientFirst)}, vous avez reçu un voyage${NB}!</h1>
@@ -128,7 +128,7 @@ const recipientMail = g => layout(`${g.senderFirst} vous offre un voyage mystèr
       ${factsTable(g)}
       <p style="margin:16px 0 0;font-size:16px;line-height:1.55;">Votre billet est joint à cet e-mail (PDF). Gardez-le précieusement${NB}: notre crew vous contacte au ${html(g.recipientPhone)} ou par e-mail pour confirmer la date et préparer votre départ.</p>
       <p style="margin:14px 0 22px;font-size:16px;line-height:1.55;">Bon voyage,<br><strong>Le crew OFFmaps</strong></p>
-    </td></tr>`);
+    </td></tr>`, `Vous recevez cet e-mail parce que ${html(g.sender)} a saisi votre adresse pour vous offrir ce voyage sur le site OFFmaps. Une question${NB}? Répondez simplement à ce message.`);
 
 const senderMail = g => layout('Votre carte cadeau est partie', `
     <tr><td style="padding:12px 32px 0;">
@@ -137,9 +137,9 @@ const senderMail = g => layout('Votre carte cadeau est partie', `
       <p style="margin:0 0 14px;font-size:16px;line-height:1.55;">${html(g.recipient)} vient de recevoir votre carte cadeau à l’adresse ${html(g.recipientEmail)}, avec le billet ci-joint.</p>
       ${factsTable(g)}
       <p style="margin:16px 0 22px;font-size:16px;line-height:1.55;">Notre crew prend contact avec la personne invitée pour confirmer la date. Pour toute question, répondez simplement à cet e-mail en citant la référence ${html(g.reference)}.</p>
-    </td></tr>`);
+    </td></tr>`, `Vous recevez cet e-mail parce que vous avez envoyé une carte cadeau depuis le site OFFmaps.`);
 
-const textVersion = (g, lead) => `${lead}
+const textVersion = (g, lead, why) => `${lead}
 
 Offert par : ${g.sender}
 Pour : ${g.recipient}
@@ -148,6 +148,9 @@ Date proposée : ${frenchDate(g.date)}
 Référence : ${g.reference}
 
 Le billet est joint en PDF. Le crew OFFmaps prend contact pour confirmer la date.
+Le crew OFFmaps
+
+${why}
 OFFmaps — voyage mystère au Maroc`;
 
 // ---- handler -------------------------------------------------------------------------------------------------
@@ -172,17 +175,19 @@ export default route('POST', async (req, res) => {
   };
   gift.reference = await issueReference({ ...gift, destination: gift.destinationLabel });
   const pdf = Buffer.from(await giftTicketPdf({ reference: gift.reference, sender: gift.sender, recipient: gift.recipient, destination: gift.destinationLabel, date: gift.date }));
-  const logo = { filename: 'offmaps.png', content: Buffer.from(LOGO_PNG_BASE64, 'base64'), cid: 'offmaps-logo', contentDisposition: 'inline' };
+  const logo = { filename: 'offmaps.png', content: Buffer.from(LOGO_MAIL_PNG_BASE64, 'base64'), cid: 'offmaps-logo', contentDisposition: 'inline' };
   const ticket = () => ({ filename: `billet-cadeau-${gift.reference}.pdf`, content: pdf, contentType: 'application/pdf' });
 
   try {
     await sendMail({
       to: { name: gift.recipient, address: gift.recipientEmail },
-      bcc: agencyAddress() || undefined,
       replyTo: agencyAddress() || undefined,
-      subject: `${gift.senderFirst} vous offre un voyage mystère OFFmaps`,
+      subject: `Votre billet cadeau OFFmaps de la part de ${gift.sender} (${gift.reference})`,
       html: recipientMail(gift),
-      text: textVersion(gift, `${gift.recipientFirst}, ${gift.sender} vous offre un voyage mystère OFFmaps !`),
+      text: textVersion(gift, `Bonjour ${gift.recipientFirst},
+
+${gift.sender} vous offre un voyage mystère OFFmaps. Vous connaissez l’ambiance, nous gardons le lieu exact scellé jusqu’au départ. Votre billet est joint en PDF.`,
+        `Vous recevez cet e-mail parce que ${gift.sender} a saisi votre adresse pour vous offrir ce voyage sur le site OFFmaps. Une question ? Répondez simplement à ce message.`),
       attachments: [logo, ticket()],
     });
   } catch (error) {
@@ -198,9 +203,22 @@ export default route('POST', async (req, res) => {
       replyTo: agencyAddress() || undefined,
       subject: `Votre carte cadeau pour ${gift.recipientFirst} est partie (${gift.reference})`,
       html: senderMail(gift),
-      text: textVersion(gift, `Merci ${gift.senderFirst}, votre carte cadeau pour ${gift.recipient} est partie.`),
+      text: textVersion(gift, `Bonjour ${gift.senderFirst},
+
+Merci, votre carte cadeau pour ${gift.recipient} est partie avec le billet ci-joint.`,
+        'Vous recevez cet e-mail parce que vous avez envoyé une carte cadeau depuis le site OFFmaps.'),
       attachments: [logo, ticket()],
     });
   } catch (error) { copySent = false; console.error('[gift] sender copy', error?.message ?? error); }
+  // the agency gets its own short notice (no Bcc on the guest's e-mail: one recipient per message reads better to spam filters)
+  try {
+    await sendMail({
+      to: agencyAddress(),
+      replyTo: { name: gift.sender, address: gift.senderEmail },
+      subject: `Nouvelle carte cadeau ${gift.reference} : ${gift.sender} pour ${gift.recipient}`,
+      text: [`Référence : ${gift.reference}`, `Offert par : ${gift.sender} <${gift.senderEmail}>`, `Pour : ${gift.recipient} <${gift.recipientEmail}>, ${gift.recipientPhone}`, `Destination : ${gift.destinationLabel}`, `Date proposée : ${frenchDate(gift.date)}`, '', 'Le billet PDF est joint.'].join('\n'),
+      attachments: [ticket()],
+    });
+  } catch (error) { console.error('[gift] agency notice', error?.message ?? error); }
   send(res, 201, { reference: gift.reference, copySent });
 });

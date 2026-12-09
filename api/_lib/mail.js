@@ -31,6 +31,9 @@ const transporter = () => {
 /** Sends one message ({ to, bcc?, subject, html, text, attachments? }) from the agency address. */
 export const sendMail = async message => {
   const from = { name: 'OFFmaps', address: env('GMAIL_USER') || 'offmaps@example.test' };
+  // a Reply-To equal to the sender adds nothing and is one more thing for filters to weigh
+  const replyTo = message.replyTo?.address ?? message.replyTo;
+  if (replyTo && String(replyTo).toLowerCase() === from.address.toLowerCase()) delete message.replyTo;
   const info = await transporter().sendMail({ from, ...message });
   const folder = outbox();
   if (folder) {
