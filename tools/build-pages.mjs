@@ -1033,25 +1033,23 @@ const giftScript = String.raw`<script data-8b-part="section-script:gift">
     if (field) { if (message) field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid'); }
   };
   var isEmail = function (value) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value); };
-  var isPhone = function (value) { var digits = (value.match(/[0-9]/g) || []).length; return /^\+?[0-9 ().-]{8,22}$/.test(value) && digits >= 8 && digits <= 15; };
   var values = function () {
     var data = new FormData(form), out = {};
-    ['senderFirst', 'senderLast', 'senderEmail', 'recipientFirst', 'recipientLast', 'recipientEmail', 'recipientPhone', 'destination', 'date', 'website'].forEach(function (key) { out[key] = String(data.get(key) || '').trim(); });
+    ['senderEmail', 'recipientFirst', 'recipientLast', 'recipientEmail', 'destination', 'date', 'website'].forEach(function (key) { out[key] = String(data.get(key) || '').trim(); });
     return out;
   };
   var check = function (v) {
     var e = {};
-    ['senderFirst', 'senderLast', 'recipientFirst', 'recipientLast'].forEach(function (key) { if (!v[key]) e[key] = T.required; });
+    ['recipientFirst', 'recipientLast'].forEach(function (key) { if (!v[key]) e[key] = T.required; });
     if (!v.senderEmail) e.senderEmail = T.required; else if (!isEmail(v.senderEmail)) e.senderEmail = T.badEmail;
     if (!v.recipientEmail) e.recipientEmail = T.required; else if (!isEmail(v.recipientEmail)) e.recipientEmail = T.badEmail;
     else if (v.recipientEmail.toLowerCase() === v.senderEmail.toLowerCase()) e.recipientEmail = T.sameEmail;
-    if (!v.recipientPhone) e.recipientPhone = T.required; else if (!isPhone(v.recipientPhone)) e.recipientPhone = T.badPhone;
     if (!v.destination) e.destination = T.noDestination;
     if (!v.date) e.date = T.required; else if (v.date < dateInput.min || v.date > dateInput.max) e.date = T.badDate;
     return e;
   };
   var show = function (errors, message) {
-    var names = ['senderFirst', 'senderLast', 'senderEmail', 'recipientFirst', 'recipientLast', 'recipientEmail', 'recipientPhone', 'destination', 'date'];
+    var names = ['senderEmail', 'recipientFirst', 'recipientLast', 'recipientEmail', 'destination', 'date'];
     names.forEach(function (name) { setError(name, errors[name] || ''); });
     var first = names.find(function (name) { return errors[name]; });
     summary.textContent = message || T.errorsTitle;
@@ -1092,7 +1090,7 @@ const giftScript = String.raw`<script data-8b-part="section-script:gift">
   });
   done.querySelector('[data-again]').addEventListener('click', function () {
     form.reset(); destLabel.textContent = T.destinationButton; startedAt = Date.now();
-    done.hidden = true; form.hidden = false; form.elements.senderFirst.focus();
+    done.hidden = true; form.hidden = false; form.elements.senderEmail.focus();
   });
 })();
 </script>`;
@@ -1117,14 +1115,10 @@ const giftPage = root => shell({
       <ol class="gf__steps">${gift.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>
     </div>
     <div>
-      <form class="m-block gf__card" novalidate data-text="${esc(JSON.stringify({ required: gift.required, badEmail: gift.badEmail, badPhone: gift.badPhone, badDate: gift.badDate, sameEmail: gift.sameEmail, noDestination: gift.noDestination, network: gift.network, errorsTitle: gift.errorsTitle, sending: gift.sending, submit: gift.submit, destinationButton: gift.destinationButton })).replaceAll('&quot;', '&quot;')}">
+      <form class="m-block gf__card" novalidate data-text="${esc(JSON.stringify({ required: gift.required, badEmail: gift.badEmail, badDate: gift.badDate, sameEmail: gift.sameEmail, noDestination: gift.noDestination, network: gift.network, errorsTitle: gift.errorsTitle, sending: gift.sending, submit: gift.submit, destinationButton: gift.destinationButton })).replaceAll('&quot;', '&quot;')}">
         <p class="gf__summary" role="alert" tabindex="-1" hidden></p>
         <fieldset class="gf__group">
           <legend class="m-text-4">${esc(gift.sender)}</legend>
-          <div class="gf__row">
-        ${giftField('senderFirst', gift.firstName, { autocomplete: 'given-name' })}
-        ${giftField('senderLast', gift.lastName, { autocomplete: 'family-name' })}
-          </div>
         ${giftField('senderEmail', gift.senderEmail, { type: 'email', autocomplete: 'email', hint: gift.senderEmailHint })}
         </fieldset>
         <fieldset class="gf__group">
@@ -1133,10 +1127,7 @@ const giftPage = root => shell({
         ${giftField('recipientFirst', gift.firstName)}
         ${giftField('recipientLast', gift.lastName)}
           </div>
-          <div class="gf__row">
         ${giftField('recipientEmail', gift.recipientEmail, { type: 'email' })}
-        ${giftField('recipientPhone', gift.recipientPhone, { type: 'tel', placeholder: gift.phonePlaceholder })}
-          </div>
         </fieldset>
         <fieldset class="gf__group">
           <legend class="m-text-4">${esc(gift.trip)}</legend>

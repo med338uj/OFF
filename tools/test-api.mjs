@@ -179,8 +179,8 @@ await step('profile: the chosen emoji is saved on the account and comes back at 
   assert.equal((await call('auth/me', 'GET')).json.user.avatar, '🏄🏽‍♀️');
 });
 const giftBody = over => ({
-  senderFirst: 'Mohamed', senderLast: 'Bakkouri', senderEmail: 'mohamed@example.com',
-  recipientFirst: 'Aya', recipientLast: 'Tehhoune', recipientEmail: 'aya@example.com', recipientPhone: '+212 6 12 34 56 78',
+  senderEmail: 'mohamed@example.com',
+  recipientFirst: 'Aya', recipientLast: 'Tehhoune', recipientEmail: 'aya@example.com',
   destination: 'La Mer · Essaouira', date: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10),
   startedAt: Date.now() - 20_000, website: '', ...over,
 });
@@ -191,7 +191,7 @@ await step('gift: the PDF ticket goes to the person invited, a copy to the sende
   const [toRecipient, toSender, toAgency] = globalThis.__OFFMAPS_DEV_SENT__;
   assert.equal(toRecipient.to.address, 'aya@example.com'); assert.equal(toRecipient.bcc, undefined);
   assert.equal(toAgency.to, 'agence@example.test'); assert.match(toAgency.text, new RegExp(r.json.reference));
-  assert.equal(toSender.to.address, 'mohamed@example.com');
+  assert.equal(toSender.to, 'mohamed@example.com');
   for (const mail of [toRecipient, toSender]) {
     const pdf = mail.attachments.find(file => file.contentType === 'application/pdf');
     assert.equal(pdf.filename, `billet-cadeau-${r.json.reference}.pdf`);
@@ -207,9 +207,9 @@ await step('gift: a whole card can be offered too', async () => {
 });
 await step('gift: checks, honeypot, minimum time, other sites and limits', async () => {
   globalThis.__OFFMAPS_DEV_SENT__ = [];
-  const bad = await call('gift', 'POST', giftBody({ recipientEmail: 'pas-un-email', recipientPhone: '12', destination: 'Paris', date: '2020-01-01', senderFirst: '' }), { cookie: '' });
+  const bad = await call('gift', 'POST', giftBody({ recipientEmail: 'pas-un-email', destination: 'Paris', date: '2020-01-01', recipientFirst: '' }), { cookie: '' });
   assert.equal(bad.status, 400);
-  assert.deepEqual(Object.keys(bad.json.fields).sort(), ['date', 'destination', 'recipientEmail', 'recipientPhone', 'senderFirst']);
+  assert.deepEqual(Object.keys(bad.json.fields).sort(), ['date', 'destination', 'recipientEmail', 'recipientFirst']);
   assert.equal((await call('gift', 'POST', giftBody({ recipientEmail: 'mohamed@example.com' }), { cookie: '' })).json.fields.recipientEmail.length > 0, true);
   const bot = await call('gift', 'POST', giftBody({ website: 'http://spam.example' }), { cookie: '' });
   assert.equal(bot.status, 201);

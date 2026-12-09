@@ -551,22 +551,10 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <ol class="gf__steps"><li>Vous remplissez la carte</li><li>Nous envoyons le billet par e-mail</li><li>Notre crew prépare le départ</li></ol>
     </div>
     <div>
-      <form class="m-block gf__card" novalidate data-text="{&quot;required&quot;:&quot;Ce champ est obligatoire.&quot;,&quot;badEmail&quot;:&quot;Cette adresse e-mail ne semble pas valide.&quot;,&quot;badPhone&quot;:&quot;Le numéro de téléphone doit contenir de 8 à 15 chiffres (ex. +212 6 12 34 56 78).&quot;,&quot;badDate&quot;:&quot;Choisissez une date à venir.&quot;,&quot;sameEmail&quot;:&quot;Le cadeau doit partir vers une autre adresse que la vôtre.&quot;,&quot;noDestination&quot;:&quot;Choisissez une carte ou une ville.&quot;,&quot;network&quot;:&quot;Envoi impossible : vérifiez votre connexion et réessayez.&quot;,&quot;errorsTitle&quot;:&quot;Vérifiez les champs signalés.&quot;,&quot;sending&quot;:&quot;Envoi en cours…&quot;,&quot;submit&quot;:&quot;Envoyer&quot;,&quot;destinationButton&quot;:&quot;Choisir la destination&quot;}">
+      <form class="m-block gf__card" novalidate data-text="{&quot;required&quot;:&quot;Ce champ est obligatoire.&quot;,&quot;badEmail&quot;:&quot;Cette adresse e-mail ne semble pas valide.&quot;,&quot;badDate&quot;:&quot;Choisissez une date à venir.&quot;,&quot;sameEmail&quot;:&quot;Le cadeau doit partir vers une autre adresse que la vôtre.&quot;,&quot;noDestination&quot;:&quot;Choisissez une carte ou une ville.&quot;,&quot;network&quot;:&quot;Envoi impossible : vérifiez votre connexion et réessayez.&quot;,&quot;errorsTitle&quot;:&quot;Vérifiez les champs signalés.&quot;,&quot;sending&quot;:&quot;Envoi en cours…&quot;,&quot;submit&quot;:&quot;Envoyer&quot;,&quot;destinationButton&quot;:&quot;Choisir la destination&quot;}">
         <p class="gf__summary" role="alert" tabindex="-1" hidden></p>
         <fieldset class="gf__group">
           <legend class="m-text-4">Vous offrez</legend>
-          <div class="gf__row">
-        <div class="gf__field">
-          <label class="gf__label" for="gf-senderFirst">Prénom</label>
-          <input class="gf__input" id="gf-senderFirst" name="senderFirst" type="text" required autocomplete="given-name" aria-describedby="gf-senderFirst-error">
-          <p class="gf__error" id="gf-senderFirst-error" data-error-for="senderFirst" aria-live="polite"></p>
-        </div>
-        <div class="gf__field">
-          <label class="gf__label" for="gf-senderLast">Nom</label>
-          <input class="gf__input" id="gf-senderLast" name="senderLast" type="text" required autocomplete="family-name" aria-describedby="gf-senderLast-error">
-          <p class="gf__error" id="gf-senderLast-error" data-error-for="senderLast" aria-live="polite"></p>
-        </div>
-          </div>
         <div class="gf__field">
           <label class="gf__label" for="gf-senderEmail">Votre e-mail</label>
           <p class="gf__hint" id="gf-senderEmail-hint">Vous recevez une copie du billet.</p>
@@ -588,18 +576,11 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
           <p class="gf__error" id="gf-recipientLast-error" data-error-for="recipientLast" aria-live="polite"></p>
         </div>
           </div>
-          <div class="gf__row">
         <div class="gf__field">
           <label class="gf__label" for="gf-recipientEmail">Son e-mail</label>
           <input class="gf__input" id="gf-recipientEmail" name="recipientEmail" type="email" required autocomplete="off" aria-describedby="gf-recipientEmail-error">
           <p class="gf__error" id="gf-recipientEmail-error" data-error-for="recipientEmail" aria-live="polite"></p>
         </div>
-        <div class="gf__field">
-          <label class="gf__label" for="gf-recipientPhone">Son téléphone</label>
-          <input class="gf__input" id="gf-recipientPhone" name="recipientPhone" type="tel" required autocomplete="off" placeholder="+212 6 12 34 56 78" aria-describedby="gf-recipientPhone-error">
-          <p class="gf__error" id="gf-recipientPhone-error" data-error-for="recipientPhone" aria-live="polite"></p>
-        </div>
-          </div>
         </fieldset>
         <fieldset class="gf__group">
           <legend class="m-text-4">Le voyage</legend>
@@ -1247,25 +1228,23 @@ kit.measure(run);
     if (field) { if (message) field.setAttribute('aria-invalid', 'true'); else field.removeAttribute('aria-invalid'); }
   };
   var isEmail = function (value) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value); };
-  var isPhone = function (value) { var digits = (value.match(/[0-9]/g) || []).length; return /^\+?[0-9 ().-]{8,22}$/.test(value) && digits >= 8 && digits <= 15; };
   var values = function () {
     var data = new FormData(form), out = {};
-    ['senderFirst', 'senderLast', 'senderEmail', 'recipientFirst', 'recipientLast', 'recipientEmail', 'recipientPhone', 'destination', 'date', 'website'].forEach(function (key) { out[key] = String(data.get(key) || '').trim(); });
+    ['senderEmail', 'recipientFirst', 'recipientLast', 'recipientEmail', 'destination', 'date', 'website'].forEach(function (key) { out[key] = String(data.get(key) || '').trim(); });
     return out;
   };
   var check = function (v) {
     var e = {};
-    ['senderFirst', 'senderLast', 'recipientFirst', 'recipientLast'].forEach(function (key) { if (!v[key]) e[key] = T.required; });
+    ['recipientFirst', 'recipientLast'].forEach(function (key) { if (!v[key]) e[key] = T.required; });
     if (!v.senderEmail) e.senderEmail = T.required; else if (!isEmail(v.senderEmail)) e.senderEmail = T.badEmail;
     if (!v.recipientEmail) e.recipientEmail = T.required; else if (!isEmail(v.recipientEmail)) e.recipientEmail = T.badEmail;
     else if (v.recipientEmail.toLowerCase() === v.senderEmail.toLowerCase()) e.recipientEmail = T.sameEmail;
-    if (!v.recipientPhone) e.recipientPhone = T.required; else if (!isPhone(v.recipientPhone)) e.recipientPhone = T.badPhone;
     if (!v.destination) e.destination = T.noDestination;
     if (!v.date) e.date = T.required; else if (v.date < dateInput.min || v.date > dateInput.max) e.date = T.badDate;
     return e;
   };
   var show = function (errors, message) {
-    var names = ['senderFirst', 'senderLast', 'senderEmail', 'recipientFirst', 'recipientLast', 'recipientEmail', 'recipientPhone', 'destination', 'date'];
+    var names = ['senderEmail', 'recipientFirst', 'recipientLast', 'recipientEmail', 'destination', 'date'];
     names.forEach(function (name) { setError(name, errors[name] || ''); });
     var first = names.find(function (name) { return errors[name]; });
     summary.textContent = message || T.errorsTitle;
@@ -1306,7 +1285,7 @@ kit.measure(run);
   });
   done.querySelector('[data-again]').addEventListener('click', function () {
     form.reset(); destLabel.textContent = T.destinationButton; startedAt = Date.now();
-    done.hidden = true; form.hidden = false; form.elements.senderFirst.focus();
+    done.hidden = true; form.hidden = false; form.elements.senderEmail.focus();
   });
 })();
 </script>

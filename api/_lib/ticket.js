@@ -37,7 +37,7 @@ const frenchDate = iso => {
 };
 
 /**
- * @param {{ reference: string, sender: string, recipient: string, destination: string, date: string, issuedAt?: Date }} gift
+ * @param {{ reference: string, recipient: string, destination: string, date: string, issuedAt?: Date }} gift
  * @returns {Promise<Uint8Array>}
  */
 export const giftTicketPdf = async gift => {
@@ -82,8 +82,8 @@ export const giftTicketPdf = async gift => {
     const v = safe(bold, value);
     text(v, x, y - 20, fit(bold, v, 15, colW), bold, INK);
   };
-  fact('OFFERT PAR', gift.sender, 34, H - 124);
-  fact('POUR', gift.recipient, 34 + colW + 24, H - 124);
+  fact('POUR', gift.recipient, 34, H - 124);
+  fact('RÉFÉRENCE', gift.reference, 34 + colW + 24, H - 124);
   fact('DESTINATION', gift.destination, 34, H - 176);
   fact('DATE PROPOSÉE', frenchDate(gift.date), 34 + colW + 24, H - 176);
 
