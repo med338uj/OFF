@@ -1,4 +1,4 @@
-# CORRECTION FINALE — Logo + Module de réservation (OFFmaps)
+# CORRECTION FINALE — Logo + Module de réservation (OFFMAP)
 
 Ce dossier corrige les 2 problèmes vus sur https://off-steel.vercel.app :
 

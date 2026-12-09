@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  OFFmaps — voyage mystère au Maroc. Built on the free website template by 8B: https://8b.com/templates/midblock/
+  OFFMAP — voyage mystère au Maroc. Built on the free website template by 8B: https://8b.com/templates/midblock/
   Source: https://github.com/8bsite/architecture-website-template
   MIT License (code) https://8b.com/ · Photos: Unsplash License, see CREDITS.md · Fonts: Google Fonts (OFL), self-hosted in fonts/
   No build step for this page. Notes for people and AI agents: README.md and AGENTS.md.
@@ -11,13 +11,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OFFmaps — voyage mystère au Maroc · Vous choisissez l’ambiance, nous choisissons le lieu</title>
-<meta name="description" content="OFFmaps vend des tickets de voyage mystère à travers le Maroc. Choisissez l’un des trois univers — Atlas, Sahara ou La Mer — et nous planifions le reste : le lieu, le départ, le séjour et les journées, scellés jusqu’à l’ouverture.">
+<title>OFFMAP — voyage mystère au Maroc · Vous choisissez l’ambiance, nous choisissons le lieu</title>
+<meta name="description" content="OFFMAP vend des tickets de voyage mystère à travers le Maroc. Choisissez l’un des trois univers — Atlas, Sahara ou La Mer — et nous planifions le reste : le lieu, le départ, le séjour et les journées, scellés jusqu’à l’ouverture.">
 <meta name="generator" content="8B Templates">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="OFFmaps — voyage mystère au Maroc · Vous choisissez l’ambiance, nous choisissons le lieu">
-<meta property="og:description" content="OFFmaps vend des tickets de voyage mystère à travers le Maroc. Choisissez l’un des trois univers — Atlas, Sahara ou La Mer — et nous planifions le reste : le lieu, le départ, le séjour et les journées, scellés jusqu’à l’ouverture.">
+<meta property="og:title" content="OFFMAP — voyage mystère au Maroc · Vous choisissez l’ambiance, nous choisissons le lieu">
+<meta property="og:description" content="OFFMAP vend des tickets de voyage mystère à travers le Maroc. Choisissez l’un des trois univers — Atlas, Sahara ou La Mer — et nous planifions le reste : le lieu, le départ, le séjour et les journées, scellés jusqu’à l’ouverture.">
 <meta property="og:image" content="/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
@@ -715,7 +715,7 @@ html { transition: --hero-tone 1s cubic-bezier(.4, 0, .2, 1); }
 }
 </style>
 <style data-8b-part="offmaps-base">
-/* OFFmaps additions shared by every page: anchor links glide, pages cross-fade into each other */
+/* OFFMAP additions shared by every page: anchor links glide, pages cross-fade into each other */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   @view-transition { navigation: auto; }
@@ -723,7 +723,7 @@ html { transition: --hero-tone 1s cubic-bezier(.4, 0, .2, 1); }
 </style>
 <style data-8b-part="section:offmaps">
 @layer sections {
-  /* OFFmaps: on short screens (small laptops, small phones) the first-screen blocks tighten so both buttons stay in view */
+  /* OFFMAP: on short screens (small laptops, small phones) the first-screen blocks tighten so both buttons stay in view */
   @media (min-width: 901px) and (max-height: 780px) {
     #opening .op__block { padding: 20px 28px; }
     #opening .op__block--a { padding-top: 26px; }
@@ -732,7 +732,7 @@ html { transition: --hero-tone 1s cubic-bezier(.4, 0, .2, 1); }
   @media (max-width: 900px) and (max-height: 700px) {
     #opening .op__block { padding: 16px 20px; }
   }
-  /* OFFmaps: each universe card is one link (to its page, or to the booking form) */
+  /* OFFMAP: each universe card is one link (to its page, or to the booking form) */
   #buildings .bl__item--link { position: relative; min-width: 240px; }
   #buildings .bl__plate { height: 268px; grid-template-rows: auto auto 1fr auto; transition: border-color .3s; }
   #buildings .bl__plate p.bl__text { font-size: 15px; line-height: 1.45; max-width: 36ch; }
@@ -753,7 +753,7 @@ html { transition: --hero-tone 1s cubic-bezier(.4, 0, .2, 1); }
     #buildings .bl__item--link { width: min(84vw, max(62vw, calc(var(--plot) * 10vw))); min-width: 0; }
     #buildings .bl__plate { height: 304px; }
   }
-  /* OFFmaps: short cells of the departures board stay on one line */
+  /* OFFMAP: short cells of the departures board stay on one line */
   @media (min-width: 901px) {
     #register .rg__table td[data-label] { white-space: nowrap; }
   }
@@ -766,7 +766,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
 <body class="m-text">
 <!-- navigation: top bar: wordmark, four section links, Réserver votre ticket button; phone menu overlay -->
 <header id="navigation" data-8b-section="navigation" data-over-hero data-ink="dark">
-  <a class="nav__brand" href="#opening" aria-label="OFFmaps, retour au début de la page"><img class="nav__logo" src="images/offmaps/logo.webp" alt="OFFmaps" width="390" height="202"></a>
+  <a class="nav__brand" href="#opening" aria-label="OFFMAP, retour au début de la page"><img class="nav__logo" src="images/offmaps/logo.webp" alt="OFFMAP" width="390" height="202"></a>
   <nav aria-label="Navigation principale">
     <ul class="nav__links" data-8b-items=":scope > li">
       <li><a class="m-link" href="#buildings">Univers</a></li>
@@ -1103,7 +1103,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     </form>
   </div>
   <dl class="ct__details">
-    <div><dt class="m-text-4">Base</dt><dd>Le bureau OFFmaps<br>Marrakech, Maroc</dd></div>
+    <div><dt class="m-text-4">Base</dt><dd>Le bureau OFFMAP<br>Marrakech, Maroc</dd></div>
     <div><dt class="m-text-4">Téléphone</dt><dd><a data-8b-placeholder="phone" class="m-link" href="tel:+212524000000">+212 5 24 00 00 00</a></dd></div>
     <div><dt class="m-text-4">Email</dt><dd><a data-8b-placeholder="email" class="m-link" href="mailto:hello@offmaps.travel">hello@offmaps.travel</a></dd></div>
     <div><dt class="m-text-4">Horaires</dt><dd>Du lundi au samedi, 9h00–19h00. Les départs partent quand le groupe est complet.</dd></div>
@@ -1118,16 +1118,16 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       <p class="m-text-5">Notre base est à Fès, à l’ENCG — École Nationale de Commerce et de Gestion. Passez nous voir, ou écrivez : nous répondons avec une date et une liste de bagages.</p>
     </div>
     <div class="lc__map">
-      <iframe src="https://www.google.com/maps?q=ENCG+F%C3%A8s,+Maroc&z=15&hl=fr&output=embed" title="Carte Google Maps : ENCG de Fès, la base d’OFFmaps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <iframe src="https://www.google.com/maps?q=ENCG+F%C3%A8s,+Maroc&z=15&hl=fr&output=embed" title="Carte Google Maps : ENCG de Fès, la base d’OFFMAP" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
     </div>
     <p class="lc__caption">ENCG — École Nationale de Commerce et de Gestion, Fès, Maroc.</p>
   </div>
 </section>
 </main>
-<!-- footer: colour bands, width-filling OFFmaps wordmark, links, base, copyright and the Design: 8B credit -->
+<!-- footer: colour bands, width-filling OFFMAP wordmark, links, base, copyright and the Design: 8B credit -->
 <footer id="footer" data-8b-section="footer" data-tone="dark">
   <div class="ft__bands" aria-hidden="true"><span data-8b-motion="band"></span><span data-8b-motion="band"></span><span data-8b-motion="band"></span><span data-8b-motion="band"></span></div>
-  <p class="ft__mark" style="--len:8.2">OFFmaps</p>
+  <p class="ft__mark" style="--len:7.3">OFFMAP</p>
   <div class="ft__grid">
     <p class="m-text-5">Voyage mystère à travers le Maroc. Choisissez l’un des trois univers — Atlas, Sahara ou La Mer — et nous planifions le reste : le lieu, le départ, le séjour et les journées, scellés jusqu’à l’ouverture.</p>
     <div>
@@ -1144,7 +1144,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
     </div>
     <div>
       <h2 class="m-text-4">Base</h2>
-      <p>Le bureau OFFmaps<br>Marrakech, Maroc</p>
+      <p>Le bureau OFFMAP<br>Marrakech, Maroc</p>
     </div>
     <div>
       <h2 class="m-text-4">Écrire</h2>
@@ -1155,7 +1155,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.support
       </ul>
     </div>
   </div>
-  <p class="ft__legal">© 2026 OFFmaps · Voyage mystère, Maroc. · Design : <a href="https://8b.com/" style="color:inherit" data-8b-credit>8B</a></p>
+  <p class="ft__legal">© 2026 OFFMAP · Voyage mystère, Maroc. · Design : <a href="https://8b.com/" style="color:inherit" data-8b-credit>8B</a></p>
 </footer>
 <script data-8b-part="section-script:navigation">
 (() => {
@@ -1384,7 +1384,7 @@ motionKit.scene('floors', () => {
 });
 </script>
 <script data-8b-part="section-script:auth">
-// OFFmaps user space (ONMAP): header button, sign-in panel, accounts and session.
+// OFFMAP user space (ONMAP): header button, sign-in panel, accounts and session.
 // Online mode: accounts live in the site's database through /api/auth/* (bcrypt-hashed passwords, HttpOnly
 // session cookie, Google ID token verified on the server). It switches on by itself once the host has a
 // database (DATABASE_URL) — see README.md. Until then, or when the page is opened without a server, the
@@ -1742,7 +1742,7 @@ motionKit.scene('floors', () => {
 })();
 </script>
 <script data-8b-part="section-script:hero">
-// OFFmaps hero: a slideshow of landscapes (a new photo every 4 s, cross-fade) and a header and CTA blocks that take the colour
+// OFFMAP hero: a slideshow of landscapes (a new photo every 4 s, cross-fade) and a header and CTA blocks that take the colour
 // of the photo right under it. Only the first photo loads with the page; each next one loads while the current one
 // shows and appears only once decoded, so no blank frame. It pauses when the first screen is scrolled away and when the
 // tab is hidden (the owner removed the visible controls — place label, dots, pause — on 2026-12-01: the carousel is fully automatic).
@@ -1906,7 +1906,7 @@ motionKit.scene('floors', () => {
 })();
 </script>
 <script data-8b-part="section-script:arrival">
-// OFFmaps: arriving from another page on a #section link (for example /#contact from a universe page),
+// OFFMAP: arriving from another page on a #section link (for example /#contact from a universe page),
 // land on that section once the scroll scenes have measured themselves, unless the visitor already moved.
 (() => {
   if (location.hash.length < 2) return;

@@ -56,8 +56,8 @@ export const universes = [
       { name: "Azrou", text: "Son nom amazigh signifie « le rocher ». Forêts de cèdres centenaires, troupes de macaques, coopératives de tapis et l'un des marchés berbères les plus vivants du Moyen Atlas." },
     ],
     meta: {
-      title: "Atlas — univers montagnes, villages et lodges · OFFmaps",
-      description: "Les villes et territoires de l'univers Atlas d'OFFmaps : Imouzzer Kandar, Ifrane, Toubkal, Khénifra, Azrou. Choisissez l'ambiance, nous scellons le lieu.",
+      title: "Atlas — univers montagnes, villages et lodges · OFFMAP",
+      description: "Les villes et territoires de l'univers Atlas d'OFFMAP : Imouzzer Kandar, Ifrane, Toubkal, Khénifra, Azrou. Choisissez l'ambiance, nous scellons le lieu.",
     },
   },
   {
@@ -75,8 +75,8 @@ export const universes = [
       { name: "Mirleft", text: "Plus au sud, les falaises rouges et les plages sauvages : débuts en surf tranquilles, promenades entre palmiers et océan, couchers de soleil qui font oublier l'heure du retour." },
     ],
     meta: {
-      title: "La Mer — univers océan, surf et villages de pêcheurs · OFFmaps",
-      description: "Les villes et côtes de l'univers La Mer d'OFFmaps : Essaouira, Sidi Kaouki, Imsouane, Taghazout, Mirleft. Choisissez l'ambiance, nous scellons le lieu.",
+      title: "La Mer — univers océan, surf et villages de pêcheurs · OFFMAP",
+      description: "Les villes et côtes de l'univers La Mer d'OFFMAP : Essaouira, Sidi Kaouki, Imsouane, Taghazout, Mirleft. Choisissez l'ambiance, nous scellons le lieu.",
     },
   },
   {
@@ -94,16 +94,16 @@ export const universes = [
       { name: "Erg Chigaga", text: "Les grandes dunes sauvages : plus loin que Chebbi, presque personne, des crêtes à perte de vue et des couchers de soleil que les photos n'attrapent pas." },
     ],
     meta: {
-      title: "Sahara — univers dunes, camps et culture nomade · OFFmaps",
-      description: "Les villes et portes du désert de l'univers Sahara d'OFFmaps : Merzouga, Rissani, Zagora, M'Hamid El Ghizlane, Erg Chigaga. Choisissez l'ambiance, nous scellons le lieu.",
+      title: "Sahara — univers dunes, camps et culture nomade · OFFMAP",
+      description: "Les villes et portes du désert de l'univers Sahara d'OFFMAP : Merzouga, Rissani, Zagora, M'Hamid El Ghizlane, Erg Chigaga. Choisissez l'ambiance, nous scellons le lieu.",
     },
   },
 ];
 
 // Carte cadeau : la page /carte-cadeau/ (tools/build-pages.mjs) et l'envoi par /api/gift.
 export const gift = {
-  metaTitle: "Carte cadeau — offrez un voyage mystère · OFFmaps",
-  metaDescription: "Offrez un voyage mystère OFFmaps à un ami, à votre moitié ou à un collègue : choisissez un univers ou une ville, une date, et nous envoyons le billet cadeau par e-mail.",
+  metaTitle: "Carte cadeau — offrez un voyage mystère · OFFMAP",
+  metaDescription: "Offrez un voyage mystère OFFMAP à un ami, à votre moitié ou à un collègue : choisissez un univers ou une ville, une date, et nous envoyons le billet cadeau par e-mail.",
   tagline: "Gift card",
   title: "Offrez un voyage mystère",
   lead: "Un ami, votre moitié, un collègue : choisissez l'univers ou la ville et proposez une date. La personne invitée reçoit son billet cadeau par e-mail, en PDF.",
@@ -140,7 +140,7 @@ export const gift = {
 };
 
 export const notFound = {
-  metaTitle: "Cette page a raté le départ · OFFmaps",
+  metaTitle: "Cette page a raté le départ · OFFMAP",
   title: "Cette page a raté le départ",
   text: "Nous avons marché toute la route et rien trouvé à cette adresse. Les univers, les départs et le formulaire de réservation sont sur la première page.",
   button: "Retour au premier écran",
@@ -149,9 +149,9 @@ export const notFound = {
 // Espace utilisateur (ONMAP) : la page générée à /onmaps par tools/build-pages.mjs.
 // La session remplit les champs via le script d'authentification de index.html.
 export const onmaps = {
-  metaTitle: "ONMAP — votre espace · OFFmaps",
+  metaTitle: "ONMAP — votre espace · OFFMAP",
   title: "ONMAP",
-  tagline: "Votre espace OFFmaps",
+  tagline: "Votre espace OFFMAP",
   intro:
     "Créez votre compte ou connectez-vous : ONMAP garde votre univers, vos demandes de tickets et vos départs au même endroit, et s'ouvre dès votre premier ticket.",
   labels: { name: "Nom complet", email: "Email", since: "Membre depuis" },
@@ -186,7 +186,7 @@ export const onmaps = {
     codeLabel: "Code de réservation",
     codePlaceholder: "ex. M7KQD",
     codeButton: "Ouvrir mon voyage",
-    codeBad: "Ce code ne ressemble pas à un code OFFmaps : une lettre M suivie de 4 caractères, ex. M7KQD.",
+    codeBad: "Ce code ne ressemble pas à un code OFFMAP : une lettre M suivie de 4 caractères, ex. M7KQD.",
     codeUnknown: "Code introuvable : vérifiez-le, ou écrivez-nous si votre demande vient d'être envoyée.",
     codeError: "Le fil ne répond pas pour le moment : réessayez dans un instant.",
     codeLinked: "Ticket lié à votre espace.",

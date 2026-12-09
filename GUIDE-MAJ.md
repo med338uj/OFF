@@ -1,6 +1,6 @@
-# GUIDE DE MISE À JOUR — Logo + Module de réservation (OFFmaps)
+# GUIDE DE MISE À JOUR — Logo + Module de réservation (OFFMAP)
 
-Ce dossier contient les fichiers modifiés du site OFFmaps. Vous devez les envoyer sur GitHub (`med338uj/OFF`) pour que Vercel redéploie le site automatiquement.
+Ce dossier contient les fichiers modifiés du site OFFMAP. Vous devez les envoyer sur GitHub (`med338uj/OFF`) pour que Vercel redéploie le site automatiquement.
 
 ## Ce qui change
 

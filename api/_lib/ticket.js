@@ -42,10 +42,10 @@ const frenchDate = iso => {
  */
 export const giftTicketPdf = async gift => {
   const pdf = await PDFDocument.create();
-  pdf.setTitle(`Billet cadeau OFFmaps ${gift.reference}`);
-  pdf.setAuthor('OFFmaps');
+  pdf.setTitle(`Billet cadeau OFFMAP ${gift.reference}`);
+  pdf.setAuthor('OFFMAP');
   pdf.setSubject('Un voyage mystère offert');
-  pdf.setCreator('OFFmaps — carte cadeau');
+  pdf.setCreator('OFFMAP — carte cadeau');
   pdf.setLanguage('fr-FR');
 
   const W = 680, H = 300, STUB = 190;      // points (about 240 x 106 mm)
@@ -89,10 +89,10 @@ export const giftTicketPdf = async gift => {
 
   // footer note
   page.drawLine({ start: { x: 34, y: 70 }, end: { x: mainRight, y: 70 }, thickness: 0.6, color: MUTED, opacity: 0.4 });
-  text('Ce billet confirme une invitation au voyage. Le crew OFFmaps contacte la personne invitée', 34, 52, 8.5, regular, MUTED);
+  text('Ce billet confirme une invitation au voyage. Le crew OFFMAP contacte la personne invitée', 34, 52, 8.5, regular, MUTED);
   text('pour confirmer la date et sceller l’enveloppe. Le lieu exact reste une surprise jusqu’au départ.', 34, 40, 8.5, regular, MUTED);
   const issued = (gift.issuedAt ?? new Date()).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Casablanca' });
-  text(`Émis le ${issued} · OFFmaps`, 34, 22, 7.5, regular, MUTED);
+  text(`Émis le ${issued} · OFFMAP`, 34, 22, 7.5, regular, MUTED);
 
   // the stub: navy on orange (5.6:1), the reference, the date and the stamp
   const sx = W - STUB + 22;

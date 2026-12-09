@@ -100,10 +100,10 @@ const layout = (title, body, why) => `<!doctype html>
 <body style="margin:0;padding:0;background:#f3eeed;font-family:Helvetica,Arial,sans-serif;color:#1a2430;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3eeed;padding:24px 12px;"><tr><td align="center">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-top:8px solid #f97316;">
-    <tr><td style="padding:28px 32px 8px;"><img src="cid:offmaps-logo" width="150" height="78" alt="OFFmaps" style="display:block;border:0;"></td></tr>
+    <tr><td style="padding:28px 32px 8px;"><img src="cid:offmaps-logo" width="150" height="78" alt="OFFMAP" style="display:block;border:0;"></td></tr>
     ${body}
     <tr><td style="padding:22px 32px 28px;border-top:1px solid #e6dad8;font-size:12px;line-height:1.5;color:#475463;">
-      OFFmaps — voyage mystère au Maroc. Vous choisissez l’ambiance, nous choisissons le lieu.<br>
+      OFFMAP — voyage mystère au Maroc. Vous choisissez l’ambiance, nous choisissons le lieu.<br>
       ${why}
     </td></tr>
   </table>
@@ -116,15 +116,15 @@ const factsTable = g => `<table role="presentation" width="100%" cellpadding="0"
     <td style="padding:10px 16px;font-size:16px;font-weight:bold;color:#1a2430;">${html(v)}</td></tr>`).join('')}
 </table>`;
 
-const recipientMail = g => layout(`Votre billet cadeau OFFmaps`, `
+const recipientMail = g => layout(`Votre billet cadeau OFFMAP`, `
     <tr><td style="padding:12px 32px 0;">
       <p style="margin:0 0 6px;font-size:12px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:#c2410c;">Carte cadeau</p>
       <h1 style="margin:0 0 16px;font-size:28px;line-height:1.15;color:#1a2430;">${html(g.recipientFirst)}, vous avez reçu un voyage${NB}!</h1>
-      <p style="margin:0 0 14px;font-size:16px;line-height:1.55;">On vous offre un voyage mystère OFFmaps. Le principe${NB}: vous connaissez l’ambiance, nous gardons le lieu exact scellé dans l’enveloppe jusqu’au départ.</p>
+      <p style="margin:0 0 14px;font-size:16px;line-height:1.55;">On vous offre un voyage mystère OFFMAP. Le principe${NB}: vous connaissez l’ambiance, nous gardons le lieu exact scellé dans l’enveloppe jusqu’au départ.</p>
       ${factsTable(g)}
       <p style="margin:16px 0 0;font-size:16px;line-height:1.55;">Votre billet est joint à cet e-mail (PDF). Gardez-le précieusement${NB}: notre crew vous contacte par e-mail pour confirmer la date et préparer votre départ.</p>
-      <p style="margin:14px 0 22px;font-size:16px;line-height:1.55;">Bon voyage,<br><strong>Le crew OFFmaps</strong></p>
-    </td></tr>`, `Vous recevez cet e-mail parce qu’une personne de votre entourage a saisi votre adresse pour vous offrir ce voyage sur le site OFFmaps. Une question${NB}? Répondez simplement à ce message.`);
+      <p style="margin:14px 0 22px;font-size:16px;line-height:1.55;">Bon voyage,<br><strong>Le crew OFFMAP</strong></p>
+    </td></tr>`, `Vous recevez cet e-mail parce qu’une personne de votre entourage a saisi votre adresse pour vous offrir ce voyage sur le site OFFMAP. Une question${NB}? Répondez simplement à ce message.`);
 
 const senderMail = g => layout('Votre carte cadeau est partie', `
     <tr><td style="padding:12px 32px 0;">
@@ -133,7 +133,7 @@ const senderMail = g => layout('Votre carte cadeau est partie', `
       <p style="margin:0 0 14px;font-size:16px;line-height:1.55;">${html(g.recipient)} vient de recevoir votre carte cadeau à l’adresse ${html(g.recipientEmail)}, avec le billet ci-joint.</p>
       ${factsTable(g)}
       <p style="margin:16px 0 22px;font-size:16px;line-height:1.55;">Notre crew prend contact avec la personne invitée pour confirmer la date. Pour toute question, répondez simplement à cet e-mail en citant la référence ${html(g.reference)}.</p>
-    </td></tr>`, `Vous recevez cet e-mail parce que vous avez envoyé une carte cadeau depuis le site OFFmaps.`);
+    </td></tr>`, `Vous recevez cet e-mail parce que vous avez envoyé une carte cadeau depuis le site OFFMAP.`);
 
 const textVersion = (g, lead, why) => `${lead}
 
@@ -142,11 +142,11 @@ Destination : ${g.destinationLabel}
 Date proposée : ${frenchDate(g.date)}
 Référence : ${g.reference}
 
-Le billet est joint en PDF. Le crew OFFmaps prend contact pour confirmer la date.
-Le crew OFFmaps
+Le billet est joint en PDF. Le crew OFFMAP prend contact pour confirmer la date.
+Le crew OFFMAP
 
 ${why}
-OFFmaps — voyage mystère au Maroc`;
+OFFMAP — voyage mystère au Maroc`;
 
 // ---- handler -------------------------------------------------------------------------------------------------
 export default route('POST', async (req, res) => {
@@ -177,12 +177,12 @@ export default route('POST', async (req, res) => {
     await sendMail({
       to: { name: gift.recipient, address: gift.recipientEmail },
       replyTo: agencyAddress() || undefined,
-      subject: `Votre billet cadeau OFFmaps (${gift.reference})`,
+      subject: `Votre billet cadeau OFFMAP (${gift.reference})`,
       html: recipientMail(gift),
       text: textVersion(gift, `Bonjour ${gift.recipientFirst},
 
-On vous offre un voyage mystère OFFmaps. Vous connaissez l’ambiance, nous gardons le lieu exact scellé jusqu’au départ. Votre billet est joint en PDF.`,
-        `Vous recevez cet e-mail parce qu’une personne de votre entourage a saisi votre adresse pour vous offrir ce voyage sur le site OFFmaps. Une question ? Répondez simplement à ce message.`),
+On vous offre un voyage mystère OFFMAP. Vous connaissez l’ambiance, nous gardons le lieu exact scellé jusqu’au départ. Votre billet est joint en PDF.`,
+        `Vous recevez cet e-mail parce qu’une personne de votre entourage a saisi votre adresse pour vous offrir ce voyage sur le site OFFMAP. Une question ? Répondez simplement à ce message.`),
       attachments: [logo, ticket()],
     });
   } catch (error) {
@@ -201,7 +201,7 @@ On vous offre un voyage mystère OFFmaps. Vous connaissez l’ambiance, nous gar
       text: textVersion(gift, `Bonjour,
 
 Merci, votre carte cadeau pour ${gift.recipient} est partie avec le billet ci-joint.`,
-        'Vous recevez cet e-mail parce que vous avez envoyé une carte cadeau depuis le site OFFmaps.'),
+        'Vous recevez cet e-mail parce que vous avez envoyé une carte cadeau depuis le site OFFMAP.'),
       attachments: [logo, ticket()],
     });
   } catch (error) { copySent = false; console.error('[gift] sender copy', error?.message ?? error); }

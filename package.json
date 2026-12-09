@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "OFFmaps — voyage mystère au Maroc. Static pages, plus a small account API in /api (Vercel functions).",
+  "description": "OFFMAP — voyage mystère au Maroc. Static pages, plus a small account API in /api (Vercel functions).",
   "scripts": {
     "build": "node tools/build-pages.mjs && node tools/build-dist.mjs",
     "pages": "node tools/build-pages.mjs",

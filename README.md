@@ -1,6 +1,6 @@
-# OFFmaps — voyage mystère au Maroc
+# OFFMAP — voyage mystère au Maroc
 
-Site officiel d'OFFmaps, en français : une page d'accueil animée au scroll, trois pages univers (`/atlas`, `/la-mer`, `/sahara`), l'espace membre ONMAP (`/onmaps`) et une page 404. Construit sur le template MIT « Midblock » de [8B](https://8b.com/). Les pages sont statiques, sans framework ; seuls les comptes (dossier `api/`) tournent côté serveur.
+Site officiel d'OFFMAP, en français : une page d'accueil animée au scroll, trois pages univers (`/atlas`, `/la-mer`, `/sahara`), l'espace membre ONMAP (`/onmaps`) et une page 404. Construit sur le template MIT « Midblock » de [8B](https://8b.com/). Les pages sont statiques, sans framework ; seuls les comptes (dossier `api/`) tournent côté serveur.
 
 ## Voir le site en local
 
@@ -77,7 +77,7 @@ Sans ces variables, le formulaire répond que l’envoi n’est pas encore activ
 
 ## Suivi du voyage (ONMAP)
 
-ONMAP reprend le thème d'OFFmaps. Une fois connecté, il affiche une ligne de progression : point de départ, position actuelle, destination, et le temps restant (« Vous êtes à Fès — encore 3 h avant votre destination »). Le trajet d'exemple part toujours de Fès, puis Imouzzer Kandar, Ifrane, Azrou et Khénifra ; seules les deux premières villes sont affichées, les étapes suivantes montrent « ? » et leur heure d'arrivée prévue. Elle se met à jour toute seule et, si le voyageur l'accepte, se cale sur sa position GPS.
+ONMAP reprend le thème d'OFFMAP. Une fois connecté, il affiche une ligne de progression : point de départ, position actuelle, destination, et le temps restant (« Vous êtes à Fès — encore 3 h avant votre destination »). Le trajet d'exemple part toujours de Fès, puis Imouzzer Kandar, Ifrane, Azrou et Khénifra ; seules les deux premières villes sont affichées, les étapes suivantes montrent « ? » et leur heure d'arrivée prévue. Elle se met à jour toute seule et, si le voyageur l'accepte, se cale sur sa position GPS.
 
 Sans voyage enregistré pour le membre, la ligne joue un trajet d'exemple (clairement indiqué). Pour ouvrir un vrai voyage, ajouter une ligne dans la table `trips` (éditeur SQL de Neon), après la première connexion du voyageur :
 

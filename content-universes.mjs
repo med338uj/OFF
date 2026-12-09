@@ -44,8 +44,8 @@ export const universes = [
       { name: "Azrou", text: "Son nom amazigh signifie « le rocher ». Forêts de cèdres centenaires, troupes de macaques, coopératives de tapis et l'un des marchés berbères les plus vivants du Moyen Atlas." },
     ],
     meta: {
-      title: "Atlas — univers montagnes, villages et lodges · OFFmaps",
-      description: "Les villes et territoires de l'univers Atlas d'OFFmaps : Imouzzer Kandar, Ifrane, Toubkal, Khénifra, Azrou. Choisissez l'ambiance, nous scellons le lieu.",
+      title: "Atlas — univers montagnes, villages et lodges · OFFMAP",
+      description: "Les villes et territoires de l'univers Atlas d'OFFMAP : Imouzzer Kandar, Ifrane, Toubkal, Khénifra, Azrou. Choisissez l'ambiance, nous scellons le lieu.",
     },
   },
   {
@@ -63,8 +63,8 @@ export const universes = [
       { name: "Mirleft", text: "Plus au sud, les falaises rouges et les plages sauvages : débuts en surf tranquilles, promenades entre palmiers et océan, couchers de soleil qui font oublier l'heure du retour." },
     ],
     meta: {
-      title: "La Mer — univers océan, surf et villages de pêcheurs · OFFmaps",
-      description: "Les villes et côtes de l'univers La Mer d'OFFmaps : Essaouira, Sidi Kaouki, Imsouane, Taghazout, Mirleft. Choisissez l'ambiance, nous scellons le lieu.",
+      title: "La Mer — univers océan, surf et villages de pêcheurs · OFFMAP",
+      description: "Les villes et côtes de l'univers La Mer d'OFFMAP : Essaouira, Sidi Kaouki, Imsouane, Taghazout, Mirleft. Choisissez l'ambiance, nous scellons le lieu.",
     },
   },
   {
@@ -82,14 +82,14 @@ export const universes = [
       { name: "Erg Chigaga", text: "Les grandes dunes sauvages : plus loin que Chebbi, presque personne, des crêtes à perte de vue et des couchers de soleil que les photos n'attrapent pas." },
     ],
     meta: {
-      title: "Sahara — univers dunes, camps et culture nomade · OFFmaps",
-      description: "Les villes et portes du désert de l'univers Sahara d'OFFmaps : Merzouga, Rissani, Zagora, M'Hamid El Ghizlane, Erg Chigaga. Choisissez l'ambiance, nous scellons le lieu.",
+      title: "Sahara — univers dunes, camps et culture nomade · OFFMAP",
+      description: "Les villes et portes du désert de l'univers Sahara d'OFFMAP : Merzouga, Rissani, Zagora, M'Hamid El Ghizlane, Erg Chigaga. Choisissez l'ambiance, nous scellons le lieu.",
     },
   },
 ];
 
 export const notFound = {
-  metaTitle: "Cette page a raté le départ · OFFmaps",
+  metaTitle: "Cette page a raté le départ · OFFMAP",
   title: "Cette page a raté le départ",
   text: "Nous avons marché toute la route et rien trouvé à cette adresse. Les univers, les départs et le formulaire de réservation sont sur la première page.",
   button: "Retour au premier écran",

@@ -1,6 +1,6 @@
 # Credits
 
-Third-party photos and fonts used by the OFFmaps site.
+Third-party photos and fonts used by the OFFMAP site.
 
 ## Photos (Unsplash License)
 
