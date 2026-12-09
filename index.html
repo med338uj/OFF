@@ -251,7 +251,9 @@ html { transition: --hero-tone 1s cubic-bezier(.4, 0, .2, 1); }
   #navigation { transition: transform .45s cubic-bezier(.6, 0, .2, 1), background-color .9s ease, color .5s ease, border-color .5s ease; }
   #navigation::after { transition: opacity .5s ease, background .9s ease; }
   #navigation .nav__cta, #navigation .nav__auth, #navigation .nav__toggle { transition: background-color .5s ease, border-color .5s ease, color .5s ease; }
-  #opening .m-btn--gift { background: #f97316; border-color: #f97316; color: var(--color-2); transition: color .3s; }
+  /* the two CTA buttons share one width (owner's request, 2026-12-09) */
+  #opening .op__block--c .m-btn { flex: 0 1 auto; width: min(330px, calc(50% - 6px)); }
+  #opening .m-btn--gift { background: linear-gradient(120deg, #fed7aa, #fdba74 45%, #fb923c); border-color: #fdba74; color: var(--color-2); transition: color .3s; }
   #opening .m-btn--gift::before { background: repeating-linear-gradient(to bottom, #c2410c 0 7px, #9a3412 7px 11px, #c2410c 11px 15px, #fdba74 15px 17px, #c2410c 17px 24px); }
   @media (hover: hover) { #opening .m-btn--gift:hover { color: #fff; border-color: #c2410c; } }
   @media (prefers-reduced-motion: no-preference) {
