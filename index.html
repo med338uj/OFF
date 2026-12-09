@@ -441,7 +441,8 @@ html { transition: --hero-tone 1s cubic-bezier(.4, 0, .2, 1); }
   @media (max-width: 900px) {
     #floors .fl__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "stage" "list"; }
     #floors .fl__head { padding-bottom: 28px; }
-    #floors .fl__stage { position: sticky; top: 0; z-index: 2; background: var(--color-2); padding: 10px 0 14px; }
+    /* sticks just under the fixed header (64px on phones), so the top layer of the ticket stays visible */
+    #floors .fl__stage { position: sticky; top: 64px; z-index: 2; background: var(--color-2); padding: 10px 0 14px; }
     #floors .fl__frame { position: relative; top: 0; height: 44svh; }
     #floors .fl__floor { grid-template-columns: minmax(0, 1fr); min-height: 30svh; }
     #floors .fl__level, #floors .fl__floor h3, #floors .fl__floor p:last-child { grid-column: 1; grid-row: auto; }
