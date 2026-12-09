@@ -119,20 +119,20 @@
 .m-text-5 { font-family: var(--font-2); font-size: clamp(18px, 1.2vw + 10px, 22px); font-weight: 450; line-height: 1.42; letter-spacing: 0; text-transform: none; font-style: normal; }
 .m-text-6 { font-family: var(--font-1); font-size: clamp(24px, 1.6vw + 12px, 34px); font-weight: 600; font-stretch: 75%; line-height: 1.02; letter-spacing: .005em; text-transform: none; font-style: normal; }
 
-.m-btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border: 2px solid var(--color-2); background: var(--color-2); color: var(--color-9); font-family: var(--font-2); font-size: 16px; font-weight: 600; line-height: 1.1; letter-spacing: .01em; text-decoration: none; overflow: hidden; cursor: pointer; }
+.m-btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border: 2px solid var(--color-2); background: var(--color-2); color: var(--color-9); font-family: var(--font-2); font-size: 16px; font-weight: 600; line-height: 1.1; letter-spacing: .01em; text-decoration: none; overflow: hidden; cursor: pointer; border-radius: 999px; }
 .m-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(to bottom, var(--color-4) 0 7px, var(--color-5) 7px 11px, var(--color-4) 11px 15px, var(--color-8) 15px 17px, var(--color-4) 17px 24px); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s cubic-bezier(.7, 0, .2, 1); }
 .m-btn__label { position: relative; }
 @media (hover: hover) {
   .m-btn:hover::before { transform: scaleX(1); }
   .m-btn:hover { border-color: var(--color-4); }
 }
-.m-btn-2 { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 22px; border: 2px solid var(--color-2); background: transparent; color: var(--color-2); font-family: var(--font-2); font-size: 16px; font-weight: 600; line-height: 1.1; letter-spacing: .01em; text-decoration: none; overflow: hidden; cursor: pointer; transition: color .3s; }
+.m-btn-2 { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 22px; border: 2px solid var(--color-2); background: transparent; color: var(--color-2); font-family: var(--font-2); font-size: 16px; font-weight: 600; line-height: 1.1; letter-spacing: .01em; text-decoration: none; overflow: hidden; cursor: pointer; border-radius: 999px; transition: color .3s; }
 .m-btn-2::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(to bottom, var(--color-2) 0 7px, var(--color-7) 7px 10px, var(--color-2) 10px 16px, var(--color-6) 16px 18px, var(--color-2) 18px 24px); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s cubic-bezier(.7, 0, .2, 1); }
 @media (hover: hover) {
   .m-btn-2:hover { color: var(--color-9); }
   .m-btn-2:hover::before { transform: scaleX(1); }
 }
-.m-btn-3 { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border: 2px solid var(--color-5); background: var(--color-5); color: var(--color-2); font-family: var(--font-2); font-size: 16px; font-weight: 600; line-height: 1.1; letter-spacing: .01em; text-decoration: none; overflow: hidden; cursor: pointer; }
+.m-btn-3 { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border: 2px solid var(--color-5); background: var(--color-5); color: var(--color-2); font-family: var(--font-2); font-size: 16px; font-weight: 600; line-height: 1.1; letter-spacing: .01em; text-decoration: none; overflow: hidden; cursor: pointer; border-radius: 999px; }
 .m-btn-3::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(to bottom, var(--color-9) 0 7px, var(--color-3) 7px 11px, var(--color-9) 11px 15px, var(--color-8) 15px 17px, var(--color-9) 17px 24px); transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s cubic-bezier(.7, 0, .2, 1); }
 @media (hover: hover) {
   .m-btn-3:hover::before { transform: scaleX(1); }
@@ -218,7 +218,8 @@ textarea.m-field__input { min-height: 120px; resize: vertical; }
 <style data-8b-part="section:auth">
 @layer sections {
   /* user space (ONMAP): header button and sign-in modal, carried to every page */
-  #navigation .nav__auth { min-height: 44px; gap: 10px; max-width: min(42vw, 280px); }
+  #navigation .nav__auth { min-height: 44px; gap: 10px; max-width: min(42vw, 280px); background: transparent; border-color: currentColor; color: inherit; }
+  @media (hover: hover) { #navigation .nav__auth:hover { color: var(--color-9); border-color: var(--color-4); } }
   #navigation .nav__auth .m-btn__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   #navigation .nav__auth.is-signed { padding: 0 16px 0 5px; }
   #navigation .nav__avatar { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--color-9); color: var(--color-2); border: 1px solid var(--color-9); font-family: var(--font-2); font-size: 19px; font-weight: 700; line-height: 1; }
